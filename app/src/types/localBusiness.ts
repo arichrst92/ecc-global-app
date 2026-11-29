@@ -134,8 +134,8 @@ export type SocialPlatformKey = (typeof SOCIAL_PLATFORMS)[number]['key'];
 export type SocialUsernames = Partial<Record<SocialPlatformKey, string>>;
 
 /** "@nama", "instagram.com/nama", "https://…/nama/" → "nama" (sama dengan server). */
-export function cleanSocialUsername(v: string): string {
-  return v
+export function cleanSocialUsername(v: string | null | undefined): string {
+  return (v ?? '')
     .trim()
     .replace(/^https?:\/\/(www\.)?[^/]+\/(company\/|in\/)?/i, '')
     .replace(/^@/, '')

@@ -694,9 +694,12 @@ export default function OwnerBusinessDetailScreen() {
                     <TextInput
                       value={socials[p.key] ?? ''}
                       onChangeText={(v) => setSocials((prev) => ({ ...prev, [p.key]: v }))}
-                      onEndEditing={(e) =>
-                        setSocials((prev) => ({ ...prev, [p.key]: cleanSocialUsername(e.nativeEvent.text) }))
-                      }
+                      onEndEditing={(e) => {
+                        // Baca teks SEKARANG: event native sudah dilepas saat updater setState
+                        // berjalan (crash "Cannot read property 'text' of null"). Web bisa tanpa text.
+                        const raw = e?.nativeEvent?.text;
+                        setSocials((prev) => ({ ...prev, [p.key]: cleanSocialUsername(raw ?? prev[p.key] ?? '') }));
+                      }}
                       placeholder={t('my_business.social_username_ph')}
                       autoCapitalize="none"
                       autoCorrect={false}
