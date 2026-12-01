@@ -9,6 +9,7 @@ import { appAlert } from '@/components/ui/AppDialog';
 import { Pressable, Text, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
 import { Baby, CalendarDays, Church, LogOut, MapPin } from 'lucide-react-native';
 
 import type { MyReservasi } from '@/types/ibadah';
@@ -143,8 +144,9 @@ export function IbadahTicketCard({
     r.relation && r.relation !== 'SELF' ? (
       <RelasiBadge
         label={
-          r.relation === 'TAMU' && r.jemaat.tamuKategori
-            ? `${t('my_reservasi.rel_TAMU')} · ${t(`tamu.kategori_${r.jemaat.tamuKategori}`)}`
+          // Tanpa kategori (data lama) = Visitor, sama dengan server.
+          r.relation === 'TAMU'
+            ? `${t('my_reservasi.rel_TAMU')} · ${tamuKategoriLabel(t, r.jemaat.tamuKategori)}`
             : t(`my_reservasi.rel_${r.relation}`)
         }
         tamu={r.relation === 'TAMU'}

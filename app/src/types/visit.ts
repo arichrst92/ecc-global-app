@@ -11,6 +11,8 @@ export type VisitLawan = {
   noHp?: string | null;
   /** Tamu (non-anggota tanpa akun) — tidak punya profil publik. */
   isTamu?: boolean;
+  /** Kategori tamu (server ≥ 2026-12); null = Visitor. */
+  tamuKategori?: string | null;
   cabang: CabangRef;
 };
 

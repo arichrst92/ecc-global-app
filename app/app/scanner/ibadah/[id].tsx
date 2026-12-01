@@ -23,7 +23,7 @@ import { useToast } from '@/components/ui/Toast';
 import { JemaatSearchModal } from '@/components/scanner/JemaatSearchModal';
 import { ScanResultModal, type ScanResultKind } from '@/components/scanner/ScanResultModal';
 import { ScannerCamera } from '@/components/scanner/ScannerCamera';
-import { ScanListModal, type ScanListTab } from '@/components/scanner/ScanListModal';
+import { ScanListModal, type ScanListTab, type ScanTamuFilter } from '@/components/scanner/ScanListModal';
 import { ScannerInfoPanel } from '@/components/scanner/ScannerInfoPanel';
 import { WalkInGuestModal } from '@/components/tamu/WalkInGuestModal';
 import { PickupInputModal } from '@/components/scanner/PickupInputModal';
@@ -70,8 +70,10 @@ export default function ScannerIbadahScreen() {
   const [walkInOpen, setWalkInOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [listTab, setListTab] = useState<ScanListTab>('petugas');
-  const openList = (tab: ScanListTab) => {
+  const [listTamu, setListTamu] = useState<ScanTamuFilter>('all');
+  const openList = (tab: ScanListTab, tamu: ScanTamuFilter = 'all') => {
     setListTab(tab);
+    setListTamu(tamu);
     setListOpen(true);
   };
   const [manualOpen, setManualOpen] = useState(false);
@@ -384,6 +386,23 @@ export default function ScannerIbadahScreen() {
               value: stats?.byMe != null ? stats.byMe : undefined,
               tab: 'petugas',
             },
+            // Tamu hadir per kategori (server ≥ 2026-12) — ketuk → daftar tersaring.
+            {
+              key: 'visitor',
+              label: t('scanner.c_visitor'),
+              value: stats?.tamuHadir?.visitor || undefined,
+              tab: 'semua',
+              tone: 'sky',
+              tamu: 'VISITOR',
+            },
+            {
+              key: 'newcomer',
+              label: t('scanner.c_newcomer'),
+              value: stats?.tamuHadir?.newComer || undefined,
+              tab: 'semua',
+              tone: 'green',
+              tamu: 'NEW_COMER',
+            },
             ...(requiresCheckout
               ? [
                   {
@@ -413,6 +432,7 @@ export default function ScannerIbadahScreen() {
         onClose={() => setListOpen(false)}
         target={{ kind: 'ibadah', ibadahId: id, tanggalIbadah }}
         initialTab={listTab}
+        initialTamu={listTamu}
       />
 
       <WalkInGuestModal

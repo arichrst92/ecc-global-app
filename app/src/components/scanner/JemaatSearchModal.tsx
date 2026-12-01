@@ -23,6 +23,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { useQuery } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
 import { ChevronRight, Search, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
@@ -177,7 +178,7 @@ export function JemaatSearchModal({
                     {j.namaLengkap}
                   </Text>
                   <Text className="text-xs text-neutral-500" numberOfLines={1}>
-                    {[j.isTamu ? t('tamu.label') : null, j.kode, j.noHpMasked, j.cabang?.nama].filter(Boolean).join(' · ')}
+                    {[j.isTamu ? `${t('tamu.label')} · ${tamuKategoriLabel(t, j.tamuKategori)}` : null, j.kode, j.noHpMasked, j.cabang?.nama].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
                 <ChevronRight size={16} color={nc('#A3A3A3')} />

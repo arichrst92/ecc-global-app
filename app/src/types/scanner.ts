@@ -204,6 +204,8 @@ export type IbadahCheckinStats = {
   byMe?: number;
   checkedOut?: number;
   pickedUp?: number;
+  /** Tamu hadir per kategori (server ≥ 2026-12). */
+  tamuHadir?: { visitor: number; newComer: number };
   ibadah?: {
     nama: string;
     jamMulai: string | null;
@@ -237,6 +239,8 @@ export type EventCheckinStats = {
   late?: number;
   self?: number;
   byMe?: number;
+  /** Tamu hadir per kategori (server ≥ 2026-12). */
+  tamuHadir?: { visitor: number; newComer: number };
   event?: {
     judul: string;
     jamMulai: string | null;

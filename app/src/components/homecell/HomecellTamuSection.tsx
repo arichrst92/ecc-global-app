@@ -102,11 +102,12 @@ export function HomecellTamuSection({
                           <Text className={`text-[9px] font-bold ${fg}`}>{g.statusLabel}</Text>
                         </View>
                       ) : null}
-                      {g.tamuKategori === 'NEW_COMER' || g.tamuKategori === 'VISITOR' ? (
-                        <View className="px-1.5 py-0.5 rounded-full bg-neutral-100">
-                          <Text className="text-[9px] font-bold text-neutral-600">{tamuKategoriLabel(t, g.tamuKategori)}</Text>
-                        </View>
-                      ) : null}
+                      {/* Tanpa kategori (data lama) = Visitor. */}
+                      <View className={`px-1.5 py-0.5 rounded-full ${g.tamuKategori === 'NEW_COMER' ? 'bg-emerald-50' : 'bg-sky-50'}`}>
+                        <Text className={`text-[9px] font-bold ${g.tamuKategori === 'NEW_COMER' ? 'text-emerald-700' : 'text-sky-700'}`}>
+                          {tamuKategoriLabel(t, g.tamuKategori)}
+                        </Text>
+                      </View>
                     </View>
                     <Text className="text-[11px] text-neutral-500 mt-0.5">
                       {g.addedAt

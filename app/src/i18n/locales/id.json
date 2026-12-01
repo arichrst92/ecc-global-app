@@ -960,7 +960,11 @@
     "win_closed": "Scan tidak tersedia",
     "list_m_walkin_member": "Walk-in",
     "c_late": "terlambat",
-    "info_expand": "Tampilkan info scan"
+    "info_expand": "Tampilkan info scan",
+    "f_tamu": "Tamu:",
+    "f_all": "Semua",
+    "c_visitor": "Visitor",
+    "c_newcomer": "New Comer"
   },
   "kids": {
     "badge_label": "IBADAH ANAK",

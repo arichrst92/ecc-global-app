@@ -25,6 +25,7 @@ import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
 import {
   ArrowLeft,
   Calendar,
@@ -274,7 +275,9 @@ export default function VisitDetailScreen() {
             </Text>
             {visit.lawan.isTamu ? (
               <View className="self-start bg-violet-100 rounded-full px-2 py-0.5 mt-1">
-                <Text className="text-[10px] font-bold text-violet-700">{t('visit.tamu_badge')}</Text>
+                <Text className="text-[10px] font-bold text-violet-700">
+                  {`${t('visit.tamu_badge')} · ${tamuKategoriLabel(t, visit.lawan.tamuKategori)}`}
+                </Text>
               </View>
             ) : null}
             <Text className="text-xs text-neutral-500 mt-0.5">

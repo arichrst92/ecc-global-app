@@ -8,7 +8,7 @@ import { ArrowLeft, ListChecks } from 'lucide-react-native';
 import { JemaatSearchModal } from '@/components/scanner/JemaatSearchModal';
 import { ScanResultModal, type ScanResultKind } from '@/components/scanner/ScanResultModal';
 import { ScannerCamera } from '@/components/scanner/ScannerCamera';
-import { ScanListModal, type ScanListTab } from '@/components/scanner/ScanListModal';
+import { ScanListModal, type ScanListTab, type ScanTamuFilter } from '@/components/scanner/ScanListModal';
 import { ScannerInfoPanel } from '@/components/scanner/ScannerInfoPanel';
 import { WalkInGuestModal } from '@/components/tamu/WalkInGuestModal';
 import { useEventDetail } from '@/hooks/useEvents';
@@ -31,8 +31,10 @@ export default function ScannerEventScreen() {
   const [walkInOpen, setWalkInOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [listTab, setListTab] = useState<ScanListTab>('petugas');
-  const openList = (tab: ScanListTab) => {
+  const [listTamu, setListTamu] = useState<ScanTamuFilter>('all');
+  const openList = (tab: ScanListTab, tamu: ScanTamuFilter = 'all') => {
     setListTab(tab);
+    setListTamu(tamu);
     setListOpen(true);
   };
   // Info tipe bayar untuk form tamu walk-in.
@@ -191,6 +193,23 @@ export default function ScannerEventScreen() {
               value: stats?.byMe != null ? stats.byMe : undefined,
               tab: 'petugas',
             },
+            // Tamu hadir per kategori (server ≥ 2026-12) — ketuk → daftar tersaring.
+            {
+              key: 'visitor',
+              label: t('scanner.c_visitor'),
+              value: stats?.tamuHadir?.visitor || undefined,
+              tab: 'semua',
+              tone: 'sky',
+              tamu: 'VISITOR',
+            },
+            {
+              key: 'newcomer',
+              label: t('scanner.c_newcomer'),
+              value: stats?.tamuHadir?.newComer || undefined,
+              tab: 'semua',
+              tone: 'green',
+              tamu: 'NEW_COMER',
+            },
           ]}
         />
       </SafeAreaView>
@@ -200,6 +219,7 @@ export default function ScannerEventScreen() {
         onClose={() => setListOpen(false)}
         target={{ kind: 'event', eventId: id }}
         initialTab={listTab}
+        initialTamu={listTamu}
       />
 
       <JemaatSearchModal

@@ -960,7 +960,11 @@
     "win_closed": "Scanning not available",
     "list_m_walkin_member": "Walk-in",
     "c_late": "late",
-    "info_expand": "Show scan info"
+    "info_expand": "Show scan info",
+    "f_tamu": "Guests:",
+    "f_all": "All",
+    "c_visitor": "Visitor",
+    "c_newcomer": "New Comer"
   },
   "kids": {
     "badge_label": "KIDS SERVICE",

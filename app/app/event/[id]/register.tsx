@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
 import { ArrowLeft, Check, HandHeart, Info, UserPlus, Users } from 'lucide-react-native';
 import { AddTamuModal } from '@/components/tamu/AddTamuModal';
 import { listMyTamu } from '@/api/tamu';
@@ -405,7 +406,7 @@ export default function EventRegisterScreen() {
                   key={g.id}
                   name={g.namaLengkap}
                   subtitle={g.noHp ? formatPhoneDisplay(g.noHp) : t('event.no_phone')}
-                  relationLabel={t('tamu.label')}
+                  relationLabel={`${t('tamu.label')} · ${tamuKategoriLabel(t, g.tamuKategori)}`}
                   selected={selectedIds.has(g.id)}
                   disabled={alreadyRegisteredIds.has(g.id)}
                   disabledLabel={t('event.already_registered_short')}

@@ -29,6 +29,8 @@ export type JemaatSearchResult = {
   noHpMasked: string | null;
   /** Tamu (non-anggota tanpa akun). */
   isTamu?: boolean;
+  /** Kategori tamu (server ≥ 2026-12); null = Visitor. */
+  tamuKategori?: string | null;
 };
 
 /**

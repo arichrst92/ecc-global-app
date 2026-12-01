@@ -195,6 +195,9 @@ export type ScanListItem = {
   umur?: number | null;
   /** Event berbayar, belum hadir: status pembayaran. */
   payment?: 'LUNAS' | 'MENUNGGU' | 'BELUM_BAYAR' | null;
+  // ---- server ≥ 2026-12 ----
+  /** Kategori tamu; null = bukan tamu. Field tidak ada = server lama. */
+  tamuKategori?: 'VISITOR' | 'NEW_COMER' | null;
 };
 
 export type ScanListStatus = 'hadir' | 'belum';

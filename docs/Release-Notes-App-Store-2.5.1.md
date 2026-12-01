@@ -15,7 +15,7 @@
 - **Tamu anak di CKids** — ajak anak tamu ke ibadah anak: reservasikan dari Tamu Saya, check-in dari app, dan terima kode jemputnya.
 - **Tamu dengan nomor HP yang sama** — beberapa tamu (mis. satu keluarga) kini bisa memakai satu nomor HP.
 - **Follow-up tamu** — petugas follow-up melihat tamu yang ditugaskan di tab Untuk di-follow-up (Tamu Saya): chat WhatsApp, diajak oleh siapa, serta ubah status & catatan. Ada notifikasi saat ditugaskan.
-- **Kategori tamu di tiket** — tiket tamu menampilkan Visitor atau New Comer.
+- **Kategori tamu (Visitor / New Comer)** — tampil di tiket, Visit, cari jemaat, dan daftar tamu saat mendaftar event. Di scanner petugas, daftar hadir bisa disaring per Visitor / New Comer dan jumlah tamu hadir per kategori tampil di panel.
 - **Lihat homecell di ECC** — yang sudah tergabung bisa melihat homecell lain dari yang terdekat.
 - **Pemberian sukarela** — tombol Beri di event sukarela aktif selama event berlangsung, dengan jam bukanya.
 - **Tugas pelayanan Anda** — petugas melihat pelayanan, peran, dan tugasnya di detail ibadah & event.
@@ -38,7 +38,7 @@
 - **Guest kids at CKids** — bring a guest child to kids service: reserve from My Guests, check in from the app, and receive the pickup code.
 - **Guests sharing a phone number** — several guests (e.g. one family) can now use the same phone number.
 - **Guest follow-up** — follow-up volunteers see their assigned guests in the To follow up tab (My Guests): chat on WhatsApp, see who invited them, and update the status & notes. You get a notification when assigned.
-- **Guest category on tickets** — guest tickets show Visitor or New Comer.
+- **Guest category (Visitor / New Comer)** — shown on tickets, Visits, member search, and guest lists when registering for events. In the usher scanner, the attendance list can be filtered by Visitor / New Comer and the panel shows how many of each have checked in.
 - **See homecells at ECC** — members can browse other homecells, nearest first.
 - **Voluntary giving** — the Give button on voluntary events is active while the event runs, showing when it opens.
 - **Your serving duty** — volunteers see their ministry, role and task on the service & event detail.

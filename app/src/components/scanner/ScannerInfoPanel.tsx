@@ -3,6 +3,7 @@
  *  - jam & lokasi ibadah/event (jam dinding cabang + "Waktu <kota>")
  *  - status jendela scan: belum dibuka / dibuka s.d. HH:mm / terlambat → walk-in
  *  - ringkasan: hadir · belum hadir · tamu walk-in · self check-in · discan saya
+ *    · tamu Visitor / New Comer hadir (2026-12; ketuk → daftar tersaring)
  * Ketuk ringkasan → daftar (tab sesuai angka yang diketuk).
  * Default TERLIPAT (satu baris status + ringkasan) supaya tidak menutupi
  * bingkai kamera di HP kecil; ketuk baris atas untuk membuka detail.
@@ -15,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Clock, MapPin } from 'lucide-react-native';
 
 import type { ScanWindowInfo } from '@/types/scanner';
-import type { ScanListTab } from '@/components/scanner/ScanListModal';
+import type { ScanListTab, ScanTamuFilter } from '@/components/scanner/ScanListModal';
 import { cabangCity, zoneTimeText } from '@/utils/time';
 
 export function ScannerInfoPanel({
@@ -40,8 +41,10 @@ export function ScannerInfoPanel({
     value: number | undefined;
     tab: ScanListTab;
     tone?: 'green' | 'amber' | 'violet' | 'sky' | 'neutral';
+    /** Buka daftar dengan saringan tamu. */
+    tamu?: ScanTamuFilter;
   }[];
-  onOpenList: (tab: ScanListTab) => void;
+  onOpenList: (tab: ScanListTab, tamu?: ScanTamuFilter) => void;
   /** Mode checkout / jemput tidak dibatasi jendela scan. */
   showWindow?: boolean;
 }) {
@@ -128,7 +131,7 @@ export function ScannerInfoPanel({
           {shown.map((c) => (
             <Pressable
               key={c.key}
-              onPress={() => onOpenList(c.tab)}
+              onPress={() => onOpenList(c.tab, c.tamu)}
               {...gx(`rounded-full px-2.5 py-1 flex-row items-center gap-1 active:opacity-70 ${TONE[c.tone ?? 'neutral']}`)}
             >
               <Text className="text-white text-[11px] font-bold">{c.value}</Text>

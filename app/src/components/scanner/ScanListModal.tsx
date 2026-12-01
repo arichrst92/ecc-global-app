@@ -8,6 +8,8 @@
  *    event berbayar menampilkan status bayar.
  * Info per orang: jam, kode, petugas yang scan, tamu + pengundang, umur
  * (ibadah anak), check-out / jemput. Diperbarui tiap 10 detik selama terbuka.
+ * Saring tamu (2026-12): Semua · Visitor · New Comer — supaya usher bisa
+ * melihat tamu per kategori (server lama tanpa `tamuKategori` → saringan disembunyikan).
  */
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
@@ -28,6 +30,7 @@ type Target =
   | { kind: 'ibadah'; ibadahId: string; tanggalIbadah: string }
   | { kind: 'event'; eventId: string };
 export type ScanListTab = 'petugas' | 'semua' | 'belum';
+export type ScanTamuFilter = 'all' | 'VISITOR' | 'NEW_COMER';
 
 const BY_PETUGAS = new Set(['SCAN', 'WALK_IN', 'LATE']);
 
@@ -36,22 +39,29 @@ export function ScanListModal({
   onClose,
   target,
   initialTab = 'petugas',
+  initialTamu = 'all',
 }: {
   visible: boolean;
   onClose: () => void;
   target: Target;
   initialTab?: ScanListTab;
+  /** Buka langsung dengan saringan tamu (dari angka Visitor / New Comer di panel). */
+  initialTamu?: ScanTamuFilter;
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const [tab, setTab] = useState<ScanListTab>(initialTab);
+  const [tamu, setTamu] = useState<ScanTamuFilter>(initialTamu);
   const q = useDebounce(text.trim(), 300);
   const status = tab === 'belum' ? 'belum' : 'hadir';
 
   useEffect(() => {
-    if (visible) setTab(initialTab);
-  }, [visible, initialTab]);
+    if (visible) {
+      setTab(initialTab);
+      setTamu(initialTamu);
+    }
+  }, [visible, initialTab, initialTamu]);
 
   const list = useQuery({
     queryKey: [
@@ -73,24 +83,51 @@ export function ScanListModal({
 
   const all = list.data ?? [];
   // Server lama mengabaikan status=belum → jangan tampilkan orang yang sudah hadir di tab Belum.
-  const data =
+  const byTab =
     tab === 'petugas'
       ? all.filter((r) => !r.method || BY_PETUGAS.has(r.method))
       : tab === 'belum'
         ? all.filter((r) => r.status === 'BELUM')
         : all;
+  // Server ≥ 2026-12 mengirim `tamuKategori` (null = bukan tamu) → saringan tamu tampil.
+  const hasKategori = all.some((r) => r.tamuKategori !== undefined);
+  const nVisitor = byTab.filter((r) => r.tamuKategori === 'VISITOR').length;
+  const nNewComer = byTab.filter((r) => r.tamuKategori === 'NEW_COMER').length;
+  const data = !hasKategori || tamu === 'all' ? byTab : byTab.filter((r) => r.tamuKategori === tamu);
 
   function close() {
     setText('');
+    setTamu('all');
     onClose();
   }
+
+  const tamuChips: { key: ScanTamuFilter; label: string; on: string; off: string }[] = [
+    { key: 'all', label: t('scanner.f_all'), on: 'bg-neutral-800 border-neutral-800', off: 'bg-card border-neutral-200' },
+    {
+      key: 'VISITOR',
+      label: `${t('tamu.kategori_VISITOR')} (${nVisitor})`,
+      on: 'bg-sky-600 border-sky-600',
+      off: 'bg-sky-50 border-sky-200',
+    },
+    {
+      key: 'NEW_COMER',
+      label: `${t('tamu.kategori_NEW_COMER')} (${nNewComer})`,
+      on: 'bg-emerald-600 border-emerald-600',
+      off: 'bg-emerald-50 border-emerald-200',
+    },
+  ];
 
   function methodLabel(r: ScanListItem): string | null {
     if (r.status === 'BELUM') return null;
     // LATE (server ≥ 2026-11-22) = sudah reservasi/terdaftar tapi discan terlambat.
     if (r.method === 'LATE') return t('scanner.list_m_late');
     if (r.method === 'WALK_IN')
-      return r.guest ? t('scanner.list_m_walkin') : t('scanner.list_m_walkin_member');
+      // Tamu berkategori sudah punya badge "Tamu · …" → cukup "Walk-in".
+      return r.tamuKategori
+        ? t('scanner.list_m_walkin_member')
+        : r.guest
+          ? t('scanner.list_m_walkin')
+          : t('scanner.list_m_walkin_member');
     if (r.method === 'SELF') return t('scanner.list_m_self');
     if (r.method === 'MANUAL') return t('scanner.list_m_manual');
     return null;
@@ -156,6 +193,39 @@ export function ScanListModal({
               );
             })}
           </View>
+          {hasKategori ? (
+            <View className="flex-row items-center gap-2 mb-3">
+              <Text className="text-xs font-semibold text-neutral-500">{t('scanner.f_tamu')}</Text>
+              <View className="flex-row flex-1 flex-wrap gap-1.5">
+                {tamuChips.map((c) => {
+                  const active = tamu === c.key;
+                  return (
+                    <Pressable
+                      key={c.key}
+                      onPress={() => setTamu(c.key)}
+                      accessibilityState={{ selected: active }}
+                      className={`px-2.5 py-1 rounded-full border ${active ? c.on : c.off}`}
+                    >
+                      <Text
+                        className={`text-[11px] font-bold ${
+                          active
+                            ? 'text-white'
+                            : c.key === 'VISITOR'
+                              ? 'text-sky-700'
+                              : c.key === 'NEW_COMER'
+                                ? 'text-emerald-700'
+                                : 'text-neutral-700'
+                        }`}
+                        numberOfLines={1}
+                      >
+                        {c.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
           <View className="flex-row items-center border-2 border-neutral-200 rounded-xl px-3">
             <Search size={16} color={nc('#A3A3A3')} />
             <TextInput
@@ -229,7 +299,22 @@ export function ScanListModal({
                         >
                           {r.jemaat.namaLengkap}
                         </Text>
-                        {r.guest && r.method !== 'WALK_IN' ? (
+                        {r.tamuKategori ? (
+                          // Kategori tamu (Visitor / New Comer) — juga untuk tamu walk-in.
+                          <View
+                            className={`rounded-full px-2 py-0.5 ${
+                              r.tamuKategori === 'NEW_COMER' ? 'bg-emerald-50' : 'bg-sky-50'
+                            }`}
+                          >
+                            <Text
+                              className={`text-[10px] font-bold ${
+                                r.tamuKategori === 'NEW_COMER' ? 'text-emerald-700' : 'text-sky-700'
+                              }`}
+                            >
+                              {`${t('scanner.list_guest')} · ${t(`tamu.kategori_${r.tamuKategori}`)}`}
+                            </Text>
+                          </View>
+                        ) : r.guest && r.method !== 'WALK_IN' ? (
                           <View className="bg-sky-50 rounded-full px-2 py-0.5">
                             <Text className="text-[10px] font-bold text-sky-700">
                               {t('scanner.list_guest')}

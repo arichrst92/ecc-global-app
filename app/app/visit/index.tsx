@@ -19,6 +19,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
 import { ArrowLeft, MapPin, Plus, QrCode, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
@@ -227,7 +228,7 @@ function VisitRow({
             {visit.lawan.namaLengkap}
           </Text>
           <Text className="text-[11px] text-neutral-500 mt-0.5">
-            {visit.lawan.isTamu ? `${t('visit.tamu_badge')} · ` : ''}{visit.lawan.cabang.nama} · {time}
+            {visit.lawan.isTamu ? `${t('visit.tamu_badge')} · ${tamuKategoriLabel(t, visit.lawan.tamuKategori)} · ` : ''}{visit.lawan.cabang.nama} · {time}
           </Text>
         </View>
         <View
