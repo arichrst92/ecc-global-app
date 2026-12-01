@@ -495,6 +495,7 @@ function TodayServiceCard({
         {/* Self check-in: hitung mundur → tombol (hari & jam ibadah, sesuai radius) */}
         {checkinClosed ? null : <SelfCheckinBar
           compact
+          venueCity={venueCity}
           allowAddGuest
           showEndsCountdown
           queryKey={['ibadah', 'self-checkin', service.ibadahId]}

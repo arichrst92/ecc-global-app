@@ -299,6 +299,40 @@ export function ymdInTz(iso: string | null | undefined, tz: string | null | unde
   return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`;
 }
 
+/**
+ * Jam instant ISO di zona cabang `tz` ("HH:mm"). Ditambah label zona
+ * ("15:45 Waktu Bandung") bila zona HP berbeda dari zona cabang — supaya jam
+ * buka check-in sama dengan jam jadwal di tiket walau jemaat sedang di kota lain.
+ * Tanpa `tz` → jam HP (perilaku lama).
+ */
+export function venueClock(
+  iso: string | null | undefined,
+  tz: string | null | undefined,
+  lang?: string | null,
+  city?: string | null,
+): string {
+  if (!iso) return '';
+  if (!tz) return localTime(iso);
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const off = tzOffsetMin(tz, d);
+  if (off === null) return localTime(iso);
+  const x = new Date(d.getTime() + off * 60_000);
+  const hm = `${pad(x.getUTCHours())}:${pad(x.getUTCMinutes())}`;
+  const deviceOff = -d.getTimezoneOffset();
+  return deviceOff === off ? hm : `${hm} ${tzZoneLabel(tz, lang, city)}`;
+}
+
+/** "13 Des 2026" dari instant ISO menurut tanggal di zona `tz` (tanpa tz → zona HP). */
+export function formatInstantDateInTz(iso: string | null | undefined, tz: string | null | undefined, lang: string = 'id'): string {
+  if (!tz) return formatInstantDate(iso, lang);
+  const ymd = ymdInTz(iso, tz);
+  if (!ymd) return '';
+  const [y, mo, d] = ymd.split('-').map(Number);
+  if (!y || !mo || !d) return '';
+  return `${d} ${(lang === 'id' ? MONTHS_ID : MONTHS_EN)[mo - 1]} ${y}`;
+}
+
 /** "10.00 - 12.00 Waktu Kuala Lumpur" (jam dinding cabang + label zona). */
 export function zoneTimeText(
   start: string | null | undefined,

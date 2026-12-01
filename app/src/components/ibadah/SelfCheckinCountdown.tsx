@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Timer } from 'lucide-react-native';
 
 import { serverNowMs } from '@/utils/serverClock';
-import { localTime, selfCheckinGraceMs } from '@/utils/time';
+import { selfCheckinGraceMs, venueClock } from '@/utils/time';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -26,6 +26,8 @@ export function SelfCheckinCountdown({
   openBeforeMin,
   onDone,
   className = 'mb-3',
+  tz,
+  city,
 }: {
   opensAt: string;
   /** Server ≥ 2026-11: menit sebelum mulai (diatur per ibadah/event). Absen → teks bawaan. */
@@ -33,8 +35,12 @@ export function SelfCheckinCountdown({
   onDone: () => void;
   /** Margin luar (default mb-3). */
   className?: string;
+  /** Zona & kota cabang: jam buka ditulis menurut jam cabang (+ label zona bila HP di zona lain). */
+  tz?: string | null;
+  city?: string | null;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const opensTime = venueClock(opensAt, tz, i18n.language, city);
   const target = Date.parse(opensAt);
   const [left, setLeft] = useState(() => target - serverNowMs());
   const doneRef = useRef(false);
@@ -63,10 +69,10 @@ export function SelfCheckinCountdown({
         <Text className="text-xs text-brand-800">{t('ibadah.self_checkin_countdown')}</Text>
         <Text className="text-[11px] text-brand-700/70">
           {openBeforeMin == null
-            ? t('ibadah.self_checkin_opens_at', { time: localTime(opensAt) })
+            ? t('ibadah.self_checkin_opens_at', { time: opensTime })
             : openBeforeMin === 0
-              ? t('ibadah.self_checkin_opens_at_start', { time: localTime(opensAt) })
-              : t('ibadah.self_checkin_opens_at_n', { time: localTime(opensAt), min: openBeforeMin })}
+              ? t('ibadah.self_checkin_opens_at_start', { time: opensTime })
+              : t('ibadah.self_checkin_opens_at_n', { time: opensTime, min: openBeforeMin })}
         </Text>
       </View>
       <Text className="text-xl font-bold text-brand-700" style={{ fontVariant: ['tabular-nums'] }}>

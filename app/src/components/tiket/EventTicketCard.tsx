@@ -16,7 +16,7 @@ import { HeroImage } from '@/components/ui/HeroImage';
 import { cancelMyEventTicket, type EventTiket } from '@/api/tiket';
 import { useToast } from '@/components/ui/Toast';
 import { formatDateWithDay } from '@/utils/date';
-import { cabangCity, localTime, zoneTimeText } from '@/utils/time';
+import { cabangCity, DEFAULT_VENUE_TZ, localTime, zoneTimeText } from '@/utils/time';
 import { formatRadius } from '@/utils/selfCheckinLocation';
 import { TicketShell } from './TicketShell';
 import { SwipeToCheckin } from './SwipeToCheckin';
@@ -83,7 +83,7 @@ export function EventTicketCard({
   const st = statusOf(tk);
   const unpaid = tk.payment === 'MENUNGGU' || tk.payment === 'BELUM_BAYAR';
   const win = useTicketWindow(tk.selfCheckin.opensAt, tk.selfCheckin.closesAt);
-  const opensLabel = useOpensLabel(tk.selfCheckin.opensAt);
+  const opensLabel = useOpensLabel(tk.selfCheckin.opensAt, tk.event.timezone || DEFAULT_VENUE_TZ, cabangCity(tk.event.cabang?.nama));
   const ck = useTicketCheckin({
     kind: 'event',
     targetId: ev.id,

@@ -339,6 +339,8 @@ export default function IbadahDetailScreen() {
             <SelfCheckinCountdown
               opensAt={sc.opensAt}
               openBeforeMin={sc.openBeforeMin}
+              tz={venueTz}
+              city={venueCity}
               onDone={() => {
                 setTick((x) => x + 1);
                 selfCheckin.refetch();

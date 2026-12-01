@@ -17,7 +17,7 @@ import { cancelMyCheckin, cancelMyReservasi } from '@/api/me';
 import { useToast } from '@/components/ui/Toast';
 import { PickupCodeCard } from '@/components/scanner/PickupCodeCard';
 import { formatDateWithDay } from '@/utils/date';
-import { cabangCity, localTime, zoneTimeText } from '@/utils/time';
+import { cabangCity, DEFAULT_VENUE_TZ, localTime, zoneTimeText } from '@/utils/time';
 import { formatRadius } from '@/utils/selfCheckinLocation';
 import { TicketShell } from './TicketShell';
 import { SwipeToCheckin } from './SwipeToCheckin';
@@ -63,7 +63,7 @@ export function IbadahTicketCard({
   const st = statusOf(r);
   const hadir = r.status === 'JOIN';
   const win = useTicketWindow(r.selfCheckin?.opensAt, r.selfCheckin?.closesAt);
-  const opensLabel = useOpensLabel(r.selfCheckin?.opensAt);
+  const opensLabel = useOpensLabel(r.selfCheckin?.opensAt, r.ibadah.timezone || DEFAULT_VENUE_TZ, cabangCity(r.ibadah.cabang?.nama));
   const ck = useTicketCheckin({
     kind: 'ibadah',
     targetId: r.ibadah.id,

@@ -14,7 +14,7 @@ import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/types/api';
 import { coordsForSelfCheckin, SelfCheckinLocationError } from '@/utils/selfCheckinLocation';
 import { serverNowMs } from '@/utils/serverClock';
-import { formatInstantDate, localTime } from '@/utils/time';
+import { formatInstantDateInTz, venueClock, ymdInTz } from '@/utils/time';
 
 export type TicketWindow = 'LOCKED' | 'OPEN' | 'CLOSED';
 
@@ -42,16 +42,26 @@ export function useTicketWindow(opensAt: string | null | undefined, closesAt: st
   return 'OPEN';
 }
 
-/** "Check-in dibuka 07:45" (hari ini) atau "Check-in dibuka Min, 1 Nov, 07:45". */
-export function useOpensLabel(opensAt: string | null | undefined): string {
+/**
+ * "Check-in dibuka 07:45" (hari ini) atau "Check-in dibuka Min, 1 Nov, 07:45".
+ * Jam & tanggal memakai zona cabang (`tz`), sama dengan jam jadwal di tiket;
+ * bila HP di zona lain ditambah label zona ("15:45 Waktu Bandung").
+ */
+export function useOpensLabel(
+  opensAt: string | null | undefined,
+  tz?: string | null,
+  city?: string | null,
+): string {
   const { t, i18n } = useTranslation();
   if (!opensAt) return '';
-  const d = new Date(opensAt);
-  const today = new Date(serverNowMs());
-  const sameDay = d.toDateString() === today.toDateString();
+  const now = new Date(serverNowMs()).toISOString();
+  const sameDay = tz
+    ? ymdInTz(opensAt, tz) === ymdInTz(now, tz)
+    : new Date(opensAt).toDateString() === new Date(now).toDateString();
+  const time = venueClock(opensAt, tz, i18n.language, city);
   return sameDay
-    ? t('tiket.opens_at', { time: localTime(opensAt) })
-    : t('tiket.opens_on', { date: formatInstantDate(opensAt, i18n.language), time: localTime(opensAt) });
+    ? t('tiket.opens_at', { time })
+    : t('tiket.opens_on', { date: formatInstantDateInTz(opensAt, tz, i18n.language), time });
 }
 
 export function useTicketCheckin(opts: {

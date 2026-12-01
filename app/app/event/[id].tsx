@@ -672,6 +672,7 @@ export default function EventDetailScreen() {
             {/* Event tanpa daftar → tetap tampil walau sudah punya tiket (keluarga yang datang belakangan). */}
             {event.allowSelfCheckin && (myTickets.length === 0 || walkInEvent) ? (
               <SelfCheckinBar
+                venueCity={venueCity}
                 queryKey={['event', 'self-checkin', event.id]}
                 fetcher={() => getEventSelfCheckin(event.id)}
                 submit={(ids, coords) => postEventSelfCheckin(event.id, ids, coords)}

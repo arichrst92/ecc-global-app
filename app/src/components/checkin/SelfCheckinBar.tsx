@@ -33,6 +33,8 @@ export type SelfCheckinData = {
   endAt?: string | null;
   members: SelfCheckinMember[];
   venue?: { requiresLocation: boolean; radiusM: number | null };
+  /** Zona cabang (server mengirim untuk ibadah & event). */
+  timezone?: string | null;
 };
 
 export function SelfCheckinBar<T extends SelfCheckinData>({
@@ -47,6 +49,7 @@ export function SelfCheckinBar<T extends SelfCheckinData>({
   allowAddGuest,
   compact,
   showEndsCountdown,
+  venueCity,
 }: {
   queryKey: readonly unknown[];
   fetcher: () => Promise<T>;
@@ -62,6 +65,8 @@ export function SelfCheckinBar<T extends SelfCheckinData>({
   compact?: boolean;
   /** Ibadah: hitung mundur "berakhir dalam mm:ss" setelah ibadah selesai. */
   showEndsCountdown?: boolean;
+  /** Kota cabang untuk label zona jam buka (opsional). */
+  venueCity?: string | null;
 }) {
   const { t } = useTranslation();
   const showToast = useToast((s) => s.show);
@@ -105,6 +110,8 @@ export function SelfCheckinBar<T extends SelfCheckinData>({
         <SelfCheckinCountdown
           opensAt={d.opensAt}
           openBeforeMin={d.openBeforeMin}
+          tz={d.timezone}
+          city={venueCity}
           className={compact ? '' : 'mb-3'}
           onDone={() => {
             setTick((x) => x + 1);
