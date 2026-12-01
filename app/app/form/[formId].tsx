@@ -174,7 +174,11 @@ export default function FormFillScreen() {
     setSending(true);
     try {
       const jawaban: Record<string, unknown> = {};
-      for (const f of inputs) if (!isEmpty(ans[f.id])) jawaban[f.id] = f.tipe === 'NUMBER' ? Number(ans[f.id]) : ans[f.id];
+      for (const f of inputs) {
+        const raw = ans[f.id];
+        const x = typeof raw === 'string' ? raw.trim() : raw;
+        if (!isEmpty(x)) jawaban[f.id] = f.tipe === 'NUMBER' ? Number(x) : x;
+      }
       const r = await submitForm(formId, { src, subjekJemaatId: d.subject.jemaatId, jawaban });
       if (draftKey) void AsyncStorage.removeItem(draftKey).catch(() => {});
       void qc.invalidateQueries({ queryKey: FORMS_KEY });

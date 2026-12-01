@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, Text, View } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/ThemedTextInput';
@@ -59,13 +59,27 @@ export function PhoneInput({
   const [country, setCountry] = useState<Country>(initial.country);
   const [local, setLocal] = useState(initial.local);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Nilai terakhir yang dikirim komponen ini. Bila `value` dari luar berbeda
+  // (draf dimuat, form di-reset, data profil datang belakangan) → tampilan ikut.
+  const lastEmitted = useRef(value);
+  useEffect(() => {
+    if (value === lastEmitted.current) return;
+    lastEmitted.current = value;
+    const s = splitInitial(value);
+    setCountry(s.country);
+    setLocal(s.local);
+  }, [value]);
 
+  function send(v: string) {
+    lastEmitted.current = v;
+    onChangeText(v);
+  }
   function emit(c: Country, l: string) {
     const t = l.trim();
-    if (!t) return onChangeText('');
+    if (!t) return send('');
     // User mengetik nomor internasional lengkap → pakai apa adanya.
-    if (t.startsWith('+') || t.startsWith('00')) return onChangeText(t);
-    onChangeText(`${c.dial} ${t.replace(/^0+/, '')}`);
+    if (t.startsWith('+') || t.startsWith('00')) return send(t);
+    send(`${c.dial} ${t.replace(/^0+/, '')}`);
   }
 
   return (

@@ -3311,6 +3311,7 @@
     "autofill_empty": "Data ini belum ada di profil — silakan isi."
   },
   "konseling": {
+    "min_hint": "Isi pokok masalah minimal 10 karakter dan harapan minimal 5 karakter untuk melanjutkan.",
     "title": "Konseling",
     "subtitle": "Ceritakan pergumulan Anda, kami dampingi",
     "menu_sub": "Ajukan konseling dengan konselor ECC",

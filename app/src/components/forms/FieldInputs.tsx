@@ -134,7 +134,8 @@ export function FieldInput({ f, value, onChange, error, ctx }: { f: FormField; v
           {f.tipe === 'EMAIL' ? <Mail size={15} color={nc('#A3A3A3')} /> : f.tipe === 'URL' ? <Link2 size={15} color={nc('#A3A3A3')} /> : null}
           <TextInput
             value={(value as string) ?? ''}
-            onChangeText={onChange}
+            // Email & link tidak boleh berspasi (spasi dari keyboard/autocomplete ditolak server).
+            onChangeText={(s) => onChange(f.tipe === 'TEXT' ? s : s.replace(/\s/g, ''))}
             editable={!ro}
             maxLength={v.maxLength ?? (f.tipe === 'URL' ? 2000 : 500)}
             keyboardType={f.tipe === 'EMAIL' ? 'email-address' : f.tipe === 'URL' ? 'url' : 'default'}
@@ -168,12 +169,26 @@ export function FieldInput({ f, value, onChange, error, ctx }: { f: FormField; v
     case 'PHONE':
       return <PhoneInput value={(value as string) ?? ''} onChangeText={onChange} editable={!ro} error={error} />;
     case 'NUMBER': {
-      const n = typeof value === 'number' ? value : value === '' || value == null ? null : Number(value);
+      const raw = typeof value === 'number' ? value : value === '' || value == null ? null : Number(value);
+      const n = raw != null && Number.isFinite(raw) ? raw : null;
       const step = (d: number) => {
-        const next = (n ?? v.min ?? 0) + d;
+        // Kosong / belum valid → mulai dari batas minimal (atau 0).
+        const next = n == null ? (v.min ?? 0) : n + d;
         if (v.min != null && next < v.min) return;
         if (v.max != null && next > v.max) return;
         onChange(next);
+      };
+      // Hanya angka, satu pemisah desimal (koma → titik), minus di depan bila boleh negatif.
+      const clean = (s: string) => {
+        let x = s.replace(/,/g, '.').replace(/[^0-9.-]/g, '');
+        const neg = x.startsWith('-') && (v.min == null || v.min < 0);
+        x = x.replace(/-/g, '');
+        if (v.integer) x = x.replace(/\./g, '');
+        else {
+          const i = x.indexOf('.');
+          if (i >= 0) x = x.slice(0, i + 1) + x.slice(i + 1).replace(/\./g, '');
+        }
+        return (neg ? '-' : '') + x;
       };
       return (
         <View className={`flex-row items-center border rounded-xl bg-card ${border(error)}`}>
@@ -182,7 +197,10 @@ export function FieldInput({ f, value, onChange, error, ctx }: { f: FormField; v
           </Pressable>
           <TextInput
             value={value == null ? '' : String(value)}
-            onChangeText={(s) => onChange(s === '' ? null : s.replace(',', '.'))}
+            onChangeText={(s) => {
+              const c = clean(s);
+              onChange(c === '' ? null : c);
+            }}
             keyboardType={v.integer ? 'number-pad' : 'decimal-pad'}
             editable={!ro}
             className="flex-1 text-center text-base font-bold text-neutral-900 py-2"
@@ -251,11 +269,19 @@ export function FieldInput({ f, value, onChange, error, ctx }: { f: FormField; v
         <View>
           <View className="flex-row items-center gap-2">
             <View className="flex-1">
-              <DateButton value={r.from} onChange={(d) => onChange({ ...r, from: d })} f={f} error={error} disabled={ro} placeholder={t('uform.from')} />
+              <DateButton
+                value={r.from}
+                // Tanggal mulai digeser melewati tanggal selesai → tanggal selesai dikosongkan.
+                onChange={(d) => onChange({ ...r, from: d, ...(r.to && r.to < d ? { to: undefined } : {}) })}
+                f={f}
+                error={error}
+                disabled={ro}
+                placeholder={t('uform.from')}
+              />
             </View>
             <Text className="text-neutral-400">–</Text>
             <View className="flex-1">
-              <DateButton value={r.to} onChange={(d) => onChange({ ...r, to: d })} f={f} error={error} disabled={ro} placeholder={t('uform.to')} />
+              <DateButton value={r.to} onChange={(d) => onChange({ ...r, to: d })} f={f} error={error} disabled={ro} placeholder={t('uform.to')} minYmd={r.from} />
             </View>
           </View>
           {days && days > 0 ? <Text className="text-[11px] text-neutral-500 mt-1">{t('uform.days', { n: days })}</Text> : null}
@@ -273,10 +299,30 @@ export function FieldInput({ f, value, onChange, error, ctx }: { f: FormField; v
   }
 }
 
-function DateButton({ value, onChange, f, error, disabled, placeholder }: { value?: string; onChange: (v: string) => void; f: FormField; error?: string; disabled?: boolean; placeholder?: string }) {
+function DateButton({
+  value,
+  onChange,
+  f,
+  error,
+  disabled,
+  placeholder,
+  minYmd,
+}: {
+  value?: string;
+  onChange: (v: string) => void;
+  f: FormField;
+  error?: string;
+  disabled?: boolean;
+  placeholder?: string;
+  /** Batas bawah tambahan (mis. tanggal selesai ≥ tanggal mulai). */
+  minYmd?: string;
+}) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { min, max } = dateBounds(f);
+  const b = dateBounds(f);
+  const extra = parseYmd(minYmd);
+  const min = extra && extra > b.min ? extra : b.min;
+  const max = b.max;
   const cur = parseYmd(value) ?? (min > new Date() ? min : max < new Date() ? max : new Date());
   return (
     <>

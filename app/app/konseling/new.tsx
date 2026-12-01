@@ -132,6 +132,7 @@ export default function KonselingNewScreen() {
             <PillOption label={t('konseling.pref_SAME')} on={pref === 'SAME'} onPress={() => setPref('SAME')} />
           </View>
 
+          {!valid ? <Text className="text-xs text-neutral-500 text-center">{t('konseling.min_hint')}</Text> : null}
           <Button label={t('konseling.next')} disabled={!valid} onPress={submit} fullWidth size="lg" />
         </ScrollView>
       </KeyboardSafeView>

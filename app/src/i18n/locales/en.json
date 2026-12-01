@@ -3317,6 +3317,7 @@
     "autofill_empty": "This isn't in the profile yet — please fill it in."
   },
   "konseling": {
+    "min_hint": "Fill in the main issue (at least 10 characters) and your hope (at least 5 characters) to continue.",
     "title": "Counseling",
     "subtitle": "Share your struggles — we'll walk with you",
     "menu_sub": "Request counseling with an ECC counselor",

@@ -104,6 +104,7 @@ export function PendaftaranSheet({ ministryId, visible, onClose }: { ministryId:
                         placeholderTextColor={nc('#A3A3A3')}
                         maxLength={500}
                         multiline
+                        textAlignVertical="top"
                         className="border border-neutral-300 rounded-xl px-3 py-2 text-sm text-neutral-900 min-h-[60px]"
                       />
                       <Text className="text-[11px] text-neutral-500 mt-2 mb-1">{t('ministry.pend_tutup_otomatis')}</Text>

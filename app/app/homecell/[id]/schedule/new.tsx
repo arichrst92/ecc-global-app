@@ -334,6 +334,7 @@ export default function NewScheduleScreen() {
               placeholder={t('homecell.schedule_field_lokasi_placeholder')}
               placeholderTextColor={nc('#A3A3A3')}
               multiline
+              textAlignVertical="top"
               className="flex-1 text-sm text-neutral-900 py-1.5"
               style={{ minHeight: 40 }}
               maxLength={500}
