@@ -65,3 +65,38 @@ export const addHomecellTamu = (homecellId: string, body: { nama: string; noHp: 
   api.post<Tamu>(`/admin/me/homecell/${homecellId}/tamu`, body);
 export const removeHomecellTamu = (homecellId: string, tamuId: string) =>
   api.delete<{ id: string }>(`/admin/me/homecell/${homecellId}/tamu/${tamuId}`);
+
+/* ── Follow-up tamu (2.5.1) — tamu yang ditugaskan tim ECC kepada saya ── */
+
+export type FollowupJejak = {
+  jenis: 'IBADAH' | 'EVENT' | 'HOMECELL' | 'TAMU_SAYA';
+  nama: string | null;
+  tanggal: string;
+  /** Yang mengajak / mencatat; null = datang sendiri / tidak diketahui. */
+  oleh: string | null;
+  walkIn: boolean;
+  cabang: string | null;
+};
+
+export type FollowupTamu = {
+  id: string;
+  namaLengkap: string;
+  noHp: string | null;
+  kode: string | null;
+  isTamu: boolean;
+  cabang: { id: string; nama: string } | null;
+  tamuKategori: string | null;
+  status: TamuStatus;
+  statusLabel: string;
+  catatan: string | null;
+  followupSejak: string | null;
+  kehadiran: number;
+  kehadiranHomecell: number;
+  terakhirHadir: string | null;
+  terakhirAcara: { jenis: 'IBADAH' | 'EVENT'; id: string; nama: string; tanggal: string } | null;
+  jejak: FollowupJejak[];
+};
+
+export const listFollowupTamu = () => api.get<FollowupTamu[]>('/admin/me/tamu/followup');
+export const updateFollowupTamu = (id: string, body: { status?: TamuStatus; catatan?: string | null }) =>
+  api.patch<{ id: string; tamuStatus: string | null; catatan: string | null }>(`/admin/me/tamu/followup/${id}`, body);

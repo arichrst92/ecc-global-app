@@ -3,12 +3,15 @@
  * status tindak lanjutnya (diperbarui tim ECC di portal):
  *   Diundang · Sudah terlibat event/ibadah · Sedang di-follow-up ECC · Sudah terdaftar di ECC
  * Tamu bisa dihapus dari daftar saya (data kehadiran tetap tersimpan).
+ *
+ * 2.5.1: tab "Untuk di-follow-up" — tamu yang ditugaskan tim ECC kepada saya
+ * (muncul bila ada tugas, atau dibuka dari notifikasi ?tab=followup).
  */
 import { appAlert } from '@/components/ui/AppDialog';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Church, Phone, Ticket, Trash2, UserCheck, UserPlus } from 'lucide-react-native';
@@ -17,7 +20,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { AddTamuModal } from '@/components/tamu/AddTamuModal';
-import { listMyTamu, removeMyTamu, type Tamu, type TamuStatus } from '@/api/tamu';
+import { listFollowupTamu, listMyTamu, removeMyTamu, type Tamu, type TamuStatus } from '@/api/tamu';
+import { FollowupGuestList } from '@/components/tamu/FollowupGuestList';
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 import { formatInstantDate } from '@/utils/time';
 import { formatDateWithDay } from '@/utils/date';
@@ -43,10 +47,20 @@ export default function MyGuestsScreen() {
   const qc = useQueryClient();
   const showToast = useToast((s) => s.show);
   const [adding, setAdding] = useState(false);
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'mine' | 'followup'>(params.tab === 'followup' ? 'followup' : 'mine');
 
   const q = useQuery({ queryKey: ['tamu', 'mine'], queryFn: listMyTamu });
-  useRefetchOnFocus(() => q.refetch());
+  const fuQ = useQuery({ queryKey: ['tamu', 'followup'], queryFn: listFollowupTamu });
+  useRefetchOnFocus(() => {
+    void q.refetch();
+    void fuQ.refetch();
+  });
   const rows = q.data ?? [];
+  const fuRows = fuQ.data ?? [];
+  // Tab follow-up hanya tampil bila saya punya tugas (atau dibuka dari notifikasi).
+  const showTabs = fuRows.length > 0 || tab === 'followup';
+  const isFollowup = showTabs && tab === 'followup';
 
   const remove = useMutation({
     mutationFn: (id: string) => removeMyTamu(id),
@@ -78,14 +92,51 @@ export default function MyGuestsScreen() {
             <Text className="text-xs text-neutral-500">{t('guests.subtitle')}</Text>
           </View>
         </View>
+        {showTabs ? (
+          <View className="flex-row gap-2 px-4 pb-3">
+            {(['mine', 'followup'] as const).map((k) => {
+              const on = (isFollowup ? 'followup' : 'mine') === k;
+              const n = k === 'mine' ? rows.length : fuRows.length;
+              return (
+                <Pressable
+                  key={k}
+                  onPress={() => setTab(k)}
+                  className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-full py-2 border ${
+                    on ? 'bg-brand-50 border-brand-300' : 'border-neutral-200'
+                  }`}
+                >
+                  <Text className={`text-[13px] ${on ? 'font-bold text-brand-700' : 'font-semibold text-neutral-600'}`}>
+                    {t(k === 'mine' ? 'guests.tab_mine' : 'guests.tab_followup')}
+                  </Text>
+                  {n > 0 ? (
+                    <View className={`rounded-full px-1.5 ${k === 'followup' ? 'bg-brand-500' : 'bg-neutral-200'}`}>
+                      <Text className={`text-[11px] font-bold ${k === 'followup' ? 'text-white' : 'text-neutral-700'}`}>{n}</Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
       </SafeAreaView>
 
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
-        refreshControl={<PullRefreshControl onRefresh={() => q.refetch()} tintColor="#F97316" />}
+        refreshControl={<PullRefreshControl onRefresh={() => (isFollowup ? fuQ.refetch() : q.refetch())} tintColor="#F97316" />}
       >
-        {q.isPending ? (
+        {isFollowup ? (
+          fuQ.isError ? (
+            <View className="py-16 items-center">
+              <Text className="text-sm text-red-600 mb-2">{t('error.generic')}</Text>
+              <Pressable onPress={() => fuQ.refetch()}>
+                <Text className="text-sm font-bold text-brand-600">{t('common.retry')}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <FollowupGuestList rows={fuRows} loading={fuQ.isPending} />
+          )
+        ) : q.isPending ? (
           <View className="py-16 items-center">
             <ActivityIndicator color="#F97316" />
           </View>
@@ -202,9 +253,11 @@ export default function MyGuestsScreen() {
         )}
       </ScrollView>
 
-      <View className="absolute left-0 right-0 bottom-0 bg-card border-t border-neutral-100 px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        <Button label={t('tamu.add_btn_long')} onPress={() => setAdding(true)} leftIcon={<UserPlus size={16} color="#fff" />} fullWidth />
-      </View>
+      {!isFollowup ? (
+        <View className="absolute left-0 right-0 bottom-0 bg-card border-t border-neutral-100 px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+          <Button label={t('tamu.add_btn_long')} onPress={() => setAdding(true)} leftIcon={<UserPlus size={16} color="#fff" />} fullWidth />
+        </View>
+      ) : null}
 
       <AddTamuModal visible={adding} onClose={() => setAdding(false)} onAdded={() => setAdding(false)} />
     </View>

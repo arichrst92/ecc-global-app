@@ -29,6 +29,7 @@ const KNOWN_ROUTES: RegExp[] = [
   '/homecell-material',
   `/form/${ID}`, `/form/response/${ID}`,
   '/konseling', `/konseling/${ID}`, '/konseling/new',
+  '/profile/my-guests',
   '/media', `/media/video/${ID}`, '/worship',
 ].map((p) => new RegExp(`^${p.replace(/[()]/g, '\\$&')}/?(\\?.*)?$`));
 
@@ -193,6 +194,8 @@ function fallbackRoute(notif: InAppNotification): string | null {
       const kid = pickString(meta, 'konselingId');
       return kid ? `/konseling/${kid}` : '/konseling';
     }
+    case 'TAMU_FOLLOWUP_ASSIGNED':
+      return '/profile/my-guests?tab=followup';
 
     default:
       return null;
@@ -313,6 +316,7 @@ export function notifIconKey(type: InAppNotifType): NotifIconKey {
     case 'FORM_REMINDER':
       return 'ticket-qr';
     case 'KONSELING_ASSIGNED':
+    case 'TAMU_FOLLOWUP_ASSIGNED':
       return 'group-add';
     case 'KONSELING_SCHEDULED':
     case 'KONSELING_UPDATED':

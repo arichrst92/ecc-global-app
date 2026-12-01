@@ -49,6 +49,8 @@ export type InAppNotifType =
   | 'KONSELING_ASSIGNED'
   | 'KONSELING_SCHEDULED'
   | 'KONSELING_UPDATED'
+  // Tamu ditugaskan untuk di-follow-up (2.5.1)
+  | 'TAMU_FOLLOWUP_ASSIGNED'
   // Pengingat & ucapan di feed (saluran notifikasi per jenis, BE 2026-12)
   | 'IBADAH_REMINDER'
   | 'EVENT_REMINDER'
