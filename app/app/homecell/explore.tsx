@@ -47,6 +47,8 @@ export default function HomecellExploreScreen() {
   }
   useEffect(() => {
     void locate();
+    // Sekali saat layar dibuka; locate() hanya memakai setter state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Tunggu hasil lokasi dulu supaya daftar langsung terurut dari yang terdekat.
