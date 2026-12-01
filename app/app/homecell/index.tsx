@@ -20,7 +20,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bell, ChevronRight, Hourglass, Locate, Search, Settings2 } from 'lucide-react-native';
+import { ArrowLeft, Bell, ChevronRight, Hourglass, Locate, MapPinned, Search, Settings2 } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
@@ -246,6 +246,23 @@ export default function HomecellHubScreen() {
                   ))}
                 </View>
               </View>
+            ) : null}
+
+            {/* ===== Sudah punya homecell: lihat homecell lain di ECC (2.5.1) ===== */}
+            {!needsHomecell && (memberships.length > 0 || managed.length > 0) ? (
+              <Pressable
+                onPress={() => router.push('/homecell/explore' as never)}
+                className="mb-6 flex-row items-center gap-3 rounded-2xl border border-neutral-100 bg-card p-4 active:bg-neutral-50"
+              >
+                <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
+                  <MapPinned size={20} color="#EA580C" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-sm font-bold text-neutral-900">{t('hcj.explore_btn')}</Text>
+                  <Text className="text-xs text-neutral-500 mt-0.5">{t('hcj.explore_btn_sub')}</Text>
+                </View>
+                <ChevronRight size={18} color={nc('#A3A3A3')} />
+              </Pressable>
             ) : null}
 
             {/* ===== Belum punya homecell ===== */}

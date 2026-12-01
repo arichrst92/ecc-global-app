@@ -19,7 +19,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Hourglass, MapPin, MessageCircle, Navigation, Settings2, Users, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Hourglass, Info, MapPin, MessageCircle, Navigation, Settings2, Users, ShieldCheck } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -49,7 +49,9 @@ export default function HomecellViewScreen() {
   const router = useRouter();
   // 2.5.1 — `for`/`forName`: dibuka dari "Carikan homecell untuk {anggota keluarga}";
   // status & permintaan bergabung berlaku untuk anggota keluarga itu.
-  const { id, for: forParam, forName: forNameParam } = useLocalSearchParams<{ id: string; for?: string; forName?: string }>();
+  const { id, for: forParam, forName: forNameParam, browse: browseParam } = useLocalSearchParams<{ id: string; for?: string; forName?: string; browse?: string }>();
+  // 2.5.1 — dibuka dari "Lihat homecell di ECC" (sudah tergabung di homecell lain): hanya melihat.
+  const browseOnly = browseParam === '1';
   const forId = typeof forParam === 'string' && forParam ? forParam : null;
   const forName = forId && typeof forNameParam === 'string' ? forNameParam : null;
   const showToast = useToast((s) => s.show);
@@ -285,6 +287,9 @@ export default function HomecellViewScreen() {
               />
               <Button label={t('hcj.manage')} variant="ghost" onPress={() => router.push(`/homecell/${hc.id}`)} />
             </View>
+          ) : browseOnly && !forName && hc.myStatus !== 'PENDING' ? (
+            // Sudah tergabung di homecell lain — hanya melihat (bergabung ke homecell kedua ditolak server).
+            <StatusNote icon={<Info size={18} color={nc('#525252')} />} tone="neutral" text={t('hcj.explore_view_note')} />
           ) : hc.myStatus === 'PENDING' ? (
             <View className="gap-2">
               <StatusNote icon={<Hourglass size={18} color={nc('#B45309')} />} tone="amber" text={t('hcj.waiting')} />
@@ -457,10 +462,10 @@ function StatusNote({
 }: {
   icon: React.ReactNode;
   text: string;
-  tone: 'emerald' | 'amber' | 'brand';
+  tone: 'emerald' | 'amber' | 'brand' | 'neutral';
 }) {
-  const bg = { emerald: 'bg-emerald-50', amber: 'bg-amber-50', brand: 'bg-brand-50' }[tone];
-  const fg = { emerald: 'text-emerald-800', amber: 'text-amber-900', brand: 'text-brand-800' }[tone];
+  const bg = { emerald: 'bg-emerald-50', amber: 'bg-amber-50', brand: 'bg-brand-50', neutral: 'bg-neutral-100' }[tone];
+  const fg = { emerald: 'text-emerald-800', amber: 'text-amber-900', brand: 'text-brand-800', neutral: 'text-neutral-700' }[tone];
   return (
     <View className={`rounded-2xl p-4 flex-row items-center gap-3 ${bg}`}>
       {icon}

@@ -1938,6 +1938,13 @@
     "cta_event": "See events"
   },
   "hcj": {
+    "explore_btn": "See homecells at ECC",
+    "explore_btn_sub": "Other homecells, nearest first",
+    "explore_title": "Homecells at ECC",
+    "explore_sub": "Homecells in {{cabang}}",
+    "explore_sub_nocabang": "All homecells",
+    "explore_sorted": "Sorted by distance from your location",
+    "explore_view_note": "You're already in another homecell. To switch, contact your homecell leader.",
     "title": "Homecell",
     "subtitle": "Small communities to grow together",
     "led_section": "Homecells you lead",

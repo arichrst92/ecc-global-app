@@ -1934,6 +1934,13 @@
     "cta_event": "Lihat event"
   },
   "hcj": {
+    "explore_btn": "Lihat homecell di ECC",
+    "explore_btn_sub": "Daftar homecell lain, dari yang terdekat",
+    "explore_title": "Homecell di ECC",
+    "explore_sub": "Homecell di {{cabang}}",
+    "explore_sub_nocabang": "Semua homecell",
+    "explore_sorted": "Diurutkan dari yang terdekat dengan lokasimu",
+    "explore_view_note": "Kamu sudah tergabung di homecell lain. Untuk pindah homecell, hubungi pemimpin homecell-mu.",
     "title": "Homecell",
     "subtitle": "Komunitas kecil untuk bertumbuh bersama",
     "led_section": "Homecell yang Anda pimpin",
