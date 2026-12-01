@@ -22,7 +22,7 @@ export type EventTiket = {
   isSelf: boolean;
   relasi: string | null;
   ended: boolean;
-  jemaat: { id: string; namaLengkap: string; kode: string | null; fotoUrl: string | null; isTamu: boolean; tamuKategori?: 'VISITOR' | 'NEW_COMER' | null };
+  jemaat: { id: string; namaLengkap: string; kode: string | null; fotoUrl: string | null; isTamu: boolean; tamuKategori?: 'VISITOR' | 'NEW_COMER' | null; noHp?: string | null };
   event: {
     id: string;
     judul: string;

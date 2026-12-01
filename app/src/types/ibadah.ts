@@ -175,6 +175,9 @@ export type MyReservasi = {
     fotoUrl?: string | null;
     /** Tamu: VISITOR | NEW_COMER (server 2026-12; kosong = bukan tamu / server lama). */
     tamuKategori?: 'VISITOR' | 'NEW_COMER' | null;
+    isTamu?: boolean;
+    /** No HP pemegang tiket keluarga / tamu (null untuk tiket sendiri) — "Share tiket" 2.5.1. */
+    noHp?: string | null;
   };
   ibadah: {
     id: string;

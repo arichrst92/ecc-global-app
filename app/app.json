@@ -224,6 +224,18 @@
           "color": "#F97316",
           "mode": "production"
         }
+      ],
+      [
+        "react-native-share",
+        {
+          "ios": [
+            "whatsapp"
+          ],
+          "android": [
+            "com.whatsapp",
+            "com.whatsapp.w4b"
+          ]
+        }
       ]
     ],
     "experiments": {

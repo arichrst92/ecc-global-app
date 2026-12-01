@@ -14,12 +14,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, Download, Map, X } from 'lucide-react-native';
+import { CalendarPlus, Download, Map, Send, X } from 'lucide-react-native';
 
 import { listMyEventTickets, type EventTiket, type TicketScope } from '@/api/tiket';
 import { useMyReservasi } from '@/hooks/useMyReservasi';
-import { EventTicketCard, hasEventLokasi } from '@/components/tiket/EventTicketCard';
-import { IbadahTicketCard } from '@/components/tiket/IbadahTicketCard';
+import { EventTicketCard, eventDateText, eventTimeText, hasEventLokasi } from '@/components/tiket/EventTicketCard';
+import { IbadahTicketCard, ibadahTimeText } from '@/components/tiket/IbadahTicketCard';
+import { appAlert } from '@/components/ui/AppDialog';
+import { formatDateWithDay } from '@/utils/date';
+import { buildTicketShareText, getDownloadLinks, shareTicketImage } from '@/utils/shareTicket';
 import { TicketReviewCard } from '@/components/tiket/TicketReviewCard';
 import { addTicketToCalendar, openDirections, ticketTimes } from '@/components/tiket/ticketActions';
 import { useToast } from '@/components/ui/Toast';
@@ -44,7 +47,7 @@ type Item = { kind: 'event'; t: EventTiket } | { kind: 'ibadah'; r: MyReservasi 
 export default function TiketScreen() {
   // Android edge-to-edge: ruang bawah setinggi keyboard untuk kolom ulasan.
   const kbH = useKeyboardHeight();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const showToast = useToast((s) => s.show);
   const { width } = useWindowDimensions();
@@ -128,7 +131,10 @@ export default function TiketScreen() {
   // lalu ditangkap sebagai PNG → galeri. Modul native sudah ada (dipakai kartu share).
   const snapRef = useRef<View>(null);
   const [snapItem, setSnapItem] = useState<Item | null>(null);
+  // 'share' → salinan tiket diberi panel download Els App di bawahnya.
+  const [snapMode, setSnapMode] = useState<'save' | 'share'>('save');
   const [saving, setSaving] = useState(false);
+  const [sharing, setSharing] = useState(false);
   async function onSaveImage(it: Item) {
     if (Platform.OS === 'web' || saving) return;
     setSaving(true);
@@ -139,6 +145,7 @@ export default function TiketScreen() {
         showToast(t('sharecard.perm_denied'), 'error');
         return;
       }
+      setSnapMode('save');
       setSnapItem(it);
       // Tunggu salinan ter-render & gambar (sudah di-cache) termuat.
       await new Promise((r) => setTimeout(r, 700));
@@ -152,6 +159,63 @@ export default function TiketScreen() {
     } finally {
       setSnapItem(null);
       setSaving(false);
+    }
+  }
+
+  // ---- Share tiket ke keluarga / tamu (2.5.1) ----
+  // Gambar tiket (+ panel download Els App) & teks jadwal + link download.
+  const isSelfItem = (it: Item) => (it.kind === 'event' ? it.t.isSelf : !it.r.relation || it.r.relation === 'SELF');
+  const holderOf = (it: Item) => (it.kind === 'event' ? it.t.jemaat : it.r.jemaat);
+  async function doShare(it: Item, whatsapp: boolean) {
+    if (Platform.OS === 'web' || sharing) return;
+    setSharing(true);
+    try {
+      const lang = i18n.language;
+      const holder = holderOf(it);
+      const links = await getDownloadLinks();
+      const text =
+        it.kind === 'event'
+          ? buildTicketShareText(t, {
+              acara: it.t.event.judul,
+              nama: holder.namaLengkap,
+              waktu: [eventDateText(it.t.event, lang), eventTimeText(it.t.event, lang)].filter(Boolean).join(', '),
+              lokasi: hasEventLokasi(it.t.event) ? it.t.event.lokasi : it.t.event.cabang?.nama,
+              withQr: it.t.event.butuhKehadiran !== false,
+            }, links)
+          : buildTicketShareText(t, {
+              acara: it.r.ibadah.nama,
+              nama: holder.namaLengkap,
+              waktu: [formatDateWithDay(it.r.tanggalIbadah, lang), ibadahTimeText(it.r, lang)].filter(Boolean).join(', '),
+              lokasi: [it.r.ibadah.lokasi, it.r.ibadah.cabang?.nama].filter(Boolean).join(', '),
+              withQr: true,
+            }, links);
+      setSnapMode('share');
+      setSnapItem(it);
+      await new Promise((r) => setTimeout(r, 700));
+      const shot = await import('react-native-view-shot');
+      if (!snapRef.current) throw new Error('snapshot-not-ready');
+      const uri = await shot.captureRef(snapRef, { format: 'png', quality: 1, result: 'tmpfile' });
+      const res = await shareTicketImage({ uri, text, phone: holder.noHp ?? null, whatsapp });
+      if (res === 'image_only') showToast(t('tiket.share_text_copied'), 'success');
+    } catch {
+      showToast(t('tiket.share_failed'), 'error');
+    } finally {
+      setSnapItem(null);
+      setSnapMode('save');
+      setSharing(false);
+    }
+  }
+  function onShare(it: Item) {
+    const holder = holderOf(it);
+    const first = holder.namaLengkap.split(' ')[0] ?? holder.namaLengkap;
+    if (holder.noHp) {
+      appAlert(t('tiket.share_title', { name: first }), t('tiket.share_body'), [
+        { text: t('tiket.share_whatsapp', { name: first }), onPress: () => void doShare(it, true) },
+        { text: t('tiket.share_other'), onPress: () => void doShare(it, false) },
+        { text: t('common.cancel'), style: 'cancel' },
+      ]);
+    } else {
+      void doShare(it, false);
     }
   }
 
@@ -258,6 +322,22 @@ export default function TiketScreen() {
                 {item.kind === 'event' && item.t.event.butuhKehadiran === false ? null : (
                   <Text className="text-white/90 text-[11px] text-center mt-3">{t('tiket.bright_hint')}</Text>
                 )}
+                {Platform.OS !== 'web' && !isSelfItem(item) ? (
+                  <Pressable
+                    onPress={() => onShare(item)}
+                    disabled={sharing}
+                    className="mt-3 rounded-xl py-3 flex-row items-center justify-center gap-1.5 bg-white"
+                    style={{ opacity: sharing ? 0.6 : 1 }}
+                    accessibilityRole="button"
+                  >
+                    {sharing ? <ActivityIndicator size="small" color={BG} /> : <Send size={15} color={BG} />}
+                    <Text className="text-xs font-bold" style={{ color: '#9A3412' }}>
+                      {t(holderOf(item).isTamu || (item.kind === 'ibadah' && item.r.relation === 'TAMU') ? 'tiket.share_btn_guest' : 'tiket.share_btn', {
+                        name: holderOf(item).namaLengkap.split(' ')[0],
+                      })}
+                    </Text>
+                  </Pressable>
+                ) : null}
                 {Platform.OS !== 'web' ? (
                   <Pressable
                     onPress={() => onSaveImage(item)}
@@ -329,6 +409,13 @@ export default function TiketScreen() {
             ) : (
               <IbadahTicketCard reservasi={snapItem.r} variant="full" notchColor="transparent" snapshot onCancelled={() => {}} />
             )}
+            {snapMode === 'share' ? (
+              <View style={{ marginTop: 8, borderRadius: 16, backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 12 }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#9A3412' }}>{t('tiket.share_panel_title')}</Text>
+                <Text style={{ fontSize: 12, color: '#C2410C', marginTop: 2 }}>{t('tiket.share_panel_body')}</Text>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: '#9A3412', marginTop: 2 }}>elsapp.eccchurch.global</Text>
+              </View>
+            ) : null}
           </View>
         </View>
       ) : null}
