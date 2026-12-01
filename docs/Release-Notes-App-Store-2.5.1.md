@@ -14,6 +14,10 @@
 - **Check-in lebih mudah** — orang tua / wali bisa check-in anak dari tiket CKids; jam self check-in mengikuti pengaturan tiap ibadah & event.
 - **Tamu anak di CKids** — ajak anak tamu ke ibadah anak: reservasikan dari Tamu Saya, check-in dari app, dan terima kode jemputnya.
 - **Tamu dengan nomor HP yang sama** — beberapa tamu (mis. satu keluarga) kini bisa memakai satu nomor HP.
+- **Follow-up tamu** — petugas follow-up melihat tamu yang ditugaskan di tab Untuk di-follow-up (Tamu Saya): chat WhatsApp, diajak oleh siapa, serta ubah status & catatan. Ada notifikasi saat ditugaskan.
+- **Kategori tamu di tiket** — tiket tamu menampilkan Visitor atau New Comer.
+- **Lihat homecell di ECC** — yang sudah tergabung bisa melihat homecell lain dari yang terdekat.
+- **Pemberian sukarela** — tombol Beri di event sukarela aktif selama event berlangsung, dengan jam bukanya.
 - **Tugas pelayanan Anda** — petugas melihat pelayanan, peran, dan tugasnya di detail ibadah & event.
 - **Mode Scanner lebih lengkap** — daftar hadir & belum hadir, status jendela scan, dan ringkasan kehadiran.
 - **Splash screen baru** dan **User Manual** di menu Profil.
@@ -33,6 +37,10 @@
 - **Easier check-in** — parents / guardians can check their child in from the CKids ticket; self check-in times follow each service's and event's settings.
 - **Guest kids at CKids** — bring a guest child to kids service: reserve from My Guests, check in from the app, and receive the pickup code.
 - **Guests sharing a phone number** — several guests (e.g. one family) can now use the same phone number.
+- **Guest follow-up** — follow-up volunteers see their assigned guests in the To follow up tab (My Guests): chat on WhatsApp, see who invited them, and update the status & notes. You get a notification when assigned.
+- **Guest category on tickets** — guest tickets show Visitor or New Comer.
+- **See homecells at ECC** — members can browse other homecells, nearest first.
+- **Voluntary giving** — the Give button on voluntary events is active while the event runs, showing when it opens.
 - **Your serving duty** — volunteers see their ministry, role and task on the service & event detail.
 - **Better Scanner Mode** — present / not yet present lists, scan window status, and an attendance summary.
 - **New splash screen** and the **User Manual** in the Profile menu.
@@ -52,6 +60,7 @@ Baru di 2.5.1:
 • Detail ibadah, event, news & renungan lebih ringkas
 • Event tanpa daftar & check-in anak dari tiket CKids
 • Tamu anak bisa ikut CKids
+• Follow-up tamu dari app + kategori tamu di tiket
 • Carikan homecell untuk keluarga
 • Masuk email: link atau kode OTP
 • Perbaikan: crash Bisnis Saya, sesi login lebih stabil, tampilan HP kecil & lipat
@@ -67,6 +76,7 @@ New in 2.5.1:
 • Cleaner service, event, news & devotion pages
 • Walk-in events & child check-in from the CKids ticket
 • Guest kids can join CKids
+• Guest follow-up in the app + guest category on tickets
 • Find a homecell for your family
 • Email sign-in: link or OTP code
 • Fixes: My Business crash, more stable sign-in, small & foldable phone layouts
@@ -75,5 +85,5 @@ New in 2.5.1:
 ## Versi pendek — Portal (Developer Tools → App Version)
 
 ```
-Media (Worship + Video Channel), Konseling, Formulir otomatis, detail ibadah/event/news lebih ringkas, event tanpa daftar, check-in anak & tamu anak di CKids, carikan homecell keluarga, masuk email link/OTP, serta perbaikan crash Bisnis Saya & tampilan HP kecil/lipat.
+Media (Worship + Video Channel), Konseling, Formulir otomatis, detail ibadah/event/news lebih ringkas, event tanpa daftar, check-in anak & tamu anak di CKids, follow-up tamu & kategori tamu di tiket, lihat homecell di ECC, tombol Beri sukarela selama event, carikan homecell keluarga, masuk email link/OTP, serta perbaikan crash Bisnis Saya & tampilan HP kecil/lipat.
 ```
