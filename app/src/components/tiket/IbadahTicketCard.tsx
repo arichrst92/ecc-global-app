@@ -141,7 +141,14 @@ export function IbadahTicketCard({
 
   const relasi =
     r.relation && r.relation !== 'SELF' ? (
-      <RelasiBadge label={t(`my_reservasi.rel_${r.relation}`)} tamu={r.relation === 'TAMU'} />
+      <RelasiBadge
+        label={
+          r.relation === 'TAMU' && r.jemaat.tamuKategori
+            ? `${t('my_reservasi.rel_TAMU')} · ${t(`tamu.kategori_${r.jemaat.tamuKategori}`)}`
+            : t(`my_reservasi.rel_${r.relation}`)
+        }
+        tamu={r.relation === 'TAMU'}
+      />
     ) : null;
 
   const stub = full ? (

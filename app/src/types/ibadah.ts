@@ -173,6 +173,8 @@ export type MyReservasi = {
     namaLengkap: string;
     kode: string;
     fotoUrl?: string | null;
+    /** Tamu: VISITOR | NEW_COMER (server 2026-12; kosong = bukan tamu / server lama). */
+    tamuKategori?: 'VISITOR' | 'NEW_COMER' | null;
   };
   ibadah: {
     id: string;
