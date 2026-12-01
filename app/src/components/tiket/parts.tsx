@@ -3,7 +3,7 @@ import { gx } from '@/theme/gradient';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import { nc } from '@/theme/ThemeRoot';
+
 
 export function TicketQR({ value, size }: { value: string | null | undefined; size: number }) {
   if (!value) {

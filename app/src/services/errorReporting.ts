@@ -71,7 +71,7 @@ export async function initErrorReporting(): Promise<void> {
   initialized = true;
   installGlobalHandlers();
   if (__DEV__) {
-    // eslint-disable-next-line no-console
+     
     console.log('[errorReporting] initialized — endpoint:', ENDPOINT_PATH);
   }
 }
@@ -94,7 +94,7 @@ export function addBreadcrumb(
       breadcrumbs = breadcrumbs.slice(-BREADCRUMB_BUFFER_SIZE);
     }
     if (__DEV__) {
-      // eslint-disable-next-line no-console
+       
       console.log('[breadcrumb]', category ?? 'app', message);
     }
   } catch {
@@ -110,7 +110,7 @@ export function setReportingUser(user: { noHp?: string } | null): void {
 /** Report exception with context. Fire-and-forget. */
 export function reportError(err: unknown, context?: Record<string, unknown>): void {
   if (__DEV__) {
-    // eslint-disable-next-line no-console
+     
     console.error('[errorReporting] reportError:', err, context);
   }
   sendEvent('error', {
@@ -124,7 +124,7 @@ export function reportError(err: unknown, context?: Record<string, unknown>): vo
 /** Report info/warning message. */
 export function reportMessage(msg: string, context?: Record<string, unknown>): void {
   if (__DEV__) {
-    // eslint-disable-next-line no-console
+     
     console.log('[errorReporting] reportMessage:', msg, context);
   }
   sendEvent('message', { message: msg, context });

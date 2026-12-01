@@ -4,7 +4,7 @@
  * No HP milik jemaat terdaftar → jemaat itu yang tercatat hadir.
  */
 import { useState } from 'react';
-import { Platform, Pressable, Text, View, ScrollView } from 'react-native';
+import { Pressable, Text, View, ScrollView } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';

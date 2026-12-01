@@ -8,7 +8,6 @@ import { appAlert } from '@/components/ui/AppDialog';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   ScrollView,
   Switch,

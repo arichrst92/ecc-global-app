@@ -8,7 +8,6 @@
 import { gx } from '@/theme/gradient';
 import { useState } from 'react';
 import {
-  Platform,
   Pressable,
   ScrollView,
   Text,

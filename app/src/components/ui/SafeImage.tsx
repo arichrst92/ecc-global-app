@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Image,
-  View,
   type ImageProps,
   type ImageSourcePropType,
   type StyleProp,
@@ -67,13 +66,13 @@ export function SafeImage({ uri, containerStyle, placeholderBg = nc('#F5F5F5'), 
       style={style}
       onLoad={() => {
         if (__DEV__) {
-          // eslint-disable-next-line no-console
+           
           console.log('[SafeImage] loaded:', fullUri);
         }
       }}
       onError={(e) => {
         if (__DEV__) {
-          // eslint-disable-next-line no-console
+           
           console.warn('[SafeImage] load FAILED:', {
             originalUri: uri,
             resolvedUri: fullUri,

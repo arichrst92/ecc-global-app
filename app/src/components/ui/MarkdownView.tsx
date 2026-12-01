@@ -13,7 +13,7 @@
  * `react-native-markdown-display` (~50KB) — pattern fetch + render-as-string
  * tetap sama, cuma ganti komponen.
  */
-import { Fragment } from 'react';
+
 import { Linking, Text, View } from 'react-native';
 
 type Block =

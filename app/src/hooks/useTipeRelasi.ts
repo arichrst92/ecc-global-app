@@ -24,9 +24,7 @@ export function useTipeRelasiGrouped() {
   const query = useTipeRelasi();
   const grouped = useMemo(() => {
     const items = query.data ?? [];
-    const order: Array<
-      'pasangan' | 'orangtua' | 'anak' | 'saudara' | 'kakeknenek' | 'cucu' | 'walilain'
-    > = [
+    const order: ('pasangan' | 'orangtua' | 'anak' | 'saudara' | 'kakeknenek' | 'cucu' | 'walilain')[] = [
       'pasangan',
       'orangtua',
       'anak',

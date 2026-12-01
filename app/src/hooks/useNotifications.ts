@@ -111,7 +111,7 @@ export function useMarkNotificationRead() {
         (old: unknown) => {
           if (!old || typeof old !== 'object') return old;
           const data = old as {
-            pages: Array<{ data: InAppNotification[]; meta: unknown }>;
+            pages: { data: InAppNotification[]; meta: unknown }[];
             pageParams: unknown[];
           };
           return {

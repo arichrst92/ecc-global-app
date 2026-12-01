@@ -414,7 +414,7 @@ const extOf = (name: string) => (name.split('.').pop() ?? '').toLowerCase();
 
 type Uploading = { key: string; name: string; progress: number };
 
-function FileInput({ f, value, onChange, error, ctx }: { f: FormField; value: string[]; onChange: (v: string[]) => void; error?: string; ctx: FieldCtx }) {
+function FileInput({ f, value, onChange, error: _error, ctx }: { f: FormField; value: string[]; onChange: (v: string[]) => void; error?: string; ctx: FieldCtx }) {
   const { t } = useTranslation();
   const show = useToast((s) => s.show);
   const v = f.validasi ?? {};

@@ -9,7 +9,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   Award,
-  Baby,
   Building2,
   Calendar,
   CalendarCheck,
@@ -45,7 +44,7 @@ import {
   BookOpenText,
 } from 'lucide-react-native';
 import { manualUrl } from '@/config/appRules';
-import { MinistryChip, MinistryIcon } from '@/components/ministry/MinistryIcon';
+import { MinistryIcon } from '@/components/ministry/MinistryIcon';
 import { useRouter } from 'expo-router';
 
 import { Avatar } from '@/components/ui/Avatar';
@@ -477,7 +476,7 @@ function ProfileTabAuthenticated() {
 function MenuRow({
   label,
   sub,
-  isLast,
+  isLast: _isLast,
   onPress,
   icon,
   iconBg,

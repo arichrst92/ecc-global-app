@@ -4,7 +4,7 @@
  * Hanya ayat dengan penomoran sama di versi Indonesia & Inggris (tanpa judul
  * Mazmur yang menggeser nomor ayat).
  */
-export const ANSWERED_VERSES: Array<{ bookId: number; bab: number; ayat: number }> = [
+export const ANSWERED_VERSES: { bookId: number; bab: number; ayat: number }[] = [
   { bookId: 19, bab: 118, ayat: 1 }, // Mazmur 118:1
   { bookId: 19, bab: 116, ayat: 1 }, // Mazmur 116:1
   { bookId: 19, bab: 107, ayat: 1 }, // Mazmur 107:1

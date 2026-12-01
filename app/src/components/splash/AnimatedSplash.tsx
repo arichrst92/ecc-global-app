@@ -19,7 +19,7 @@
  *  - web: sekali per tab & hanya saat membuka beranda (link langsung → dilewati).
  */
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 const ELS = require('../../../assets/images/splash-els.png');
 const ECC = require('../../../assets/images/splash-ecc.png');

@@ -23,7 +23,7 @@ export const groupImageHref = (u: string) => (u.startsWith('http') ? u : `${env.
 export function GroupHero({
   groupId,
   nama,
-  emoji,
+  emoji: _emoji,
   isPublic,
   heroImageUrl,
   canEdit,

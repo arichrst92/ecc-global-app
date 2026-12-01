@@ -105,7 +105,7 @@ export default function MyGuestsScreen() {
                     on ? 'bg-brand-50 border-brand-300' : 'border-neutral-200'
                   }`}
                 >
-                  <Text className={`text-[13px] ${on ? 'font-bold text-brand-700' : 'font-semibold text-neutral-600'}`}>
+                  <Text className={`text-[13px] flex-shrink ${on ? 'font-bold text-brand-700' : 'font-semibold text-neutral-600'}`} numberOfLines={1}>
                     {t(k === 'mine' ? 'guests.tab_mine' : 'guests.tab_followup')}
                   </Text>
                   {n > 0 ? (

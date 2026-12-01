@@ -24,7 +24,7 @@ import { getIbadahDetail, getSelfCheckin, postSelfCheckin } from '@/api/ibadah';
 import { SelfCheckinModal } from '@/components/ibadah/SelfCheckinModal';
 import { ReservasiModal } from '@/components/ibadah/ReservasiModal';
 import { useVenueCity, useVenueTz } from '@/hooks/useVenueTz';
-import { localRangeIfDifferent, zoneTimeText } from '@/utils/time';
+import { localRangeIfDifferent, zoneTimeText , isOccurrenceEnded } from '@/utils/time';
 import { SelfCheckinCountdown, SelfCheckinEndsCountdown } from '@/components/ibadah/SelfCheckinCountdown';
 import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/types/api';
@@ -40,7 +40,6 @@ import { useMyReservasi } from '@/hooks/useMyReservasi';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { useNowTick } from '@/hooks/useNowTick';
-import { isOccurrenceEnded } from '@/utils/time';
 import { hariLabel } from '@/utils/hari';
 import { useScreenInterval } from '@/hooks/useScreenInterval';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
@@ -127,6 +126,8 @@ export default function IbadahDetailScreen() {
   const sc = selfCheckin.data;
   // Kunci scroll saat slider "Geser untuk check-in" digeser (Android).
   const swipeLocked = useSwipeLocked();
+  // `tick` sengaja ikut supaya status buka/tutup dihitung ulang tiap 15 detik.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const checkinOpenNow = useMemo(() => selfCheckinOpen(sc), [sc, tick]);
   // Refetch persis di batas buka/tutup supaya status server ikut segar.
   useEffect(() => {

@@ -60,13 +60,13 @@ export type MyMinistryAssignment = {
   tugas?: TugasEntry[];
   /** ROSTER = dijadwalkan leader; TIM_IBADAH = petugas tetap ibadah (BE 2026-10-17). */
   source?: 'ROSTER' | 'TIM_IBADAH';
-  coServants: Array<{
+  coServants: {
     jemaatId: string;
     namaLengkap: string;
     fotoUrl: string | null;
     posisi: string;
     tugas?: TugasEntry[];
-  }>;
+  }[];
 };
 
 /** Dari GET /admin/me/ministry-schedule (`events`) — saya petugas di event. */

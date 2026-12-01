@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
-  Share,
   Text,
   View,
 } from 'react-native';
@@ -21,13 +20,12 @@ import {
   Share2,
   Type,
   X,
-} from 'lucide-react-native';
+ CheckCircle2 } from 'lucide-react-native';
 import { useCatatanBridge } from '@/stores/catatanBridge.store';
 
 import { useToast } from '@/components/ui/Toast';
 import { openShareCard } from '@/features/share/shareStore';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2 } from 'lucide-react-native';
 import { BIBLE365_KEY, markBible365Read } from '@/api/bible365';
 import { BIBLE_BOOK_BY_ID } from '@/data/bible-books';
 import { bookName, useBookNames } from '@/utils/bibleNames';
@@ -41,7 +39,6 @@ import type {
   BibleChapter,
   BibleFontSize,
   BibleVerse,
-  BibleVersionCode,
 } from '@/types/bible';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';

@@ -1,4 +1,4 @@
-/* eslint-disable */
+ 
 // AUTO-GENERATED (scripts/genpal) — palet tema terang/gelap Els App.
 // Dipakai tailwind.config.js (warna → CSS variable) dan src/theme/ThemeRoot.tsx (nilai per mode).
 // Netral & card berganti di mode gelap; warna keluarga hanya shade 50/100/200 (latar tint)

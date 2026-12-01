@@ -1,6 +1,6 @@
 /** ECC Worship — detail album: Putar, Acak, Karaoke semua, unduh album, bagikan, pilih beberapa lagu. */
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';

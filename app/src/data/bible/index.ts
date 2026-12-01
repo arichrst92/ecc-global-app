@@ -29,7 +29,7 @@ type RawBible = {
   copyright: string;
   license: string;
   source?: string;
-  books: Array<{
+  books: {
     id: string;
     numericId: number;
     nama: string;
@@ -37,11 +37,11 @@ type RawBible = {
     testament: 'OT' | 'NT';
     order: number;
     chapterCount: number;
-    chapters: Array<{
+    chapters: {
       bab: number;
-      verses: Array<{ nomor: number; teks: string }>;
-    }>;
-  }>;
+      verses: { nomor: number; teks: string }[];
+    }[];
+  }[];
 };
 
 /** Cache versi yang sudah di-load — key versionCode. */

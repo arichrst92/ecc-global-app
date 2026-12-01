@@ -16,7 +16,6 @@ import { gx } from '@/theme/gradient';
 import { appAlert } from '@/components/ui/AppDialog';
 import { useState } from 'react';
 import {
-  Platform,
   Pressable,
   Text,
   View,

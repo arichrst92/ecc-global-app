@@ -4,7 +4,7 @@
  * nomor baru.
  */
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Text, View, ScrollView } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View, ScrollView } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { useTranslation } from 'react-i18next';

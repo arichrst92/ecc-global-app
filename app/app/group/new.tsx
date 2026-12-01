@@ -10,7 +10,6 @@
 import { appAlert } from '@/components/ui/AppDialog';
 import { useMemo, useState } from 'react';
 import {
-  Platform,
   Pressable,
   ScrollView,
   Switch,

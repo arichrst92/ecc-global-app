@@ -161,10 +161,8 @@ export default function NotificationsScreen() {
 
   // Flatten sections back to a single list with header rows untuk FlatList.
   const listData = useMemo(() => {
-    const rows: Array<
-      | { kind: 'section'; title: string }
-      | { kind: 'row'; notif: InAppNotification }
-    > = [];
+    const rows: (| { kind: 'section'; title: string }
+      | { kind: 'row'; notif: InAppNotification })[] = [];
     for (const s of sections) {
       rows.push({ kind: 'section', title: s.title });
       for (const n of s.data) rows.push({ kind: 'row', notif: n });

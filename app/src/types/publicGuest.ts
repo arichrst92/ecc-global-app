@@ -77,7 +77,7 @@ export type PublicLocalBusiness = {
   heroImageUrl: string | null;
   logoUrl: string | null;
   companyProfileUrl: string | null;
-  socialLinks: Array<{ platform: string; url: string }>;
+  socialLinks: { platform: string; url: string }[];
   websiteUrl: string | null;
   whatsappUrl: string | null;
   isOnline: boolean;

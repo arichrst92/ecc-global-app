@@ -40,7 +40,7 @@ export default function ChangeBranchScreen() {
   const [selected, setSelected] = useState<Cabang | null>(null);
 
   const homeBranchRef = homeBranchQuery.data;
-  const allBranches = branchesQuery.data ?? [];
+  const allBranches = useMemo(() => branchesQuery.data ?? [], [branchesQuery.data]);
   const homeBranch = useMemo(
     () => allBranches.find((b) => b.id === homeBranchRef?.id) ?? null,
     [allBranches, homeBranchRef?.id],

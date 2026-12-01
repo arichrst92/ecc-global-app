@@ -14,7 +14,6 @@ import {
   ActivityIndicator,
   Image,
   Linking,
-  Platform,
   Pressable,
   ScrollView,
   Share,
@@ -67,8 +66,7 @@ import {
 } from '@/hooks/useLocalBusiness';
 import { ApiError } from '@/types/api';
 import { env } from '@/config/env';
-import { INDUSTRI_SUGGESTIONS } from '@/types/localBusiness';
-import {
+import { INDUSTRI_SUGGESTIONS ,
   MARKETPLACES,
   SOCIAL_PLATFORMS,
   businessShareUrl,

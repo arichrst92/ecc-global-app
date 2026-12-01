@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
+
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { EventListItem } from '@/types/event';
 import { CalendarDays, CheckCircle2, Church, Clock, MapPin, QrCode, ChevronRight, Video } from 'lucide-react-native';
 
-import { MinistryChip, MinistryIcon } from '@/components/ministry/MinistryIcon';
+import { MinistryIcon } from '@/components/ministry/MinistryIcon';
 import { Avatar } from '@/components/ui/Avatar';
 import { HeroImage } from '@/components/ui/HeroImage';
 import { BranchChip } from '@/components/branch/BranchChip';
@@ -31,8 +31,8 @@ import { useMyMinistrySchedule } from '@/hooks/useMinistry';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getIbadahDetail, getSelfCheckin, postSelfCheckin } from '@/api/ibadah';
 import { useVenueCity, useVenueTz } from '@/hooks/useVenueTz';
-import { cabangCity, formatScheduleWithZone, venueToLocal, ymdInTz } from '@/utils/time';
-import { formatDate } from '@/utils/date';
+import { cabangCity, formatScheduleWithZone, venueToLocal, ymdInTz , selfCheckinGraceMs, isOccurrenceEnded } from '@/utils/time';
+
 import { getStreamLink } from '@/utils/ibadahOnline';
 import { OccupancyBar } from '@/components/ibadah/OccupancyBar';
 import { QuotaBar } from '@/components/ui/QuotaBar';
@@ -42,16 +42,11 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { useNowTick } from '@/hooks/useNowTick';
 import { eventCount } from '@/utils/eventCount';
-import { selfCheckinGraceMs, isOccurrenceEnded } from '@/utils/time';
 import { HeroStatusBar, useHeroScroll } from '@/components/ui/HeroStatusBar';
-import { rupiahShort } from '@/utils/hari';
+
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { eventPriceLabel, eventPriceTone } from '@/utils/eventPrice';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
-
-function formatTime(hhmm: string): string {
-  return hhmm; // BE return "08:00" — display apa adanya
-}
 
 export default function HomeScreen() {
   // Guard di luar — supaya rules-of-hooks tidak violated. Dengan branching di
@@ -561,7 +556,6 @@ function MyScheduleRow({
   router: ReturnType<typeof useRouter>;
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
-  const isEvent = item.kind === 'event';
   const href =
     item.kind === 'ibadah'
       ? `/ibadah/${item.a.ibadahId}?tanggal=${item.a.tanggal.slice(0, 10)}`

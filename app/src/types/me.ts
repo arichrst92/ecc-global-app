@@ -27,17 +27,17 @@ export type MeProfile = {
   statusPernikahan?: string | null;
   tanggalPernikahan?: string | null;
   cabang: { id: string; nama: string; kode: string };
-  jemaatRoles?: Array<{
+  jemaatRoles?: {
     role: { nama: string };
     subRole?: { nama: string } | null;
     subRoleStatus?: { nama: string } | null;
-  }>;
+  }[];
   /**
    * Ministry / pelayanan yang user-nya terlibat aktif.
    * Per BE patch 2026-05-22a — flatten dari JemaatPelayanan aktif.
    * Selalu di-return (empty array kalau user tidak terlibat ministry).
    */
-  ministries?: Array<{
+  ministries?: {
     /** JemaatPelayanan id (membership row id) */
     id: string;
     /** Pelayanan master id — pakai ini untuk navigate ke /ministry/:id */
@@ -50,13 +50,13 @@ export type MeProfile = {
     posisi?: string | null;
     posisiLevel?: number | null;
     tanggalMulai?: string | null;
-  }>;
-  homecellMembership?: Array<{
+  }[];
+  homecellMembership?: {
     homecell: {
       id: string;
       nama: string;
       area: { id: string; nama: string };
     };
-  }>;
+  }[];
   user?: { id: string; fotoUrl?: string | null };
 };

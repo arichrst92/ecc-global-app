@@ -1,7 +1,6 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react-native';
 
 import { BIBLE_BOOK_BY_ID } from '@/data/bible-books';
@@ -13,7 +12,6 @@ import { gx } from '@/theme/gradient';
  * (bundle BIMK + KJV full). */
 export default function BibleBookScreen() {
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
   const router = useRouter();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
   const book = BIBLE_BOOK_BY_ID.get(Number(bookId));

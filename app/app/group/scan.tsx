@@ -18,7 +18,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, X } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 
 import { ScannerCamera } from '@/components/scanner/ScannerCamera';
 import { ManualInputModal } from '@/components/scanner/ManualInputModal';

@@ -89,7 +89,6 @@ export function resolveNotifRoute(
 function fallbackRoute(notif: InAppNotification): string | null {
   const meta = notif.metadata ?? {};
   const anakId = pickString(meta, 'anakId');
-  const reservasiId = pickString(meta, 'reservasiId');
   const groupId = pickString(meta, 'groupId');
   const eventId = pickString(meta, 'eventId');
   const homecellId = pickString(meta, 'homecellId');

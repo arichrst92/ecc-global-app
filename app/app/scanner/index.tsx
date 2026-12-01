@@ -34,14 +34,13 @@ export default function ScannerPickerScreen() {
 
   const refresh = () => Promise.all([eventsQuery.refetch(), ibadahQuery.refetch()]);
 
-  const events = eventsQuery.data ?? [];
   const ibadah = ibadahQuery.data ?? [];
 
   // Filter: today + upcoming (event) atau aktif (ibadah)
   const today = todayIso();
   const upcomingEvents = useMemo(
-    () => events.filter((e) => e.tanggalSelesai >= today),
-    [events, today],
+    () => (eventsQuery.data ?? []).filter((e) => e.tanggalSelesai >= today),
+    [eventsQuery.data, today],
   );
 
   const isEmpty = upcomingEvents.length === 0 && ibadah.length === 0;

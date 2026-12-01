@@ -5,11 +5,10 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CalendarDays, Cake, Church, ChevronLeft, ChevronRight, Users } from 'lucide-react-native';
-import { getCalendarExtra } from '@/api/me';
+import { getCalendarExtra , getMyProfile } from '@/api/me';
 import { Avatar } from '@/components/ui/Avatar';
 import { jamRange } from '@/utils/jamRange';
 import { useAuthStore } from '@/stores/auth.store';
-import { getMyProfile } from '@/api/me';
 
 import { useEventList } from '@/hooks/useEvents';
 import { useMyFamily } from '@/hooks/useFamily';
@@ -313,7 +312,7 @@ export default function CalendarScreen() {
     for (const list of map.values()) list.sort((a, b) => rank[a.type] - rank[b.type]);
 
     return map;
-  }, [year, month, eventsQuery.data, ibadahQuery.data, familyQuery.data, extraQuery.data, myProfileQuery.data]);
+  }, [year, month, eventsQuery.data, ibadahQuery.data, familyQuery.data, extraQuery.data, myProfileQuery.data, venueTz, venueCity]);
 
   function prevMonth() {
     if (month === 0) {
@@ -344,7 +343,7 @@ export default function CalendarScreen() {
   });
 
   // Build 6-week grid (42 cells max)
-  const cells: Array<number | null> = [];
+  const cells: (number | null)[] = [];
   for (let i = 0; i < startWeekday; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);

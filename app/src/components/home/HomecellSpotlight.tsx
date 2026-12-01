@@ -16,14 +16,13 @@ import { LastAttendanceText } from '@/components/homecell/LastAttendanceText';
 import { AlertTriangle, Bell, CalendarDays, CalendarX, CheckCircle2, ChevronRight, Hourglass, Locate, MapPin, MapPinned, Plus, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
-import { jadwalLabel } from '@/components/homecell/HomecellListCard';
+import { jadwalLabel , SegmenBadges } from '@/components/homecell/HomecellListCard';
 import { useManagedAreas, useMyHomecellOverview } from '@/hooks/useHomecell';
 import type { HomecellListItem, HomecellNextSchedule, PicArea } from '@/types/homecell';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { jamRange } from '@/utils/jamRange';
 import { useKeepPage } from '@/hooks/useFoldSafe';
-import { SegmenBadges } from '@/components/homecell/HomecellListCard';
 import { HomecellMaterialRow } from '@/components/home/HomecellMaterialRow';
 
 const SHADOW = { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 } as const;

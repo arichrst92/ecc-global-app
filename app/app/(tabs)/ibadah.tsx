@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useVenueCity, useVenueTz } from '@/hooks/useVenueTz';
-import { formatScheduleWithZone } from '@/utils/time';
+import { formatScheduleWithZone , isOccurrenceEnded } from '@/utils/time';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +22,6 @@ import { todayIso, addDaysIso, formatDateWithDay, groupByDate, isToday } from '@
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { useNowTick } from '@/hooks/useNowTick';
-import { isOccurrenceEnded } from '@/utils/time';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 import { getStreamLink } from '@/utils/ibadahOnline';

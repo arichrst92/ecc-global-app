@@ -82,7 +82,7 @@ export function MaintenanceModal({ data, onRetry, checking = false }: Props) {
   const serverMsg = en ? data.messageEn : data.message;
   const message = serverMsg?.trim() ? serverMsg.trim() : t('maintenance.default_message');
 
-  const units: Array<{ v: number; label: string }> = remaining
+  const units: { v: number; label: string }[] = remaining
     ? [
         ...(remaining.h > 0 ? [{ v: remaining.h, label: t('maintenance.unit_hours') }] : []),
         { v: remaining.m, label: t('maintenance.unit_minutes') },

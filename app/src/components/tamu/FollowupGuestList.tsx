@@ -5,7 +5,7 @@
  * kehadiran, status & catatan follow-up yang bisa saya perbarui.
  */
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Church, DoorOpen, Home, MessageCircle, NotebookPen, Pencil, Phone, Ticket, UserPlus, X } from 'lucide-react-native';
@@ -148,6 +148,8 @@ export function FollowupGuestList({ rows, loading }: { rows: FollowupTamu[]; loa
   const { t, i18n } = useTranslation();
   const showToast = useToast((s) => s.show);
   const [editing, setEditing] = useState<FollowupTamu | null>(null);
+  // HP layar kecil (≤ 360dp): tombol Perbarui hanya ikon supaya "Chat WhatsApp" tidak terpotong.
+  const compact = useWindowDimensions().width <= 360;
 
   const open = async (url: string) => {
     try {
@@ -236,7 +238,9 @@ export function FollowupGuestList({ rows, loading }: { rows: FollowupTamu[]; loa
                     accessibilityLabel={t('guests.fu_wa')}
                   >
                     <MessageCircle size={16} color="#fff" />
-                    <Text className="text-sm font-bold text-white">{t('guests.fu_wa')}</Text>
+                    <Text className="text-sm font-bold text-white flex-shrink" numberOfLines={1}>
+                      {t('guests.fu_wa')}
+                    </Text>
                   </Pressable>
                 ) : (
                   <View className="flex-1 items-center justify-center rounded-xl bg-neutral-100 py-2.5">
@@ -254,11 +258,11 @@ export function FollowupGuestList({ rows, loading }: { rows: FollowupTamu[]; loa
                 ) : null}
                 <Pressable
                   onPress={() => setEditing(g)}
-                  className="flex-row items-center justify-center gap-1.5 rounded-xl border border-neutral-200 px-3"
+                  className={`flex-row items-center justify-center gap-1.5 rounded-xl border border-neutral-200 ${compact ? 'w-11' : 'px-3'}`}
                   accessibilityLabel={t('guests.fu_update')}
                 >
                   <Pencil size={14} color={nc('#525252')} />
-                  <Text className="text-xs font-semibold text-neutral-700">{t('guests.fu_update')}</Text>
+                  {compact ? null : <Text className="text-xs font-semibold text-neutral-700">{t('guests.fu_update')}</Text>}
                 </Pressable>
               </View>
             </View>

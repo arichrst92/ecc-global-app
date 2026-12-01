@@ -3,7 +3,7 @@ import { FormCards } from '@/components/forms/FormCards';
 import { QuotaBar } from '@/components/ui/QuotaBar';
 import { eventCount } from '@/utils/eventCount';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -38,7 +38,7 @@ import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { ShareCardModal } from '@/features/share/ShareCardModal';
-import { ArticleShareCard, EventShareCard } from '@/features/share/cards';
+import { EventShareCard } from '@/features/share/cards';
 import { SheetNavSpacer } from '@/components/ui/SheetNavSpacer';
 import { HeroStatusBar, useHeroScroll } from '@/components/ui/HeroStatusBar';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
@@ -975,7 +975,7 @@ function ParticipationStatusCard({
   isFree,
   noMeeting = false,
   voluntary = false,
-  lang,
+  lang: _lang,
   onPress,
   compact = false,
   first = false,

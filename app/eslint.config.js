@@ -22,7 +22,7 @@ module.exports = [
   },
   {
     // Config files (Node.js, harus pakai CommonJS require)
-    files: ['*.config.js', '*.config.ts', 'eslint.config.js'],
+    files: ['*.config.js', '*.config.ts', 'eslint.config.js', 'plugins/**/*.js', 'scripts/**/*.cjs', 'scripts/**/*.js'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
       '@typescript-eslint/no-var-requires': 'off',

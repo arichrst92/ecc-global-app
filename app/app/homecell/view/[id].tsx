@@ -24,7 +24,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Hourglass, Info, MapPin, 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
-import { jadwalLabel } from '@/components/homecell/HomecellListCard';
+import { jadwalLabel , SegmenBadges } from '@/components/homecell/HomecellListCard';
 import { MaterialList } from '@/components/homecell/ScheduleMaterials';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { HomecellBoardSection } from '@/components/group/GroupContent';
@@ -40,7 +40,6 @@ import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
 import { jamRange } from '@/utils/jamRange';
-import { SegmenBadges } from '@/components/homecell/HomecellListCard';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 
 export default function HomecellViewScreen() {

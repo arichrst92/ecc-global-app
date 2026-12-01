@@ -34,13 +34,13 @@ export function ScannerInfoPanel({
     timezone: string | null;
   } | null;
   window?: ScanWindowInfo | null;
-  counts: Array<{
+  counts: {
     key: string;
     label: string;
     value: number | undefined;
     tab: ScanListTab;
     tone?: 'green' | 'amber' | 'violet' | 'sky' | 'neutral';
-  }>;
+  }[];
   onOpenList: (tab: ScanListTab) => void;
   /** Mode checkout / jemput tidak dibatasi jendela scan. */
   showWindow?: boolean;

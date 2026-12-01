@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
-  Share,
   Text,
   View,
 } from 'react-native';
@@ -20,12 +19,11 @@ import {
   NotebookPen,
   Share2,
   Sparkles,
-} from 'lucide-react-native';
+ Flame } from 'lucide-react-native';
 
 import { useBibleStore } from '@/stores/bible.store';
 import { openShareCard } from '@/features/share/shareStore';
 import { useQuery } from '@tanstack/react-query';
-import { Flame } from 'lucide-react-native';
 import { BIBLE365_KEY, getBible365 } from '@/api/bible365';
 import { useAuthStore } from '@/stores/auth.store';
 import {
@@ -345,7 +343,6 @@ export default function BibleHomeScreen() {
 }
 
 function BookRow({ book, onPress }: { book: BibleBook; onPress: () => void }) {
-  const { t } = useTranslation();
   const names = useBookNames();
   return (
     <Pressable

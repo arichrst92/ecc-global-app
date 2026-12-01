@@ -4,7 +4,6 @@ import { appAlert } from '@/components/ui/AppDialog';
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   ScrollView,
   Text,

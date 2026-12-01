@@ -3,7 +3,7 @@
  * dari Alkitab offline versi yang dipilih. Bisa sisip kutipan atau referensi saja.
  */
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, View, ScrollView } from 'react-native';
+import { Pressable, Text, View, ScrollView } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';

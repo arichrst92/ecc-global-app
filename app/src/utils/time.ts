@@ -215,7 +215,7 @@ export function cabangCity(nama: string | null | undefined): string | null {
 
 /** Kota cabang dari daftar cabang (kolom `kota` di Portal) — diisi `useBranches`. */
 const KOTA_BY_NAMA = new Map<string, string>();
-export function registerCabangKota(list: Array<{ nama: string; kota?: string | null }>) {
+export function registerCabangKota(list: { nama: string; kota?: string | null }[]) {
   for (const c of list) {
     const key = c.nama.trim().toLowerCase();
     const k = c.kota?.trim();

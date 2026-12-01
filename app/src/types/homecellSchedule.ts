@@ -73,16 +73,16 @@ export type HomecellScheduleDetail = HomecellSchedule & {
   files?: HomecellScheduleFile[];
   memberCount: number;
   attendances: HomecellAttendance[];
-  missingMembers: Array<{
+  missingMembers: {
     jemaatId: string;
     namaLengkap: string;
     /** Bisa null — jemaat lama yang belum punya kode. */
     kode: string | null;
     peran?: HomecellPeran | null;
-  }>;
+  }[];
   tamuAttendances?: HomecellTamuAttendance[];
   /** Tamu homecell yang belum ditandai hadir di pertemuan ini. */
-  tamuBelumHadir?: Array<{ id: string; namaLengkap: string; noHp: string | null }>;
+  tamuBelumHadir?: { id: string; namaLengkap: string; noHp: string | null }[];
 };
 
 export type CreateSchedulePayload = {

@@ -65,7 +65,7 @@ export type EventDetail = EventListItem & {
   givingClosesAt?: string | null;
   deskripsi: string; // markdown
   /** Tim pelayanan event (BE 2026-12) — bentuk sama dengan petugas ibadah. */
-  petugas?: Array<{
+  petugas?: {
     id: string;
     pelayananNama: string;
     pelayananIkon: string | null;
@@ -75,7 +75,7 @@ export type EventDetail = EventListItem & {
     /** 2.5.0 — bagian/tugas; hanya untuk petugas pelayanan itu & koordinatornya. */
     tugas?: TugasEntry[];
     isMe?: boolean;
-  }>;
+  }[];
   qrisImageUrl?: string | null;
   bankNama?: string | null;
   bankNomor?: string | null;
@@ -153,10 +153,10 @@ export type MineAndFamilyParticipationsResponse = {
 /** Response dari POST /admin/event/:id/peserta/batch */
 export type BatchRegisterResponse = {
   successful: EventParticipation[];
-  failed: Array<{
+  failed: {
     jemaatId: string;
     error: { code: string; message: string };
-  }>;
+  }[];
 };
 
 // EventDonation types REMOVED di v1.9.3. Donation flow full via web (Apple

@@ -33,7 +33,7 @@ import {
   Users as UsersIcon,
 } from 'lucide-react-native';
 
-import { MinistryChip, MinistryIcon } from '@/components/ministry/MinistryIcon';
+import { MinistryIcon } from '@/components/ministry/MinistryIcon';
 import { Avatar } from '@/components/ui/Avatar';
 import { useMyFamily } from '@/hooks/useFamily';
 import { getJemaatPublicProfile } from '@/api/jemaat';

@@ -27,7 +27,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { rupiahShort } from '@/utils/hari';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 
-function priceLabel(e: PublicEventItem, t: (k: string) => string, lang: string): string {
+function priceLabel(e: PublicEventItem, t: (k: string) => string, _lang: string): string {
   if (e.tipeBayar === 'GRATIS') return t('event.free');
   if (e.tipeBayar === 'NOMINAL_BEBAS') return t('event.price_voluntary');
   const num = Number(e.nominal ?? 0);

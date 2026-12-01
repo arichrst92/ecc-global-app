@@ -27,10 +27,9 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Plus, QrCode, Search } from 'lucide-react-native';
 
 import { Picker } from '@/components/ui/Picker';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
+
 import { useGroups } from '@/hooks/useGroup';
 import { useBranches } from '@/hooks/useBranches';
-import { useAuthStore } from '@/stores/auth.store';
 import type { Group, GroupJenis } from '@/types/group';
 import { goBack } from '@/utils/nav';
 import { GroupListCard } from '@/components/group/GroupListCard';
@@ -39,7 +38,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 
-const JENIS_FILTER_OPTIONS: Array<{ value: '' | GroupJenis; labelKey: string }> = [
+const JENIS_FILTER_OPTIONS: { value: '' | GroupJenis; labelKey: string }[] = [
   { value: '', labelKey: 'group.filter_all' },
   { value: 'FAMILY', labelKey: 'group.jenis_family' },
   { value: 'MINISTRY', labelKey: 'group.jenis_ministry' },
@@ -51,7 +50,6 @@ export default function GroupListScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const router = useRouter();
-  const user = useAuthStore((s) => s.user);
 
   // Filter state
   const [search, setSearch] = useState('');

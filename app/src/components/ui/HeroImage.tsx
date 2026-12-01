@@ -125,7 +125,7 @@ export function HeroImage({
             resizeMode={clamped ? 'contain' : 'cover'}
             onError={(e) => {
               if (__DEV__) {
-                // eslint-disable-next-line no-console
+                 
                 console.warn('[HeroImage] load FAILED:', {
                   originalUrl: url,
                   resolvedUrl,

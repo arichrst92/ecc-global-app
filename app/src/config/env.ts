@@ -72,7 +72,7 @@ function resolveApiBaseUrl(): string {
 
 // Debug log domain untuk verify production build pakai URL benar
 if (__DEV__) {
-  // eslint-disable-next-line no-console
+   
   console.log('[env] EXPO_PUBLIC_API_BASE_URL=', process.env.EXPO_PUBLIC_API_BASE_URL);
 }
 
@@ -87,6 +87,6 @@ export const isProd = env.env === 'production';
 
 // Debug log di dev — cek API URL resolved
 if (__DEV__) {
-  // eslint-disable-next-line no-console
+   
   console.log('[env] API base URL:', env.apiBaseUrl, '| platform:', Platform.OS);
 }

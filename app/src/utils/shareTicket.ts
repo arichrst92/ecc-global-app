@@ -67,9 +67,7 @@ type RNShareModule = {
 async function loadRNShare(): Promise<RNShareModule | null> {
   if (Platform.OS === 'web') return null;
   try {
-    // Modul native baru (2.5.1) — dipasang lewat `npx expo install react-native-share`.
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore tipe tersedia setelah paket terpasang
+    // Modul native baru (2.5.1) — dimuat saat dipakai supaya build tanpa modul ini tidak crash.
     const m = (await import('react-native-share')) as unknown as { default?: RNShareModule } & RNShareModule;
     return m.default ?? m;
   } catch {

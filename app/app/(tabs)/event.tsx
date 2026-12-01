@@ -25,7 +25,7 @@ import { useEventList } from '@/hooks/useEvents';
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useViewingBranch } from '@/hooks/useViewingBranch';
-import type { EventListItem, TipeBayar } from '@/types/event';
+import type { EventListItem } from '@/types/event';
 import { cabangCity, formatScheduleWithZone, ymdInTz } from '@/utils/time';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
@@ -122,7 +122,7 @@ function EventListAuthenticated() {
               { id: 'all', label: t('event.filter_all') },
               { id: 'GRATIS', label: t('event.free') },
               { id: 'PAID', label: t('event.paid') },
-            ] as Array<{ id: Filter; label: string }>
+            ] as { id: Filter; label: string }[]
           ).map((f) => (
             <Pressable
               key={f.id}
@@ -206,7 +206,6 @@ function EventCard({
     ? Math.round((shown.count / event.quotaPeserta) * 100)
     : 0;
   const isFull = event.quotaPeserta != null && event.pesertaCount >= event.quotaPeserta;
-  const isFree = event.tipeBayar === 'GRATIS';
 
   return (
     <Pressable

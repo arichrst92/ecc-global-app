@@ -6,7 +6,6 @@ import { appAlert } from '@/components/ui/AppDialog';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   ScrollView,
   Switch,
@@ -517,7 +516,7 @@ const ayatCols = (a: VerseLink | null) => ({
 });
 
 /** Ayat cadangan bila resolusi belum menautkan ayat (penomoran sama di BIMK & KJV). */
-const FALLBACK_VERSES: Array<{ kitab: number; bab: number; mulai: number }> = [
+const FALLBACK_VERSES: { kitab: number; bab: number; mulai: number }[] = [
   { kitab: 50, bab: 4, mulai: 13 }, // Filipi 4:13
   { kitab: 20, bab: 16, mulai: 3 }, // Amsal 16:3
   { kitab: 51, bab: 3, mulai: 23 }, // Kolose 3:23

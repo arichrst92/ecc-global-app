@@ -1,9 +1,8 @@
 import { create } from 'zustand';
 import { gx } from '@/theme/gradient';
-import { useEffect } from 'react';
+import { useEffect , useRef } from 'react';
 import { Animated, Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRef } from 'react';
 
 type ToastType = 'info' | 'success' | 'error' | 'warning';
 

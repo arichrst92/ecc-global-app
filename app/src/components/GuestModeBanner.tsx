@@ -95,8 +95,7 @@ export function useGuestGuard() {
 
   function promptSignup(onDismiss?: () => void) {
     // Simple alert — caller bisa replace dengan custom modal kalau perlu.
-    import('react-native').then(({ Alert }) => {
-      const t = (k: string) => k; // placeholder kalau i18n ga di-pass
+    import('react-native').then(() => {
       appAlert(
         'Daftar Akun Diperlukan',
         'Fitur ini hanya tersedia setelah Anda mendaftarkan akun. Daftar sekarang?',

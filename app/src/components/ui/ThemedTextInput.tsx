@@ -15,4 +15,5 @@ export const TextInput = forwardRef<RNTextInput, TextInputProps>(function Themed
   return <RNTextInput ref={ref} {...props} placeholderTextColor={props.placeholderTextColor ?? nc('#A3A3A3')} />;
 });
 // Supaya `useRef<TextInput>(null)` tetap bertipe instance TextInput RN.
+// eslint-disable-next-line @typescript-eslint/no-redeclare
 export type TextInput = RNTextInput;

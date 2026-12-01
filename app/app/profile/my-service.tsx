@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CalendarDays, Church, ClipboardList, Clock, MapPin, ScanLine, StickyNote, Ticket, Users } from 'lucide-react-native';
 
-import { MinistryChip, MinistryIcon } from '@/components/ministry/MinistryIcon';
+import { MinistryChip } from '@/components/ministry/MinistryIcon';
 import { getMyServiceSchedule, tugasText } from '@/api/ministry';
 import type { MyEventDuty, MyMinistryAssignment } from '@/types/ministrySchedule';
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';

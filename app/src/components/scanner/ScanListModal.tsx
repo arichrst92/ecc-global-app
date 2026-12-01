@@ -106,7 +106,7 @@ export function ScanListModal({
     return null;
   }
 
-  const tabs: Array<{ key: ScanListTab; label: string }> = [
+  const tabs: { key: ScanListTab; label: string }[] = [
     { key: 'petugas', label: t('scanner.list_by_petugas') },
     { key: 'semua', label: t('scanner.list_all') },
     { key: 'belum', label: t('scanner.list_not_yet') },

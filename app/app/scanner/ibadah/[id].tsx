@@ -214,8 +214,6 @@ export default function ScannerIbadahScreen() {
   // di kedua mode. Pause hanya saat modal/result open atau mutation in-flight.
   const isPaused = result !== null || manualOpen || pickupOpen || anyMutationPending;
 
-  // Mode-based colors
-  const modeColor = mode === 'checkin' ? '#3b82f6' : mode === 'checkout' ? '#F59E0B' : '#F97316';
 
   // Ibadah umum tanpa checkout → hanya Check-in, pilihan mode tidak perlu ditampilkan.
   const hasModeChoice = requiresCheckout || isKidsIbadah;

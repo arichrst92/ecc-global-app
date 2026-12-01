@@ -104,11 +104,11 @@ export type PointTransaction = {
 /** Group balance per anak untuk display UI (multi-cabang aggregated). */
 export type ChildGroupedBalance = {
   anak: AnakRef;
-  balances: Array<{
+  balances: {
     cabang: CabangRef;
     balance: number;
     lastUpdate: string;
-  }>;
+  }[];
   /** Total balance across semua cabang — untuk display ringkas. */
   totalBalance: number;
 };

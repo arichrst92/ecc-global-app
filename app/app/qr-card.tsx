@@ -20,7 +20,7 @@ import { useMyFamily } from '@/hooks/useFamily';
 import { getMyProfile } from '@/api/me';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
-import { nc } from '@/theme/ThemeRoot';
+
 import { useKeepPage } from '@/hooks/useFoldSafe';
 
 const BLUR_AFTER_SEC = 30;
