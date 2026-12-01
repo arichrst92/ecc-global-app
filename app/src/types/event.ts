@@ -60,6 +60,9 @@ export type EventListItem = {
  * `myParticipation` field included (null kalau user belum daftar). Source of
  * truth untuk participation status — local store dipakai untuk offline cache. */
 export type EventDetail = EventListItem & {
+  /** Event sukarela: periode memberi = selama event berlangsung (BE 2026-12). Server lama: absen. */
+  givingOpensAt?: string | null;
+  givingClosesAt?: string | null;
   deskripsi: string; // markdown
   /** Tim pelayanan event (BE 2026-12) — bentuk sama dengan petugas ibadah. */
   petugas?: Array<{

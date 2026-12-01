@@ -78,6 +78,10 @@ export default function EventDetailScreen() {
   // Tiket saya / keluarga / tamu di event ini (geser check-in per tiket).
   // Pendaftaran online tutup saat event mulai (server: REGISTRATION_CLOSED).
   const regClosed = !!event?.registrationClosesAt && serverNowMs() >= new Date(event.registrationClosesAt).getTime();
+  // Event sukarela: memberi hanya selama event berlangsung (server 2026-12:
+  // givingOpensAt = mulai, givingClosesAt = selesai). Server lama: field absen → perilaku lama.
+  const givingNotOpen = !!event?.givingOpensAt && serverNowMs() < new Date(event.givingOpensAt).getTime();
+  const givingClosed = !!event?.givingClosesAt && serverNowMs() >= new Date(event.givingClosesAt).getTime();
   const ticketsQuery = useQuery({
     queryKey: ['event-tiket', 'upcoming', id ?? null],
     queryFn: () => listMyEventTickets('upcoming', id),
@@ -693,6 +697,12 @@ export default function EventDetailScreen() {
             {isBebasOnly ? (
               // NOMINAL_BEBAS (donasi sukarela) — redirect ke web
               // (Apple 3.2.2iv compliance untuk charitable donation).
+              <View>
+              {givingNotOpen ? (
+                <Text className="text-xs text-neutral-600 mb-2 text-center">
+                  {t('event.giving_opens_at', { time: formatDateTime(new Date(event.givingOpensAt!).getTime(), lang) })}
+                </Text>
+              ) : null}
               <View className="flex-row items-center gap-3">
                 <View>
                   <Text className="text-xs text-neutral-500">
@@ -708,7 +718,11 @@ export default function EventDetailScreen() {
                     // (dulu tetap aktif lalu website yang menolak). Yang sudah terdaftar
                     // tetap bisa "Beri lagi".
                     label={
-                      familyParticipations.length > 0
+                      givingNotOpen
+                        ? t('event.giving_not_open_btn')
+                        : givingClosed
+                          ? t('event.giving_closed_btn')
+                          : familyParticipations.length > 0
                         ? t('event.give_again_cta')
                         : regClosed
                           ? t('event.registration_closed_btn')
@@ -716,7 +730,7 @@ export default function EventDetailScreen() {
                             ? t('event.quota_full')
                             : t('event.open_web_cta')
                     }
-                    disabled={familyParticipations.length === 0 && (regClosed || isFull)}
+                    disabled={givingNotOpen || givingClosed || (familyParticipations.length === 0 && (regClosed || isFull))}
                     onPress={async () => {
                       // Opsi A: daftar + upload bukti BEBAS di web dengan web
                       // action token (fallback read-only kalau token gagal).
@@ -733,6 +747,7 @@ export default function EventDetailScreen() {
                     size="lg"
                   />
                 </View>
+              </View>
               </View>
             ) : (
               // Bottom CTA hanya show register button (status confirmation
