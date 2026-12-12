@@ -233,7 +233,7 @@ export default function EventPaymentScreen() {
   // 3.1.5b physical goods), BEBAS redirect keluar. Gate ini HARUS setelah
   // semua hook calls di atas (Rules of Hooks — tidak boleh conditional).
   if (event && event.tipeBayar === 'NOMINAL_BEBAS' && id) {
-    return <BebasWebRedirect eventId={id} />;
+    return <BebasWebRedirect eventId={event.id ?? id} />;
   }
 
   return (

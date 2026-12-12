@@ -277,7 +277,7 @@ export default function EventRegisterScreen() {
   // Gate NOMINAL_BEBAS registration → web (Apple 3.2.2iv compliance).
   // HARUS setelah semua hook calls di atas (Rules of Hooks — tidak boleh conditional).
   if (event && event.tipeBayar === 'NOMINAL_BEBAS' && id) {
-    return <BebasWebRedirect eventId={id} />;
+    return <BebasWebRedirect eventId={event.id ?? id} />;
   }
 
   return (
