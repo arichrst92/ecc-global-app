@@ -2942,6 +2942,7 @@
     "edit": "Ubah ulasan (sampai {{date}})",
     "until": "Bisa diubah sampai {{date}}",
     "sent_anonymous": "Dikirim sebagai anonim",
+    "for_name": "Ulasan untuk {{name}}",
     "opens_at": "Ulasan bisa diberikan setelah acara dimulai ({{at}}).",
     "label_1": "Kurang sekali",
     "label_2": "Kurang",

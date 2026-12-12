@@ -373,11 +373,23 @@ export default function TiketScreen() {
                     </Pressable>
                   )}
                 </View>
+                {/* Ulasan: pemilik tiket ATAU keluarganya / pengajak tamu (server memutuskan;
+                    bukan keluarga → kartu tidak tampil). Tiket keluarga: "Ulasan untuk <nama>". */}
                 {item.kind === 'event' ? (
-                  item.t.isSelf ? <TicketReviewCard kind="EVENT" ticketId={item.t.id} onInputFocus={() => scrollPageToEnd(item.t.id)} /> : null
-                ) : !item.r.relation || item.r.relation === 'SELF' ? (
-                  <TicketReviewCard kind="IBADAH" ticketId={item.r.id} onInputFocus={() => scrollPageToEnd(item.r.id)} />
-                ) : null}
+                  <TicketReviewCard
+                    kind="EVENT"
+                    ticketId={item.t.id}
+                    forName={item.t.isSelf ? null : item.t.jemaat?.namaLengkap}
+                    onInputFocus={() => scrollPageToEnd(item.t.id)}
+                  />
+                ) : (
+                  <TicketReviewCard
+                    kind="IBADAH"
+                    ticketId={item.r.id}
+                    forName={isSelfItem(item) ? null : holderOf(item)?.namaLengkap}
+                    onInputFocus={() => scrollPageToEnd(item.r.id)}
+                  />
+                )}
               </ScrollView>
             )}
           />

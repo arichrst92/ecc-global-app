@@ -1,7 +1,8 @@
 /**
  * Kartu "Beri ulasan" di bawah tiket — terbuka saat ibadah/event sudah dimulai
  * sampai 14 hari setelah selesai. Rating 1–5 bintang + komentar opsional +
- * opsi anonim. Hanya untuk tiket milik sendiri.
+ * opsi anonim. Tiket sendiri atau tiket keluarga / tamu yang saya ajak (server
+ * menolak lainnya → kartu disembunyikan). Ulasan menempel ke tiket itu.
  */
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
@@ -18,10 +19,13 @@ import { nc } from '@/theme/ThemeRoot';
 export function TicketReviewCard({
   kind,
   ticketId,
+  forName,
   onInputFocus,
 }: {
   kind: ReviewKind;
   ticketId: string;
+  /** Tiket milik anggota keluarga / tamu → nama pemilik tiket ("Ulasan untuk …"). */
+  forName?: string | null;
   /** Dipanggil saat kolom komentar fokus — induk menggulir agar tidak tertutup keyboard. */
   onInputFocus?: () => void;
 }) {
@@ -82,6 +86,7 @@ export function TicketReviewCard({
           {d.review ? t('review.your_review') : t(kind === 'EVENT' ? 'review.title_event' : 'review.title_ibadah')}
         </Text>
       </View>
+      {forName ? <Text className="text-xs font-semibold text-brand-700 mb-1">{t('review.for_name', { name: forName })}</Text> : null}
       {!d.review ? <Text className="text-xs text-neutral-500 mb-2">{t('review.subtitle')}</Text> : null}
 
       <View className="flex-row gap-1.5 my-2 justify-center">

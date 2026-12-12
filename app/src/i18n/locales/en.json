@@ -2948,6 +2948,7 @@
     "edit": "Edit review (until {{date}})",
     "until": "Can be edited until {{date}}",
     "sent_anonymous": "Sent anonymously",
+    "for_name": "Review for {{name}}",
     "opens_at": "You can review once it starts ({{at}}).",
     "label_1": "Very poor",
     "label_2": "Poor",
