@@ -167,6 +167,8 @@ export type MyReservasi = {
   canCancel?: boolean;
   /** Self check-in bisa dibatalkan (salah input) sampai ibadah selesai. */
   canCancelCheckin?: boolean;
+  /** Pemilik tiket bertugas sebagai pelayan di ibadah ini → dicatat hadir otomatis (server 2026-12). */
+  melayani?: boolean;
   checkinMethod?: string | null;
   jemaat: {
     id: string;

@@ -109,7 +109,8 @@ export function EventTicketCard({
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('reservasi.cancel_confirm'), style: 'destructive', onPress: () => cancel.mutate() },
     ]);
-  const relasi = tk.relasi ? <RelasiBadge label={tk.relasi} tamu={tk.jemaat.isTamu} /> : null;
+  // Tiket sendiri yang dilayani: badge "Anda melayani…" dari server diganti catatan di bawah.
+  const relasi = tk.relasi && !(tk.melayani && tk.isSelf) ? <RelasiBadge label={tk.relasi} tamu={tk.jemaat.isTamu} /> : null;
 
   const header = (
     <View>
@@ -248,7 +249,20 @@ export function EventTicketCard({
   if (tk.status === 'BATAL' || tk.ended) {
     footer = null;
   } else if (hadir) {
-    footer = <SwipeToCheckin state="DONE" label={t('tiket.done', { time: localTime(tk.attendedAt) })} onConfirm={() => {}} />;
+    footer = (
+      <View>
+        <SwipeToCheckin state="DONE" label={t('tiket.done', { time: localTime(tk.attendedAt) })} onConfirm={() => {}} />
+        {tk.melayani ? <Hint text={t('tiket.serving_event')} /> : null}
+      </View>
+    );
+  } else if (tk.melayani) {
+    // Pelayan yang bertugas: tanpa self check-in — server mencatat hadir otomatis.
+    footer = (
+      <View className="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2.5">
+        <Text className="text-xs font-bold text-sky-800">{t('tiket.serving_event')}</Text>
+        <Text className="text-[11px] text-sky-700 mt-0.5">{t('tiket.serving_auto')}</Text>
+      </View>
+    );
   } else if (tk.payment === 'MENUNGGU') {
     // Bukti sudah dikirim, menunggu verifikasi admin → tidak perlu tombol bayar.
     footer = <Hint tone="amber" text={t('tiket.waiting_verify')} />;

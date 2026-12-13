@@ -238,6 +238,7 @@ export function IbadahTicketCard({
     footer = (
       <View>
         <SwipeToCheckin state="DONE" label={t('tiket.done', { time: localTime(r.joinedAt) })} onConfirm={() => {}} />
+        {r.melayani ? <Hint text={t('tiket.serving_ibadah')} /> : null}
         {needCheckout ? (
           <View className="flex-row items-center gap-1 mt-1.5">
             <LogOut size={11} color={nc('#B45309')} />
@@ -253,6 +254,14 @@ export function IbadahTicketCard({
             <Text className="text-[11px] font-semibold text-red-600">{undo.isPending ? '…' : t('tiket.cancel_checkin_btn')}</Text>
           </Pressable>
         ) : null}
+      </View>
+    );
+  } else if (r.melayani) {
+    // Pelayan yang bertugas: tanpa self check-in — server mencatat hadir otomatis.
+    footer = (
+      <View className="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2.5">
+        <Text className="text-xs font-bold text-sky-800">{t('tiket.serving_ibadah')}</Text>
+        <Text className="text-[11px] text-sky-700 mt-0.5">{t('tiket.serving_auto')}</Text>
       </View>
     );
   } else if (win !== 'CLOSED' || r.canCancel) {

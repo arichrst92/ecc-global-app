@@ -21,6 +21,8 @@ export type EventTiket = {
   canCancel?: boolean;
   isSelf: boolean;
   relasi: string | null;
+  /** Pemilik tiket bertugas sebagai pelayan event ini → dicatat hadir otomatis (server 2026-12). */
+  melayani?: boolean;
   ended: boolean;
   jemaat: { id: string; namaLengkap: string; kode: string | null; fotoUrl: string | null; isTamu: boolean; tamuKategori?: 'VISITOR' | 'NEW_COMER' | null; noHp?: string | null };
   event: {
