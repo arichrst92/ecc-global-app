@@ -187,6 +187,19 @@ export function IbadahTicketCard({
   let footer: React.ReactNode = null;
   if (r.status === 'CANCEL') {
     footer = null;
+  } else if (r.melayani && kids) {
+    // Pelayan CKids (bukan anak): tanpa kode jemput / meja CKids — server mencatat hadir otomatis.
+    footer = hadir ? (
+      <View>
+        <SwipeToCheckin state="DONE" label={t('tiket.done', { time: localTime(r.joinedAt) })} onConfirm={() => {}} />
+        <Hint text={t('tiket.serving_ibadah')} />
+      </View>
+    ) : (
+      <View className="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2.5">
+        <Text className="text-xs font-bold text-sky-800">{t('tiket.serving_ibadah')}</Text>
+        <Text className="text-[11px] text-sky-700 mt-0.5">{t('tiket.serving_auto')}</Text>
+      </View>
+    );
   } else if (kids) {
     if (hadir && r.pickupCode && !r.pickedUpAt) {
       footer = full ? (
