@@ -931,6 +931,7 @@
     "list_by": "by {{name}}",
     "list_m_walkin": "Walk-in",
     "list_m_self": "Self check-in",
+    "list_m_pelayan": "Serving",
     "list_m_manual": "Admin",
     "list_checked_out": "Checked out {{time}}",
     "list_picked_up": "Picked up {{time}}",

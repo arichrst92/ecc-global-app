@@ -130,6 +130,8 @@ export function ScanListModal({
           : t('scanner.list_m_walkin_member');
     if (r.method === 'SELF') return t('scanner.list_m_self');
     if (r.method === 'MANUAL') return t('scanner.list_m_manual');
+    // Pelayan yang bertugas, dicatat hadir otomatis oleh server (2026-12).
+    if (r.method === 'PELAYAN') return t('scanner.list_m_pelayan');
     return null;
   }
 

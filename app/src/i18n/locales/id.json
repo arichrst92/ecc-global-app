@@ -931,6 +931,7 @@
     "list_by": "oleh {{name}}",
     "list_m_walkin": "Tamu walk-in",
     "list_m_self": "Self check-in",
+    "list_m_pelayan": "Pelayan",
     "list_m_manual": "Admin",
     "list_checked_out": "Check-out {{time}}",
     "list_picked_up": "Dijemput {{time}}",
