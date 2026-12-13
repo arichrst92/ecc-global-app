@@ -26,6 +26,13 @@ sed -i.bak \
   dist/index.html && rm -f dist/index.html.bak
 grep -q "apple-touch-icon" dist/index.html || echo "⚠ link ikon tidak tersisip ke index.html (cek format <link rel=icon>)"
 
+# Simulasi di Els App (2026-12): tab /auth/simulasi memakai sessionStorage sebagai
+# localStorage (login & cache simulasi terpisah dari login pemilik browser, hilang
+# saat tab ditutup). Harus jalan SEBELUM bundle app → disisipkan paling awal di <head>.
+SIM_SCRIPT='<script>(function(){try{var k="ecc.simulasi";if(location.pathname.indexOf("/auth/simulasi")===0\&\&!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1")}if(sessionStorage.getItem(k)){Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return window.sessionStorage}})}}catch(e){}})();</script>'
+sed -i.bak "s#<head>#<head>${SIM_SCRIPT}#" dist/index.html && rm -f dist/index.html.bak
+grep -q "ecc.simulasi" dist/index.html || { echo "✗ skrip simulasi tidak tersisip ke index.html"; exit 1; }
+
 # Satu koneksi SSH dipakai bersama (ControlMaster) → password / passphrase
 # cukup diminta SEKALI untuk semua perintah ssh & rsync di bawah.
 # (Lebih baik lagi: pasang SSH key — lihat docs, maka tidak ditanya sama sekali.)

@@ -27,6 +27,8 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useSignupStore } from '@/stores/signup.store';
 import { ConsentGate } from '@/features/consent/ConsentGate';
 import { AnnouncementPopupHost } from '@/components/announcement/AnnouncementPopupHost';
+import { SimulasiBanner } from '@/features/simulasi/SimulasiBanner';
+import { isSimulasi } from '@/features/simulasi/simulasi';
 import { ImageCropHost } from '@/components/ui/ImageCropHost';
 import { usePreferencesStore } from '@/stores/preferences.store';
 import { useBranchStore } from '@/stores/branch.store';
@@ -395,6 +397,8 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={isDark() ? ELS_DARK_THEME : DefaultTheme}>
+      {/* Simulasi di Els App (web, 2026-12): banner tetap "hanya lihat". */}
+      <SimulasiBanner />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: isDark() ? '#0F0F10' : '#FFFFFF' } }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
@@ -402,10 +406,11 @@ function RootLayoutNav() {
             File at app/auth/email/verify.tsx; routed via URL segment. */}
         <Stack.Screen name="auth/email/verify" />
       </Stack>
-      {/* Kepatuhan no. 2 — minta persetujuan S&K/Privasi versi terbaru */}
-      <ConsentGate />
-      {/* Pengumuman dari Portal (Broadcast → Announcement) — popup sekali */}
-      <AnnouncementPopupHost />
+      {/* Kepatuhan no. 2 — minta persetujuan S&K/Privasi versi terbaru.
+          Mode simulasi: tidak ditampilkan (persetujuan tidak bisa disimpan & bukan milik admin). */}
+      {isSimulasi() ? null : <ConsentGate />}
+      {/* Pengumuman dari Portal (Broadcast → Announcement) — popup sekali; simulasi: tidak (tidak bisa ditandai dibaca) */}
+      {isSimulasi() ? null : <AnnouncementPopupHost />}
     </ThemeProvider>
   );
 }
