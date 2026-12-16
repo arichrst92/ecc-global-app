@@ -85,10 +85,21 @@ export function Collapsible({ children, maxHeight = 132 }: { children: ReactNode
   const [h, setH] = useState(0);
   const long = h > maxHeight + 24;
   const fade = isDark() ? 'rgba(28,28,30,' : 'rgba(255,255,255,';
+  // Android: `maxHeight` yang berubah setelah layout pertama kadang tidak memotong
+  // teks → teks menembus tombol "Selengkapnya". Pakai tinggi pasti + collapsable={false}
+  // (wadah tidak boleh diratakan Android, supaya overflow hidden tetap memotong).
+  // Isi diukur di wadah dalam yang tingginya bebas (position absolute saat terlipat).
+  const collapsed = long && !open;
   return (
     <View>
-      <View style={{ maxHeight: long && !open ? maxHeight : undefined, overflow: 'hidden' }}>
-        <View onLayout={(e) => setH(e.nativeEvent.layout.height)}>{children}</View>
+      <View collapsable={false} style={{ height: collapsed ? maxHeight : undefined, overflow: 'hidden' }}>
+        <View
+          collapsable={false}
+          style={collapsed ? { position: 'absolute', top: 0, left: 0, right: 0 } : undefined}
+          onLayout={(e) => setH(e.nativeEvent.layout.height)}
+        >
+          {children}
+        </View>
         {long && !open ? (
           <View
             pointerEvents="none"
