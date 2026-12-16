@@ -2454,6 +2454,7 @@
     "status_TERLIBAT": "Sudah terlibat event / ibadah",
     "status_FOLLOWUP": "Sedang di-follow-up ECC",
     "status_TERDAFTAR": "Sudah terdaftar di ECC",
+    "status_TIDAK_TERGABUNG": "Tidak tergabung di ECC",
     "invited_on": "diundang {{date}}",
     "attended_one": "Hadir {{count}}× · terakhir {{date}}",
     "attended_other": "Hadir {{count}}× · terakhir {{date}}",

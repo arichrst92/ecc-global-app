@@ -30,8 +30,9 @@ const STATUS_STYLE: Record<TamuStatus, { bg: string; fg: string }> = {
   TERLIBAT: { bg: 'bg-sky-100', fg: 'text-sky-700' },
   FOLLOWUP: { bg: 'bg-amber-100', fg: 'text-amber-800' },
   TERDAFTAR: { bg: 'bg-emerald-100', fg: 'text-emerald-700' },
+  TIDAK_TERGABUNG: { bg: 'bg-rose-100', fg: 'text-rose-700' },
 };
-const ORDER: TamuStatus[] = ['DIUNDANG', 'TERLIBAT', 'FOLLOWUP', 'TERDAFTAR'];
+const ORDER: TamuStatus[] = ['DIUNDANG', 'TERLIBAT', 'FOLLOWUP', 'TERDAFTAR', 'TIDAK_TERGABUNG'];
 
 const waDigits = (hp: string) => hp.replace(/\D/g, '');
 
@@ -65,7 +66,7 @@ function EditSheet({ guest, onClose }: { guest: FollowupTamu | null; onClose: ()
   const showToast = useToast((s) => s.show);
   const [status, setStatus] = useState<TamuStatus | null>(null);
   const [catatan, setCatatan] = useState<string | null>(null);
-  const curStatus = status ?? guest?.status ?? 'FOLLOWUP';
+  const curStatus = status ?? guest?.statusAsli ?? guest?.status ?? 'FOLLOWUP';
   const curCatatan = catatan ?? guest?.catatan ?? '';
 
   const close = () => {
@@ -77,7 +78,7 @@ function EditSheet({ guest, onClose }: { guest: FollowupTamu | null; onClose: ()
   const mut = useMutation({
     mutationFn: () =>
       updateFollowupTamu(guest!.id, {
-        ...(status && status !== guest!.status ? { status } : {}),
+        ...(status && status !== (guest!.statusAsli ?? guest!.status) ? { status } : {}),
         ...(catatan !== null && catatan !== (guest!.catatan ?? '') ? { catatan: catatan.trim() || null } : {}),
       }),
     onSuccess: () => {
@@ -181,7 +182,7 @@ export function FollowupGuestList({ rows, loading }: { rows: FollowupTamu[]; loa
       <Text className="text-xs text-neutral-500 mb-3 leading-5">{t('guests.fu_intro')}</Text>
       <View className="gap-2">
         {rows.map((g) => {
-          const st = g.status;
+          const st = g.statusAsli ?? g.status;
           return (
             <View key={g.id} className="bg-card rounded-2xl border border-neutral-100 p-4">
               <View className="flex-row gap-3">

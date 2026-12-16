@@ -23,6 +23,7 @@ const STATUS_STYLE: Record<string, [string, string]> = {
   TERLIBAT: ['bg-blue-100', 'text-blue-700'],
   FOLLOWUP: ['bg-amber-100', 'text-amber-800'],
   TERDAFTAR: ['bg-emerald-100', 'text-emerald-700'],
+  TIDAK_TERGABUNG: ['bg-rose-100', 'text-rose-700'],
 };
 
 export function HomecellTamuSection({
@@ -80,7 +81,7 @@ export function HomecellTamuSection({
       ) : (
         <View className="gap-2">
           {list.map((g) => {
-            const [bg, fg] = STATUS_STYLE[g.status ?? 'DIUNDANG'] ?? STATUS_STYLE.DIUNDANG!;
+            const [bg, fg] = STATUS_STYLE[g.statusAsli ?? g.status ?? 'DIUNDANG'] ?? STATUS_STYLE.DIUNDANG!;
             return (
               <View key={g.id} className="bg-card rounded-2xl p-3 border border-neutral-100">
                 <View className="flex-row items-center gap-3">

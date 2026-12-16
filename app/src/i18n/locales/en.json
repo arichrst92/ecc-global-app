@@ -2460,6 +2460,7 @@
     "status_TERLIBAT": "Attended a service / event",
     "status_FOLLOWUP": "Being followed up by ECC",
     "status_TERDAFTAR": "Registered at ECC",
+    "status_TIDAK_TERGABUNG": "Not joining ECC",
     "invited_on": "invited {{date}}",
     "attended_one": "Attended {{count}}× · last {{date}}",
     "attended_other": "Attended {{count}}× · last {{date}}",

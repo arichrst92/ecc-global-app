@@ -37,8 +37,9 @@ const STATUS_STYLE: Record<TamuStatus, { bg: string; fg: string }> = {
   TERLIBAT: { bg: 'bg-sky-100', fg: 'text-sky-700' },
   FOLLOWUP: { bg: 'bg-amber-100', fg: 'text-amber-800' },
   TERDAFTAR: { bg: 'bg-emerald-100', fg: 'text-emerald-700' },
+  TIDAK_TERGABUNG: { bg: 'bg-rose-100', fg: 'text-rose-700' },
 };
-const ORDER: TamuStatus[] = ['DIUNDANG', 'TERLIBAT', 'FOLLOWUP', 'TERDAFTAR'];
+const ORDER: TamuStatus[] = ['DIUNDANG', 'TERLIBAT', 'FOLLOWUP', 'TERDAFTAR', 'TIDAK_TERGABUNG'];
 
 export default function MyGuestsScreen() {
   const insets = useSafeAreaInsets();
@@ -78,7 +79,7 @@ export default function MyGuestsScreen() {
     ]);
   }
 
-  const counts = ORDER.map((s) => ({ s, n: rows.filter((r) => (r.status ?? 'DIUNDANG') === s).length }));
+  const counts = ORDER.map((s) => ({ s, n: rows.filter((r) => (r.statusAsli ?? r.status ?? 'DIUNDANG') === s).length }));
 
   return (
     <View className="flex-1 bg-neutral-50">
@@ -168,7 +169,7 @@ export default function MyGuestsScreen() {
             </View>
             <View className="gap-2">
               {rows.map((g) => {
-                const st = g.status ?? 'DIUNDANG';
+                const st = g.statusAsli ?? g.status ?? 'DIUNDANG';
                 return (
                   <View key={g.id} className="bg-card rounded-2xl border border-neutral-100 p-4">
                     <View className="flex-row gap-3">

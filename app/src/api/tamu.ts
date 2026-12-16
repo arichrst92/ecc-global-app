@@ -4,7 +4,8 @@
  */
 import { api } from './client';
 
-export type TamuStatus = 'DIUNDANG' | 'TERLIBAT' | 'FOLLOWUP' | 'TERDAFTAR';
+/** TIDAK_TERGABUNG (2026-12): server mengirimnya di `statusAsli`; `status` tetap salah satu dari 4 status lama (app lama). */
+export type TamuStatus = 'DIUNDANG' | 'TERLIBAT' | 'FOLLOWUP' | 'TERDAFTAR' | 'TIDAK_TERGABUNG';
 
 export type Tamu = {
   id: string;
@@ -16,6 +17,8 @@ export type Tamu = {
   isTamu?: boolean;
   addedAt?: string;
   status?: TamuStatus;
+  /** Status sebenarnya (termasuk TIDAK_TERGABUNG). Server lama: tidak ada → pakai `status`. */
+  statusAsli?: TamuStatus;
   statusLabel?: string;
   kehadiran?: number;
   terakhirHadir?: string | null;
@@ -87,6 +90,7 @@ export type FollowupTamu = {
   cabang: { id: string; nama: string } | null;
   tamuKategori: string | null;
   status: TamuStatus;
+  statusAsli?: TamuStatus;
   statusLabel: string;
   catatan: string | null;
   followupSejak: string | null;
