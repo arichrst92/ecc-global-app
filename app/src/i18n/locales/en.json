@@ -2601,7 +2601,22 @@
     "share_card_title": "God answered my prayer",
     "share_card_label": "Prayer testimony",
     "share_default_testimony": "God is faithful to hear and answer prayer. Praise His name!",
-    "give_thanks_cta": "Want to give something meaningful to God for this answered prayer?"
+    "give_thanks_cta": "Want to give something meaningful to God for this answered prayer?",
+    "voice_section": "Voice note (optional)",
+    "voice_add": "Record a voice note",
+    "voice_hint": "Share your prayer by voice, max {{max}}",
+    "voice_recording": "Recording…",
+    "voice_stop": "Done",
+    "voice_rerecord": "Re-record",
+    "voice_remove": "Remove",
+    "voice_label": "Voice note",
+    "voice_play": "Play voice note",
+    "voice_pause": "Pause",
+    "voice_perm_title": "Microphone not allowed",
+    "voice_perm_body": "Allow microphone access for Els App in your phone Settings to record a voice note.",
+    "voice_error": "Could not start recording. Please try again.",
+    "voice_upload_failed": "Prayer saved, but the voice note failed to upload.",
+    "wa_chat": "WhatsApp {{name}}"
   },
   "resolusi": {
     "title": "Yearly Resolutions",

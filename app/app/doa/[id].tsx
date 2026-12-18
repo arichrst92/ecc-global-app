@@ -31,6 +31,7 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { deletePrayer, getMyPrayer, markPrayerAnswered } from '@/api/prayer';
 import { Chip, PrayerStatusBadge, TimelineStep, fmtDate, untukLabel } from '@/components/doa/DoaBits';
+import { VoicePlayer } from '@/components/doa/VoiceNote';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
@@ -134,6 +135,7 @@ export default function DoaDetailScreen() {
               <PrayerStatusBadge status={p.displayStatus} />
             </View>
             <Text className="text-[15px] text-neutral-900 leading-6">{p.isi}</Text>
+            {p.voiceNote ? <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} /> : null}
             <Text className="text-xs text-neutral-500">
               {t('doa.for')}: {untukLabel(t, p.untuk, p.untukNama)}
             </Text>

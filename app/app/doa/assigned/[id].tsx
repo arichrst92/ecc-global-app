@@ -1,19 +1,20 @@
 /** Petugas doa — detail prayer request yang ditugaskan + tandai sudah didoakan. */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CircleCheck, EyeOff, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, CircleCheck, EyeOff, MessageCircle, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { getAssignedPrayer, markPrayed } from '@/api/prayer';
 import { Chip, PrayerStatusBadge, fmtDate, untukLabel } from '@/components/doa/DoaBits';
+import { VoicePlayer } from '@/components/doa/VoiceNote';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
@@ -93,6 +94,18 @@ export default function AssignedPrayerScreen() {
                 </Text>
               </View>
               <Text className="text-[15px] text-neutral-900 leading-6">{p.isi}</Text>
+              {p.voiceNote ? <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} /> : null}
+              {p.waNumber ? (
+                <Pressable
+                  onPress={() => Linking.openURL(`https://wa.me/${p.waNumber}`).catch(() => {})}
+                  className="flex-row items-center justify-center gap-2 rounded-xl bg-green-600 py-2.5 mt-1"
+                >
+                  <MessageCircle size={16} color="#fff" />
+                  <Text className="text-sm font-semibold text-white">
+                    {t('doa.wa_chat', { name: p.pengirim?.namaLengkap?.split(' ')[0] ?? '' })}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
 
             {p.kesaksian ? (

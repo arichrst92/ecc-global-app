@@ -22,12 +22,16 @@ import {
   PRAYER_KATEGORI,
   PRAYER_TARGET,
   createPrayer,
+  deletePrayerVoice,
   getMyPrayer,
+  getPrayerSummary,
   updatePrayer,
+  uploadPrayerVoice,
   type PrayerKategori,
   type PrayerTarget,
 } from '@/api/prayer';
 import { PillOption } from '@/components/doa/DoaBits';
+import { VoiceRecorder, voiceFileOf, type LocalVoice } from '@/components/doa/VoiceNote';
 import { useMyFamily } from '@/hooks/useFamily';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
@@ -50,6 +54,11 @@ export default function DoaFormScreen() {
   const [isi, setIsi] = useState('');
   const [isAnonim, setIsAnonim] = useState(false);
   const [loaded, setLoaded] = useState(!editing);
+  // Voice note: rekaman baru (lokal) / hapus rekaman tersimpan.
+  const [voice, setVoice] = useState<LocalVoice | null>(null);
+  const [removeVoice, setRemoveVoice] = useState(false);
+  const summaryQ = useQuery({ queryKey: ['prayer', 'summary'], queryFn: getPrayerSummary });
+  const voiceMax = summaryQ.data?.voiceMaxDetik ?? 0;
 
   const existingQ = useQuery({ queryKey: ['prayer', 'detail', id], queryFn: () => getMyPrayer(id!), enabled: editing });
   useEffect(() => {
@@ -83,11 +92,21 @@ export default function DoaFormScreen() {
         cekTeks(isi, { wajib: true, min: 5, minHurufAngka: 4, label: t('doa.isi_label') }),
       );
       if (salah) throw new ApiError({ code: 'VALIDATION_ERROR', message: salah }, 400);
-      return editing ? updatePrayer(id!, body()) : createPrayer(body());
+      const saved = editing ? await updatePrayer(id!, body()) : await createPrayer(body());
+      // Voice note diunggah setelah doa tersimpan; gagal unggah tidak membatalkan doa.
+      let voiceFailed: string | null = null;
+      try {
+        if (voice) await uploadPrayerVoice(saved.id, await voiceFileOf(voice));
+        else if (removeVoice && editing) await deletePrayerVoice(saved.id);
+      } catch (e) {
+        voiceFailed = e instanceof ApiError ? e.message : '';
+      }
+      return { ...saved, voiceFailed };
     },
     onSuccess: (p) => {
       qc.invalidateQueries({ queryKey: ['prayer'] });
-      showToast(editing ? t('doa.saved') : t('doa.sent'), 'success');
+      if (p.voiceFailed !== null) showToast(`${t('doa.voice_upload_failed')}${p.voiceFailed ? ` ${p.voiceFailed}` : ''}`, 'error');
+      else showToast(editing ? t('doa.saved') : t('doa.sent'), 'success');
       if (editing) goBack(router);
       else router.replace(`/doa/${p.id}` as never);
     },
@@ -184,6 +203,19 @@ export default function DoaFormScreen() {
               style={{ minHeight: 150, textAlignVertical: 'top' }}
             />
             <Text className="text-[11px] text-neutral-400 -mt-2 text-right">{isi.length}/3000</Text>
+
+            {voiceMax > 0 ? (
+              <View className="gap-2">
+                <Text className="text-sm font-semibold text-neutral-800">{t('doa.voice_section')}</Text>
+                <VoiceRecorder
+                  maxDetik={voiceMax}
+                  local={voice}
+                  existing={!removeVoice && existingQ.data?.voiceNote ? existingQ.data.voiceNote : null}
+                  onLocal={setVoice}
+                  onRemoveExisting={() => setRemoveVoice(true)}
+                />
+              </View>
+            ) : null}
 
             <View className="bg-card rounded-2xl border border-neutral-200 px-4 py-3 gap-1">
               <View className="flex-row items-center justify-between">

@@ -35,14 +35,27 @@ export type Prayer = {
   createdAt: string;
   updatedAt: string;
   canEdit: boolean;
+  /** Voice note pengirim (server 2026-12) — URL putar bertanda tangan (±6 jam). */
+  voiceNote?: PrayerVoiceNote | null;
 };
+
+export type PrayerVoiceNote = { url: string; mime: string; durasi: number | null };
 
 export type AssignedPrayer = Prayer & {
   pengirim: { id: string; namaLengkap: string; fotoUrl: string | null } | null;
   cabang: { id: string; nama: string } | null;
+  /** Nomor WhatsApp pengirim (digit, mis. 62812…) — null bila anonim / tanpa nomor. */
+  waNumber?: string | null;
 };
 
-export type PrayerSummary = { isPetugas: boolean; assignedPending: number; aktif: number; terjawab: number };
+export type PrayerSummary = {
+  isPetugas: boolean;
+  assignedPending: number;
+  aktif: number;
+  terjawab: number;
+  /** Durasi maksimal voice note (detik); 0 = dimatikan. Server lama: tidak ada → tanpa voice note. */
+  voiceMaxDetik?: number;
+};
 
 export type PrayerInput = {
   kategori: PrayerKategori;
@@ -53,20 +66,32 @@ export type PrayerInput = {
   isAnonim: boolean;
 };
 
-export const listMyPrayers = (tab: 'aktif' | 'terjawab') => api.get<Prayer[]>(`/admin/me/prayer?tab=${tab}`);
-export const getPrayerSummary = () => api.get<PrayerSummary>('/admin/me/prayer/summary');
-export const getMyPrayer = (id: string) => api.get<Prayer>(`/admin/me/prayer/${id}`);
-export const createPrayer = (body: PrayerInput) => api.post<Prayer>('/admin/me/prayer', body);
-export const updatePrayer = (id: string, body: PrayerInput) => api.patch<Prayer>(`/admin/me/prayer/${id}`, body);
-export const deletePrayer = (id: string) => api.delete<unknown>(`/admin/me/prayer/${id}`);
+export const listMyPrayers = (tab: 'aktif' | 'terjawab') => api.get<Prayer[]>(`/admin/me/prayer?tab=${tab}&vn=1`);
+export const getPrayerSummary = () => api.get<PrayerSummary>('/admin/me/prayer/summary?vn=1');
+export const getMyPrayer = (id: string) => api.get<Prayer>(`/admin/me/prayer/${id}?vn=1`);
+export const createPrayer = (body: PrayerInput) => api.post<Prayer>('/admin/me/prayer?vn=1', body);
+export const updatePrayer = (id: string, body: PrayerInput) => api.patch<Prayer>(`/admin/me/prayer/${id}?vn=1`, body);
+export const deletePrayer = (id: string) => api.delete<unknown>(`/admin/me/prayer/${id}?vn=1`);
 export const markPrayerAnswered = (id: string, answered: boolean, kesaksian?: string | null) =>
-  api.post<Prayer>(`/admin/me/prayer/${id}/answered`, { answered, kesaksian: kesaksian ?? null });
+  api.post<Prayer>(`/admin/me/prayer/${id}/answered?vn=1`, { answered, kesaksian: kesaksian ?? null });
 
 export const listAssignedPrayers = (tab: 'pending' | 'done') =>
-  api.get<AssignedPrayer[]>(`/admin/me/prayer/assigned?tab=${tab}`);
-export const getAssignedPrayer = (id: string) => api.get<AssignedPrayer>(`/admin/me/prayer/assigned/${id}`);
+  api.get<AssignedPrayer[]>(`/admin/me/prayer/assigned?tab=${tab}&vn=1`);
+export const getAssignedPrayer = (id: string) => api.get<AssignedPrayer>(`/admin/me/prayer/assigned/${id}?vn=1`);
 export const markPrayed = (id: string, catatan: string | null) =>
-  api.post<AssignedPrayer>(`/admin/me/prayer/assigned/${id}/prayed`, { catatan });
+  api.post<AssignedPrayer>(`/admin/me/prayer/assigned/${id}/prayed?vn=1`, { catatan });
+
+/**
+ * Unggah voice note (multipart). Native: uri file rekaman; web: Blob (webm).
+ * `?vn=1` = app ini bisa memutar voice note (server tidak menambah keterangan di isi).
+ */
+export function uploadPrayerVoice(id: string, file: { uri: string; name: string; type: string; blob?: Blob }) {
+  const fd = new FormData();
+  if (file.blob) fd.append('file', file.blob, file.name);
+  else fd.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+  return api.upload<Prayer>(`/admin/me/prayer/${id}/voice?vn=1`, fd);
+}
+export const deletePrayerVoice = (id: string) => api.delete<Prayer>(`/admin/me/prayer/${id}/voice?vn=1`);
 
 // ── Resolusi ────────────────────────────────────────────────
 export const RESOLUSI_KATEGORI = [

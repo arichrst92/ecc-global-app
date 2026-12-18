@@ -2595,7 +2595,22 @@
     "share_card_title": "Doa saya dijawab Tuhan",
     "share_card_label": "Kesaksian doa",
     "share_default_testimony": "Tuhan setia mendengar dan menjawab doa. Terpujilah nama-Nya!",
-    "give_thanks_cta": "Ingin memberikan sesuatu yang berarti untuk Tuhan dari jawaban doa ini?"
+    "give_thanks_cta": "Ingin memberikan sesuatu yang berarti untuk Tuhan dari jawaban doa ini?",
+    "voice_section": "Voice note (opsional)",
+    "voice_add": "Rekam voice note",
+    "voice_hint": "Sampaikan doa Anda dengan suara, maks {{max}}",
+    "voice_recording": "Merekam…",
+    "voice_stop": "Selesai",
+    "voice_rerecord": "Rekam ulang",
+    "voice_remove": "Hapus",
+    "voice_label": "Voice note",
+    "voice_play": "Putar voice note",
+    "voice_pause": "Jeda",
+    "voice_perm_title": "Mikrofon belum diizinkan",
+    "voice_perm_body": "Izinkan akses mikrofon untuk Els App di Pengaturan HP agar bisa merekam voice note.",
+    "voice_error": "Tidak bisa mulai merekam. Coba lagi.",
+    "voice_upload_failed": "Doa tersimpan, tetapi voice note gagal diunggah.",
+    "wa_chat": "Chat WhatsApp {{name}}"
   },
   "resolusi": {
     "title": "Resolusi Tahunan",
