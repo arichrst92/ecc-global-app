@@ -44,7 +44,7 @@ import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { gx } from '@/theme/gradient';
-import { nc } from '@/theme/ThemeRoot';
+import { nc, useThemeMode } from '@/theme/ThemeRoot';
 
 const loc = (lang: string) => (lang.startsWith('en') ? 'en-GB' : 'id-ID');
 const jam = (iso: string, lang: string) => new Date(iso).toLocaleTimeString(loc(lang), { hour: '2-digit', minute: '2-digit' });
@@ -315,10 +315,12 @@ export default function ChatRoomScreen() {
   const muted = !!d?.saya.mutedUntil && new Date(d.saya.mutedUntil).getTime() > Date.now();
 
   const data = useMemo(() => [...msgs].reverse(), [msgs]);
+  const themeMode = useThemeMode();
   const canSend = !!d?.bisaKirim;
 
   return (
-    <View className="flex-1 bg-[#FBF7F3]">
+    // Latar percakapan: krem hangat di mode terang, gelap di mode gelap (gelembung bg-card tetap kontras).
+    <View className="flex-1" style={{ backgroundColor: themeMode === 'dark' ? '#0F0F10' : '#FBF7F3' }}>
       <SafeAreaView edges={['top']} className="bg-card border-b border-neutral-100">
         <View className="px-3 py-2 flex-row items-center gap-2">
           <Pressable onPress={() => goBack(router)} className="w-10 h-10 items-center justify-center">
@@ -611,7 +613,12 @@ function Bubble({
   const ratio = img?.width && img?.height ? Math.min(1.6, Math.max(0.6, img.width / img.height)) : 1.33;
   return (
     <View className={`flex-row ${me ? 'justify-end' : 'justify-start'}`}>
-      <Pressable onLongPress={onLong} delayLongPress={300} className={`rounded-2xl px-3 py-2 ${me ? 'bg-brand-500' : 'bg-card border border-neutral-100'}`} style={{ maxWidth: '80%' }}>
+      {/* Pesan saya: gradien oranye (seperti tombol); pesan orang lain: kartu mengikuti mode terang/gelap. */}
+      <Pressable
+        onLongPress={onLong}
+        delayLongPress={300}
+        {...(me ? gx('rounded-2xl px-3 py-2 bg-brand-500', { maxWidth: '80%' }) : { className: 'rounded-2xl px-3 py-2 bg-card border border-neutral-100', style: { maxWidth: '80%' } })}
+      >
         {ruang && !me && m.sender ? (
           <Text className="text-[11px] font-extrabold text-brand-700" numberOfLines={1}>
             {m.sender.nama}
