@@ -14,6 +14,7 @@ import { ShieldAlert, AlertTriangle, ArrowLeft, ArrowRight, Calendar, Check, Che
 import { Button } from '@/components/ui/Button';
 import { HeroImage } from '@/components/ui/HeroImage';
 import { MinistryTeamCard, MyDutyCard } from '@/components/ministry/MinistryTeamCard';
+import { KoordinatorCard } from '@/components/ministry/KoordinatorCard';
 import { useToast } from '@/components/ui/Toast';
 import { getEventSelfCheckin, postEventSelfCheckin, selfCancelParticipation } from '@/api/event';
 import { SelfCheckinBar } from '@/components/checkin/SelfCheckinBar';
@@ -598,6 +599,8 @@ export default function EventDetailScreen() {
               {/* Tugas saya — satu baris, ketuk → rincian (2.5.1) */}
               <View className="mx-4 mt-3">
                 <MyDutyCard petugas={event.petugas} compact />
+                {/* Koordinator pelayanan — atur petugas event ini (2.5.2) */}
+                <KoordinatorCard target={{ kind: 'event', eventId: event.id }} className="mt-3" />
               </View>
 
               {/* Tiket Saya — digeser ke samping; ketuk → QR besar. Event tanpa pencatatan kehadiran → tanpa tiket. */}

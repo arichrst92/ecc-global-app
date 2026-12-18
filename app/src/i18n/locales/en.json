@@ -3469,5 +3469,11 @@
     "no_desc_ibadah": "No service description",
     "no_desc_event": "No event description",
     "no_team": "Ministry team not available yet"
+  },
+  "koor": {
+    "title": "You're a coordinator",
+    "subtitle": "Assign servants",
+    "atur": "Assign",
+    "not_found": "This schedule couldn't be found. Open Ministry → Schedule to manage it."
   }
 }

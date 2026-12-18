@@ -3463,5 +3463,11 @@
     "no_desc_ibadah": "Tidak ada deskripsi ibadah",
     "no_desc_event": "Tidak ada deskripsi event",
     "no_team": "Belum tersedia tim pelayanan"
+  },
+  "koor": {
+    "title": "Anda koordinator",
+    "subtitle": "Atur petugas",
+    "atur": "Atur",
+    "not_found": "Jadwal pertemuan ini tidak ditemukan. Buka Pelayanan → Jadwal untuk mengaturnya."
   }
 }

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react-native';
 
 import { MinistryTeamCard, MyDutyCard } from '@/components/ministry/MinistryTeamCard';
+import { KoordinatorCard } from '@/components/ministry/KoordinatorCard';
 import { Button } from '@/components/ui/Button';
 import { getIbadahDetail, getSelfCheckin, postSelfCheckin } from '@/api/ibadah';
 import { SelfCheckinModal } from '@/components/ibadah/SelfCheckinModal';
@@ -286,6 +287,8 @@ export default function IbadahDetailScreen() {
             <View className="px-4 pt-3 gap-3">
               {/* Tugas saya — satu baris, ketuk → rincian (2.5.1) */}
               <MyDutyCard petugas={ibadah?.petugas} compact />
+              {/* Koordinator pelayanan — atur petugas pertemuan ini (2.5.2) */}
+              {ibadah ? <KoordinatorCard target={{ kind: 'ibadah', ibadahId: ibadah.id, tanggal: tanggal ?? null }} /> : null}
             </View>
 
             {/* Tiket Saya — digeser ke samping; geser check-in per tiket tetap */}

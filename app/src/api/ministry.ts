@@ -233,10 +233,35 @@ export const tugasText = (list?: TugasEntry[] | null) =>
   (list ?? []).map((t) => (t.tugas ? `${t.kategori} › ${t.tugas}` : t.kategori)).join(', ');
 
 /** GET /admin/ministry/:id/jadwal — hanya pemegang otoritas (per cabang). */
-export function getMinistryJadwal(id: string, cabangId?: string | null) {
-  return api.get<MinistryJadwal>(
-    `/admin/ministry/${id}/jadwal${cabangId ? `?cabangId=${encodeURIComponent(cabangId)}` : ''}`,
-  );
+export function getMinistryJadwal(
+  id: string,
+  cabangId?: string | null,
+  /** 2.5.2 — dibuka dari detail ibadah / event: pastikan pertemuan / event itu ikut termuat. */
+  focus?: { tanggal?: string | null; eventId?: string | null },
+) {
+  const qs = new URLSearchParams();
+  if (cabangId) qs.set('cabangId', cabangId);
+  if (focus?.tanggal) qs.set('tanggal', focus.tanggal);
+  if (focus?.eventId) qs.set('eventId', focus.eventId);
+  const s = qs.toString();
+  return api.get<MinistryJadwal>(`/admin/ministry/${id}/jadwal${s ? `?${s}` : ''}`);
+}
+
+/** 2.5.2 — kartu "Anda koordinator" di detail ibadah / event. */
+export type KoordinatorItem = {
+  pelayanan: { id: string; nama: string; ikon: string | null; warna: string | null };
+  jumlah: number;
+  nama: string[];
+};
+export type KoordinatorSlots = { cabangId: string | null; tanggal: string | null; items: KoordinatorItem[] };
+
+export function getKoordinatorSlots(target: { ibadahId: string; tanggal?: string | null } | { eventId: string }) {
+  const qs = new URLSearchParams();
+  if ('ibadahId' in target) {
+    qs.set('ibadahId', target.ibadahId);
+    if (target.tanggal) qs.set('tanggal', target.tanggal.slice(0, 10));
+  } else qs.set('eventId', target.eventId);
+  return api.get<KoordinatorSlots>(`/admin/ministry/koordinator?${qs.toString()}`);
 }
 
 /** PUT jadwal ibadah: scope TANGGAL (tanggal ini saja), DEFAULT (tiap jadwal), RESET (kembali ke default). */
