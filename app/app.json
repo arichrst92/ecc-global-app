@@ -15,6 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "idea.eccchurch.global",
+      "appleTeamId": "RB94VQ27V3",
       "icon": "./assets/images/ecc-icon-ios.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
