@@ -16,6 +16,7 @@ import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, 
 import { ArrowLeft, BellOff, Camera, Check, Copy, Flag, Image as ImageIcon, Lock, Mic, Pencil, Pin, Play, Reply, Send, Trash2, Users, X } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
+import { Avatar } from '@/components/ui/Avatar';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
@@ -374,7 +375,13 @@ export default function ChatRoomScreen() {
             ListFooterComponent={loadingOld ? <ActivityIndicator color="#F97316" /> : null}
             renderItem={({ item, index }) => {
               const older = data[index + 1];
+              const newer = data[index - 1];
               const newDay = !older || new Date(older.createdAt).toDateString() !== new Date(item.createdAt).toDateString();
+              // Foto pengirim di pesan terakhir dari rangkaian pesan orang yang sama (seperti WhatsApp).
+              const sameSender = (a?: ChatMessage, b?: ChatMessage) =>
+                !!a && !!b && !a.self && !b.self && a.jenis !== 'SISTEM' && b.jenis !== 'SISTEM' && (a.sender?.id ?? a.sender?.nama) === (b.sender?.id ?? b.sender?.nama) &&
+                new Date(a.createdAt).toDateString() === new Date(b.createdAt).toDateString();
+              const showAvatar = !sameSender(item, newer);
               return (
                 <View>
                   {newDay ? (
@@ -390,6 +397,7 @@ export default function ChatRoomScreen() {
                     onLong={() => !item.deleted && setMenu(item)}
                     playing={playingId === item.id}
                     onPlay={() => setPlayingId(item.id)}
+                    showAvatar={showAvatar}
                   />
                 </View>
               );
@@ -597,6 +605,7 @@ function Bubble({
   onLong,
   playing,
   onPlay,
+  showAvatar,
 }: {
   m: ChatMessage;
   lang: string;
@@ -605,6 +614,7 @@ function Bubble({
   onLong: () => void;
   playing: boolean;
   onPlay: () => void;
+  showAvatar: boolean;
 }) {
   const { t } = useTranslation();
   if (m.jenis === 'SISTEM')
@@ -617,12 +627,16 @@ function Bubble({
   const img = m.file && m.jenis === 'GAMBAR' ? m.file : null;
   const ratio = img?.width && img?.height ? Math.min(1.6, Math.max(0.6, img.width / img.height)) : 1.33;
   return (
-    <View className={`flex-row ${me ? 'justify-end' : 'justify-start'}`}>
+    <View className={`flex-row items-end gap-1.5 ${me ? 'justify-end' : 'justify-start'}`}>
+      {/* Foto profil pengirim (pesan orang lain); anonim / tanpa foto → inisial. Tempat tetap dijaga supaya gelembung sejajar. */}
+      {!me ? (
+        <View style={{ width: 28 }}>{showAvatar && m.sender ? <Avatar name={m.sender.nama} fotoUrl={m.sender.anonim ? null : m.sender.fotoUrl} size={28} /> : null}</View>
+      ) : null}
       {/* Pesan saya: gradien oranye (seperti tombol); pesan orang lain: kartu mengikuti mode terang/gelap. */}
       <Pressable
         onLongPress={onLong}
         delayLongPress={300}
-        {...(me ? gx('rounded-2xl px-3 py-2 bg-brand-500', { maxWidth: '80%' }) : { className: 'rounded-2xl px-3 py-2 bg-card border border-neutral-100', style: { maxWidth: '80%' } })}
+        {...(me ? gx('rounded-2xl px-3 py-2 bg-brand-500', { maxWidth: '80%' }) : { className: 'rounded-2xl px-3 py-2 bg-card border border-neutral-100', style: { maxWidth: '76%' } })}
       >
         {ruang && !me && m.sender ? (
           <Text className="text-[11px] font-extrabold text-brand-700" numberOfLines={1}>
