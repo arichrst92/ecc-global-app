@@ -413,7 +413,9 @@ export function AmountField({ value, onChange, cur, autoFocus, placeholder }: { 
         placeholderTextColor={nc('#D4D4D4')}
         autoFocus={autoFocus}
         maxLength={22}
-        className="flex-1 py-3 text-lg font-extrabold text-neutral-900"
+        className="flex-1 font-extrabold text-neutral-900"
+        // Tinggi tetap tanpa lineHeight kelas teks: di iPhone kolom bisa memotong angka.
+        style={{ fontSize: 18, height: 50, paddingVertical: 0, paddingTop: 0, paddingBottom: 0, textAlignVertical: 'center', includeFontPadding: false }}
       />
     </View>
   );

@@ -154,8 +154,10 @@ export default function CatatTransaksi() {
               <View className="px-2.5 py-0.5 rounded-full bg-brand-50 border border-brand-200">
                 <Text className="text-[11px] font-bold text-brand-700">{cur}</Text>
               </View>
-              <View className="flex-row items-center mt-1.5 px-4">
-                <Text className="text-2xl font-extrabold text-neutral-400 mr-1.5">{symbolOf(cur)}</Text>
+              <View className="flex-row items-center mt-1.5 px-4" style={{ height: 56 }}>
+                <Text className="text-2xl font-extrabold text-neutral-400 mr-1.5" style={{ lineHeight: 34 }}>
+                  {symbolOf(cur)}
+                </Text>
                 <TextInput
                   value={amount}
                   onChangeText={(v) => setAmount(formatAmountInput(v, dec))}
@@ -164,9 +166,10 @@ export default function CatatTransaksi() {
                   placeholderTextColor={nc('#D4D4D4')}
                   autoFocus={!editing}
                   maxLength={22}
-                  className="text-[32px] font-extrabold text-neutral-900 py-1"
-                  style={{ minWidth: 80, maxWidth: 280 }}
-                  numberOfLines={1}
+                  className="font-extrabold text-neutral-900"
+                  // Tinggi tetap + tanpa padding: di iPhone kolom huruf besar tanpa tinggi
+                  // memotong bagian atas angka (tidak sejajar dengan simbol mata uang).
+                  style={{ fontSize: 32, height: 52, paddingVertical: 0, paddingTop: 0, paddingBottom: 0, textAlignVertical: 'center', includeFontPadding: false, minWidth: 80, maxWidth: 280 }}
                 />
               </View>
             </View>
