@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Mail, Phone, ShieldCheck } from 'lucide-react-native';
 
@@ -17,7 +17,8 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { PillOption } from '@/components/doa/DoaBits';
 import { DateTimeField } from '@/components/konseling/KonselingBits';
-import { createKonseling, type GenderPref } from '@/api/konseling';
+import { createKonseling, listKonselorInfo, type GenderPref, type KonselorInfo } from '@/api/konseling';
+import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/stores/auth.store';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
@@ -87,6 +88,7 @@ export default function KonselingNewScreen() {
       <KeyboardSafeView className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, gap: 14 }} keyboardShouldPersistTaps="handled">
           <Text className="text-xs text-neutral-500">{t('konseling.new_intro')}</Text>
+          <KonselorList />
 
           <Text className="text-sm font-semibold text-neutral-800">{t('konseling.pokok_label')}</Text>
           <TextInput
@@ -170,6 +172,64 @@ export default function KonselingNewScreen() {
           </View>
         </View>
       </Modal>
+    </View>
+  );
+}
+
+/**
+ * Konselor yang melayani (2.5.2) — hanya informasi: diatur admin di Portal (Tampilkan ke jemaat +
+ * cakupan cabang). Jemaat tidak memilih; penugasan tetap dari admin. Kosong → tidak tampil.
+ */
+function KonselorList() {
+  const { t } = useTranslation();
+  const q = useQuery({ queryKey: ['konseling', 'konselor-info'], queryFn: listKonselorInfo, staleTime: 5 * 60_000 });
+  const [all, setAll] = useState(false);
+  const list = q.data ?? [];
+  if (!list.length) return null;
+  const shown = all ? list : list.slice(0, 3);
+  return (
+    <View className="bg-card border border-neutral-100 rounded-2xl p-3 gap-2.5">
+      <View>
+        <Text className="text-sm font-bold text-neutral-900">{t('konseling.counselors_title')}</Text>
+        <Text className="text-[11px] text-neutral-500 leading-4">{t('konseling.counselors_sub')}</Text>
+      </View>
+      {shown.map((k) => (
+        <KonselorRow key={k.id} k={k} />
+      ))}
+      {list.length > 3 ? (
+        <Pressable onPress={() => setAll((x) => !x)} hitSlop={6} className="self-start">
+          <Text className="text-xs font-bold text-brand-700">{all ? t('konseling.counselors_less') : t('konseling.counselors_more', { count: list.length })}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function KonselorRow({ k }: { k: KonselorInfo }) {
+  return (
+    <View className="flex-row items-start gap-3 border-t border-neutral-100 pt-2.5">
+      <Avatar name={k.nama} fotoUrl={k.fotoUrl} size={40} />
+      <View className="flex-1 min-w-0">
+        <Text className="text-[13px] font-bold text-neutral-900" numberOfLines={2}>
+          {k.nama}
+        </Text>
+        {k.profesi ? (
+          <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
+            {k.profesi}
+          </Text>
+        ) : null}
+        {k.bidang.length ? (
+          <View className="flex-row flex-wrap gap-1 mt-1.5">
+            {k.bidang.map((b) => (
+              <View key={b.id} className="px-2 py-0.5 rounded-full bg-brand-50 border border-brand-200" style={{ maxWidth: '100%' }}>
+                <Text className="text-[10.5px] font-semibold text-brand-700" numberOfLines={1}>
+                  {b.nama}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }

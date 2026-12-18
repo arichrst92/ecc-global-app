@@ -3414,6 +3414,10 @@
     "release_title": "Kembalikan permintaan?",
     "release_body": "Admin akan menugaskan konselor lain. Jemaat diberi tahu bahwa konselor sedang diganti.",
     "released": "Permintaan dikembalikan ke admin",
+    "counselors_title": "Konselor kami",
+    "counselors_sub": "Konselor yang melayani cabang Anda. Admin akan menugaskan konselor yang sesuai dengan kebutuhan Anda.",
+    "counselors_more": "Lihat semua ({{count}})",
+    "counselors_less": "Tampilkan lebih sedikit",
     "counselor_bidang": "Bidang keahlian"
   },
   "media": {

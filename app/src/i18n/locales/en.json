@@ -3420,6 +3420,10 @@
     "release_title": "Return this request?",
     "release_body": "An admin will assign another counselor. The member is told the counselor is being changed.",
     "released": "Request returned to admin",
+    "counselors_title": "Our counselors",
+    "counselors_sub": "Counselors serving your branch. An admin will assign the counselor who best fits your needs.",
+    "counselors_more": "See all ({{count}})",
+    "counselors_less": "Show less",
     "counselor_bidang": "Areas of expertise"
   },
   "media": {

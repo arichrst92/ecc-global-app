@@ -72,6 +72,9 @@ export type KonselingInput = {
   setujuBagikanKontak: true;
 };
 
+/** Konselor yang ditampilkan ke jemaat di form pengajuan (2.5.2) — hanya informasi. */
+export type KonselorInfo = { id: string; nama: string; fotoUrl: string | null; jenisKelamin: 'L' | 'P' | null; profesi: string | null; bidang: { id: string; nama: string }[] };
+export const listKonselorInfo = () => api.get<KonselorInfo[]>('/admin/me/konseling/konselor');
 export const getKonselingHome = () => api.get<KonselingHome>('/admin/me/konseling');
 export const createKonseling = (body: KonselingInput) => api.post<Konseling>('/admin/me/konseling', body);
 export const getMyKonseling = (id: string) => api.get<Konseling>(`/admin/me/konseling/${id}`);
