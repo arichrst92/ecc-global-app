@@ -3622,6 +3622,8 @@
     "create_family_wallet": "Buat dompet keluarga",
     "n_members": "{{count}} anggota",
     "show_amount": "Tampilkan nominal",
-    "hide_amount": "Sembunyikan nominal"
+    "hide_amount": "Sembunyikan nominal",
+    "download_pdf": "Unduh PDF laporan",
+    "download_pdf_hint": "PDF berisi ringkasan, kategori, tren, dan daftar transaksi lengkap sesuai periode & saringan di atas. Pilih \"Simpan sebagai PDF\" di layar cetak."
   }
 }

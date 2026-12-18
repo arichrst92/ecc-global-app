@@ -3628,6 +3628,8 @@
     "create_family_wallet": "Create family wallet",
     "n_members": "{{count}} members",
     "show_amount": "Show amounts",
-    "hide_amount": "Hide amounts"
+    "hide_amount": "Hide amounts",
+    "download_pdf": "Download PDF report",
+    "download_pdf_hint": "The PDF contains the summary, categories, trend and full transaction list for the period & filter above. Choose \"Save as PDF\" on the print screen."
   }
 }

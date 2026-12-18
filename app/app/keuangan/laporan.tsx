@@ -1,13 +1,16 @@
 /** Catatan Keuangan — laporan & analisa (?dompet=…). */
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, FileDown } from 'lucide-react-native';
 
-import { getDompet, getLaporan } from '@/api/keuangan';
+import { createLaporanPdfLink, getDompet, getLaporan } from '@/api/keuangan';
+import { useToast } from '@/components/ui/Toast';
+import { ApiError } from '@/types/api';
 import {
   CHART_COLORS,
   Donut,
@@ -36,6 +39,28 @@ export default function LaporanKeuangan() {
   const [tahun, setTahun] = useState(new Date().getFullYear());
   const [oleh, setOleh] = useState<string | undefined>(undefined);
   const [jenisK, setJenisK] = useState<'KELUAR' | 'MASUK'>('KELUAR');
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const showToast = useToast((s) => s.show);
+
+  // PDF mengikuti periode & saringan anggota yang sedang dipilih (berisi daftar transaksi lengkap).
+  async function unduhPdf() {
+    setPdfBusy(true);
+    try {
+      const { url } = await createLaporanPdfLink(dompetId, {
+        periode,
+        bulan: periode === 'BULAN' ? bulan : undefined,
+        tahun: periode === 'TAHUN' ? tahun : undefined,
+        oleh,
+        lang: i18n.language?.startsWith('en') ? 'en' : 'id',
+      });
+      if (Platform.OS === 'web') window.open(url, '_blank');
+      else await WebBrowser.openBrowserAsync(url, { toolbarColor: '#F97316', showTitle: true, enableBarCollapsing: false });
+    } catch (e) {
+      showToast(e instanceof ApiError ? e.message : t('error.network'), 'error');
+    } finally {
+      setPdfBusy(false);
+    }
+  }
 
   const dq = useQuery({ queryKey: ['keu', 'dompet', dompetId], queryFn: () => getDompet(dompetId), enabled: !!dompetId });
   const lq = useQuery({
@@ -58,7 +83,22 @@ export default function LaporanKeuangan() {
 
   return (
     <View className="flex-1 bg-neutral-50">
-      <KeuHeader title={t('keu.report')} sub={d ? `${d.nama} · ${d.mataUang}` : null} onBack={() => goBack(router)} />
+      <KeuHeader
+        title={t('keu.report')}
+        sub={d ? `${d.nama} · ${d.mataUang}` : null}
+        onBack={() => goBack(router)}
+        right={
+          <Pressable
+            onPress={() => void unduhPdf()}
+            disabled={pdfBusy || !d}
+            accessibilityLabel={t('keu.download_pdf')}
+            {...gx('flex-row items-center gap-1 h-9 px-3 rounded-full bg-brand-500')}
+          >
+            {pdfBusy ? <ActivityIndicator size="small" color="#fff" /> : <FileDown size={15} color="#fff" />}
+            <Text className="text-xs font-extrabold text-white">PDF</Text>
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: insets.bottom + 28, gap: 10 }}>
         <KeuTabs
           value={periode}
@@ -195,6 +235,17 @@ export default function LaporanKeuangan() {
             ) : null}
           </>
         ) : null}
+        {r ? (
+          <Pressable
+            onPress={() => void unduhPdf()}
+            disabled={pdfBusy}
+            {...gx('flex-row items-center justify-center gap-2 h-12 rounded-2xl bg-brand-500')}
+          >
+            {pdfBusy ? <ActivityIndicator size="small" color="#fff" /> : <FileDown size={17} color="#fff" />}
+            <Text className="text-[13.5px] font-extrabold text-white">{t('keu.download_pdf')}</Text>
+          </Pressable>
+        ) : null}
+        {r ? <Text className="text-[11px] text-neutral-500 text-center -mt-1 px-4">{t('keu.download_pdf_hint')}</Text> : null}
         <PrivacyNote />
       </ScrollView>
     </View>

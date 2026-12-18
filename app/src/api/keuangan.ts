@@ -149,3 +149,9 @@ export function getLaporan(dompetId: string, p: { periode: 'BULAN' | 'TAHUN'; bu
   if (p.oleh) qs.set('oleh', p.oleh);
   return api.get<KeuLaporan>(`${B}/dompet/${dompetId}/laporan?${qs.toString()}`);
 }
+
+/** Link PDF laporan (print view, berlaku 10 menit, hanya untuk anggota dompet). */
+export const createLaporanPdfLink = (
+  dompetId: string,
+  body: { periode: 'BULAN' | 'TAHUN'; bulan?: string; tahun?: number; oleh?: string; lang: 'id' | 'en' },
+) => api.post<{ url: string; expiresInSec: number }>(`${B}/dompet/${dompetId}/laporan/link`, body);
