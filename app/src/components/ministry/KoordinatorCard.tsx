@@ -76,8 +76,10 @@ export function KoordinatorCard({ target, className = '' }: { target: Target; cl
         <View {...gx('w-[26px] h-[26px] rounded-[9px] bg-brand-500 items-center justify-center')}>
           <Users size={14} color="#fff" />
         </View>
-        <Text className="flex-1 text-[13px] font-extrabold text-brand-800">{t('koor.title')}</Text>
-        <Text className="text-[11px] font-semibold text-brand-700">
+        <Text className="flex-1 text-[13px] font-extrabold text-brand-800" numberOfLines={1}>
+          {t('koor.title')}
+        </Text>
+        <Text className="text-[11px] font-semibold text-brand-700" numberOfLines={1} style={{ flexShrink: 1, maxWidth: '55%' }}>
           {target.kind === 'ibadah' && d.tanggal ? formatDateWithDay(d.tanggal, i18n.language) : t('koor.subtitle')}
         </Text>
       </View>

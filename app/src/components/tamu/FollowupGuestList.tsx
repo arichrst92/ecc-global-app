@@ -191,8 +191,8 @@ export function FollowupGuestList({ rows, loading }: { rows: FollowupTamu[]; loa
                   <Text className="text-sm font-bold text-neutral-900">{g.namaLengkap}</Text>
                   {g.noHp ? <Text className="text-xs text-neutral-600 mt-0.5">{formatPhoneDisplay(g.noHp)}</Text> : null}
                   <View className="flex-row flex-wrap gap-1.5 mt-2">
-                    <View className={`px-2 py-0.5 rounded-full ${STATUS_STYLE[st].bg}`}>
-                      <Text className={`text-[11px] font-bold ${STATUS_STYLE[st].fg}`}>{t(`guests.status_${st}`)}</Text>
+                    <View className={`px-2 py-0.5 rounded-full ${(STATUS_STYLE[st] ?? STATUS_STYLE.DIUNDANG).bg}`}>
+                      <Text className={`text-[11px] font-bold ${(STATUS_STYLE[st] ?? STATUS_STYLE.DIUNDANG).fg}`}>{t(`guests.status_${st}`)}</Text>
                     </View>
                     {g.isTamu ? (
                       <View className="px-2 py-0.5 rounded-full bg-neutral-100">

@@ -73,7 +73,6 @@ export function FamilyKeuanganCard() {
         <FlatList
           data={fam}
           horizontal
-          pagingEnabled
           snapToInterval={cardW + 8}
           decelerationRate="fast"
           showsHorizontalScrollIndicator={false}

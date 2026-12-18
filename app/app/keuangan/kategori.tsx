@@ -9,6 +9,7 @@ import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { Modal } from '@/components/ui/Modal';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { Button } from '@/components/ui/Button';
 import { appAlert } from '@/components/ui/AppDialog';
 import { useToast } from '@/components/ui/Toast';
@@ -142,6 +143,7 @@ function KategoriForm({
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const kbH = useKeyboardHeight();
   const showToast = useToast((s) => s.show);
   const [nama, setNama] = useState(edit?.nama ?? '');
   const [jenis, setJenis] = useState<JenisTx>(jenis0);
@@ -154,9 +156,10 @@ function KategoriForm({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black/40" onPress={onClose} />
-      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ paddingBottom: insets.bottom + 14 }}>
+      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ maxHeight: '90%', paddingBottom: (kbH > 0 ? kbH : insets.bottom) + 14 }}>
         <View className="w-10 h-1.5 rounded-full bg-neutral-300 self-center mb-2" />
         <Text className="text-[15px] font-extrabold text-neutral-900 mb-3">{edit ? t('keu.edit_category') : t('keu.new_category')}</Text>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 4 }}>
         <Text className="text-[11px] font-extrabold text-neutral-600 mb-1.5">{t('keu.name')}</Text>
         <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-2xl px-3">
           <TextInput
@@ -200,6 +203,7 @@ function KategoriForm({
         <View className="mt-4">
           <Button label={t('keu.save_category')} onPress={() => save.mutate()} loading={save.isPending} disabled={nama.trim().length < 2} fullWidth size="lg" />
         </View>
+        </ScrollView>
       </View>
     </Modal>
   );

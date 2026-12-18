@@ -9,6 +9,7 @@ import { CalendarDays, Search, SlidersHorizontal, X } from 'lucide-react-native'
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { Modal } from '@/components/ui/Modal';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { Button } from '@/components/ui/Button';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { getDompet, listTransaksi, type JenisTx, type KeuTx, type TxFilter } from '@/api/keuangan';
@@ -184,6 +185,7 @@ export default function SemuaTransaksi() {
 function FilterSheet({ value, onClose, onApply, d }: { value: F; onClose: () => void; onApply: (f: F) => void; d: NonNullable<Awaited<ReturnType<typeof getDompet>>> }) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const kbH = useKeyboardHeight();
   const [f, setF] = useState<F>(value);
   const [pick, setPick] = useState<'from' | 'to' | null>(null);
   const kats = d.kategori.filter((k) => !f.jenis || k.jenis === f.jenis);
@@ -203,7 +205,7 @@ function FilterSheet({ value, onClose, onApply, d }: { value: F; onClose: () => 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black/40" onPress={onClose} />
-      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ maxHeight: '88%', paddingBottom: insets.bottom + 12 }}>
+      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ maxHeight: '88%', paddingBottom: (kbH > 0 ? kbH : insets.bottom) + 12 }}>
         <View className="w-10 h-1.5 rounded-full bg-neutral-300 self-center mb-2" />
         <View className="flex-row items-center mb-2">
           <Text className="flex-1 text-[15px] font-extrabold text-neutral-900">{t('keu.filter')}</Text>

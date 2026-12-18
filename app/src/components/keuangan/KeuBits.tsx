@@ -5,6 +5,7 @@
  */
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import Svg, { Circle } from 'react-native-svg';
@@ -370,15 +371,18 @@ export function TxRow({ tx, cur, onPress, showOleh, first }: { tx: KeuTx; cur: s
 /** Lembar bawah (bottom sheet) sederhana. */
 export function KeuSheet({ visible = true, title, onClose, children }: { visible?: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  // Modal transparan tidak ikut mengecil saat keyboard muncul (Android edge-to-edge & iOS)
+  // → ruang bawah = tinggi keyboard supaya nominal & tombol Simpan tidak tertutup.
+  const kbH = useKeyboardHeight();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black/40" onPress={onClose} />
-      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ maxHeight: '90%', paddingBottom: insets.bottom + 14 }}>
+      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ maxHeight: '90%', paddingBottom: (kbH > 0 ? kbH : insets.bottom) + 14 }}>
         <View className="w-10 h-1.5 rounded-full bg-neutral-300 self-center mb-2" />
         <Text className="text-[15px] font-extrabold text-neutral-900 mb-3" numberOfLines={1}>
           {title}
         </Text>
-        {children}
+        <View style={{ flexShrink: 1 }}>{children}</View>
       </View>
     </Modal>
   );

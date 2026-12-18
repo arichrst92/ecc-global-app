@@ -4,8 +4,8 @@
  *  2. pratinjau penerima (pastor zona, PIC zona, pemimpin homecell, anggota homecell — bisa dimatikan;
  *     tanpa homecell → admin cabang), persetujuan, kirim.
  */
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, BackHandler, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -56,6 +56,16 @@ export default function KabarBaruScreen() {
     [fam.data, user?.id],
   );
   const firstName = (n: string) => n.split(' ')[0] ?? n;
+
+  // Android: tombol kembali di langkah 2 → langkah 1 (isian tidak hilang).
+  useEffect(() => {
+    if (step !== 2) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStep(1);
+      return true;
+    });
+    return () => sub.remove();
+  }, [step]);
 
   const plan = useQuery({ queryKey: [...KABAR_KEY, 'penerima', untuk], queryFn: () => getKabarPenerima(untuk), enabled: step === 2 });
 
