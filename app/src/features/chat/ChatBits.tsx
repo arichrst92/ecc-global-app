@@ -37,7 +37,7 @@ export function ChatHost() {
   useEffect(
     () =>
       onChatEvent((e) => {
-        if (e.t === 'msg' || e.t === 'del' || e.t === 'read' || e.t === 'pin') {
+        if (e.t === 'msg' || e.t === 'edit' || e.t === 'del' || e.t === 'read' || e.t === 'pin') {
           void qc.invalidateQueries({ queryKey: [...CHAT_KEY, 'unread'] });
           void qc.invalidateQueries({ queryKey: [...CHAT_KEY, 'rooms'] });
         }

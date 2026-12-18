@@ -13,7 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import { ArrowLeft, BellOff, Camera, Flag, Image as ImageIcon, Lock, Mic, Pin, Play, Reply, Send, Trash2, X, Copy } from 'lucide-react-native';
+import { ArrowLeft, BellOff, Camera, Check, Copy, Flag, Image as ImageIcon, Lock, Mic, Pencil, Pin, Play, Reply, Send, Trash2, X } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -24,6 +24,7 @@ import { VoicePlayer, fmtDur, voiceFileOf } from '@/components/doa/VoiceNote';
 import {
   chatFileUrl,
   deleteChat,
+  editChat,
   getChatConfig,
   getChatMembers,
   getChatMessages,
@@ -53,6 +54,13 @@ function dayLabel(iso: string, lang: string, t: (k: string) => string) {
   if (d.toDateString() === new Date(Date.now() - 86_400_000).toDateString()) return t('chat.yesterday');
   return d.toLocaleDateString(loc(lang), { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 }
+/** "diedit 14.32" (hari ini) / "diedit 12 Des 14.32" — zona waktu HP. */
+function editedLabel(iso: string, lang: string) {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString(loc(lang), { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === new Date().toDateString()) return time;
+  return `${d.toLocaleDateString(loc(lang), { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })} ${time}`;
+}
 const mbLabel = (bytes: number) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`;
 
 export default function ChatRoomScreen() {
@@ -72,6 +80,8 @@ export default function ChatRoomScreen() {
   const [text, setText] = useState(params.mentionName ? `@${params.mentionName} ` : '');
   const [mentions, setMentions] = useState<{ id: string; nama: string }[]>(params.mention && params.mentionName ? [{ id: params.mention, nama: params.mentionName }] : []);
   const [reply, setReply] = useState<ChatMessage | null>(null);
+  /** Pesan teks sendiri yang sedang diubah (kotak tulis berisi teks lamanya). */
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [menu, setMenu] = useState<ChatMessage | null>(null);
   const [attach, setAttach] = useState(false);
   const [muteOpen, setMuteOpen] = useState(false);
@@ -120,6 +130,9 @@ export default function ChatRoomScreen() {
         if (e.t === 'msg' && e.message) {
           upsert(e.message as ChatMessage);
           read();
+        } else if (e.t === 'edit' && e.message) {
+          upsert(e.message as ChatMessage);
+          void qc.invalidateQueries({ queryKey: [...CHAT_KEY, 'room', id] }); // pesan tersemat ikut berubah
         } else if (e.t === 'del') setMsgs((o) => o.map((m) => (m.id === e.messageId ? { ...m, deleted: true, isi: null, file: null, pinned: false } : m)));
         else if (e.t === 'pin' || e.t === 'read') void qc.invalidateQueries({ queryKey: [...CHAT_KEY, 'room', id] });
         else if (e.t === 'connected') {
@@ -152,6 +165,18 @@ export default function ChatRoomScreen() {
     const isi = text.trim();
     if (!isi || sending) return;
     setSending(true);
+    if (editing) {
+      try {
+        if (isi !== (editing.isi ?? '').trim()) upsert(await editChat(editing.id, isi));
+        setEditing(null);
+        setText('');
+      } catch (e) {
+        show(errText(e), 'error');
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
     try {
       const m = await sendChatText(id, { isi, replyToId: reply?.id ?? null, mentions: mentions.filter((x) => isi.includes(`@${x.nama}`)).map((x) => x.id) });
       upsert(m);
@@ -397,6 +422,25 @@ export default function ChatRoomScreen() {
                 </Text>
               </View>
             ) : null}
+            {editing ? (
+              <View className="flex-row items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-2.5 py-1.5">
+                <Pencil size={13} color="#C2410C" />
+                <Text className="flex-1 text-[11.5px] text-neutral-700" numberOfLines={1}>
+                  <Text className="font-bold text-brand-800">{t('chat.editing')} </Text>
+                  {editing.isi}
+                </Text>
+                <Pressable
+                  onPress={() => {
+                    setEditing(null);
+                    setText('');
+                  }}
+                  hitSlop={8}
+                  accessibilityLabel={t('common.cancel')}
+                >
+                  <X size={14} color={nc('#737373')} />
+                </Pressable>
+              </View>
+            ) : null}
             {reply ? (
               <View className="flex-row items-center gap-2 bg-neutral-100 rounded-xl px-2.5 py-1.5">
                 <Reply size={13} color={nc('#525252')} />
@@ -439,9 +483,9 @@ export default function ChatRoomScreen() {
                   className="flex-1 bg-neutral-100 rounded-2xl px-3.5 py-2.5 text-sm text-neutral-900"
                   style={{ maxHeight: 120, textAlignVertical: 'top' }}
                 />
-                {text.trim() ? (
-                  <Pressable onPress={() => void sendText()} disabled={sending} {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}>
-                    {sending ? <ActivityIndicator size="small" color="#fff" /> : <Send size={17} color="#fff" />}
+                {text.trim() || editing ? (
+                  <Pressable onPress={() => void sendText()} disabled={sending || !text.trim()} accessibilityLabel={editing ? t('chat.edit_save') : t('chat.send')} {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}>
+                    {sending ? <ActivityIndicator size="small" color="#fff" /> : editing ? <Check size={18} color="#fff" /> : <Send size={17} color="#fff" />}
                   </Pressable>
                 ) : (
                   <Pressable onPress={() => void startRec()} className="w-10 h-10 rounded-full items-center justify-center" accessibilityLabel={t('chat.voice')}>
@@ -475,6 +519,19 @@ export default function ChatRoomScreen() {
       {menu ? (
         <Sheet onClose={() => setMenu(null)} title={t('chat.message')}>
           <SheetRow icon={<Reply size={18} color="#fff" />} title={t('chat.reply')} onPress={() => (setReply(menu), setMenu(null))} />
+          {menu.self && menu.jenis === 'TEKS' && canSend ? (
+            <SheetRow
+              icon={<Pencil size={18} color="#fff" />}
+              title={t('chat.edit')}
+              sub={t('chat.edit_sub')}
+              onPress={() => {
+                setEditing(menu);
+                setReply(null);
+                setText(menu.isi ?? '');
+                setMenu(null);
+              }}
+            />
+          ) : null}
           {menu.isi ? <SheetRow icon={<Copy size={18} color="#fff" />} title={t('chat.copy')} onPress={() => (void Clipboard.setStringAsync(menu.isi ?? ''), setMenu(null), show(t('chat.copied'), 'success'))} /> : null}
           {d?.saya.moderator ? <SheetRow icon={<Pin size={18} color="#fff" />} title={menu.pinned ? t('chat.unpin') : t('chat.pin')} onPress={() => (act.mutate({ kind: menu.pinned ? 'unpin' : 'pin', m: menu }), setMenu(null))} /> : null}
           {menu.self || d?.saya.moderator ? (
@@ -605,6 +662,11 @@ function Bubble({
         )}
         <View className="flex-row items-center justify-end gap-1 mt-0.5">
           {m.pinned ? <Pin size={10} color={me ? '#fff' : '#C2410C'} /> : null}
+          {m.editedAt && !m.deleted ? (
+            <Text className={`text-[9.5px] italic ${me ? 'text-white/75' : 'text-neutral-400'}`} numberOfLines={1} style={{ flexShrink: 1 }}>
+              {t('chat.edited', { time: editedLabel(m.editedAt, lang) })} ·
+            </Text>
+          ) : null}
           <Text className={`text-[9.5px] ${me ? 'text-white/75' : 'text-neutral-400'}`}>{jam(m.createdAt, lang)}</Text>
           {me && !ruang ? <Text className={`text-[9.5px] ${me ? 'text-white/85' : ''}`}>{read ? '✓✓' : '✓'}</Text> : null}
         </View>

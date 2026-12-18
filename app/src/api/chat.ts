@@ -36,6 +36,8 @@ export type ChatMessage = {
   mentions: string[];
   replyTo: { id: string; nama: string; cuplikan: string } | null;
   pinned: boolean;
+  /** Diubah pengirim (ISO UTC) → "diedit <jam>". */
+  editedAt?: string | null;
   createdAt: string;
   /** Hanya di HP: pesan yang sedang dikirim. */
   pending?: boolean;
@@ -82,6 +84,7 @@ export function sendChatFile(id: string, jenis: 'GAMBAR' | 'VOICE', file: { uri:
 export const markChatRead = (id: string) => api.post<unknown>(`${B}/rooms/${id}/read`);
 export const muteChat = (id: string, sampai: '8j' | '1m' | 'selalu' | null) => api.post<{ mutedUntil: string | null }>(`${B}/rooms/${id}/mute`, { sampai });
 export const pinChat = (msgId: string, pin: boolean) => api.post<unknown>(`${B}/messages/${msgId}/${pin ? 'pin' : 'unpin'}`);
+export const editChat = (msgId: string, isi: string) => api.patch<ChatMessage>(`${B}/messages/${msgId}`, { isi });
 export const deleteChat = (msgId: string) => api.delete<unknown>(`${B}/messages/${msgId}`);
 export const reportChat = (msgId: string, alasan: 'TIDAK_PANTAS' | 'SPAM' | 'BAHAYA' | 'LAINNYA') => api.post<unknown>(`${B}/messages/${msgId}/report`, { alasan });
 
