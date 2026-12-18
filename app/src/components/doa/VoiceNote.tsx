@@ -58,7 +58,7 @@ export async function voiceFileOf(v: LocalVoice): Promise<{ uri: string; name: s
 }
 
 // ── Pemutar ───────────────────────────────────────────────
-export function VoicePlayer({ uri, durasi, label }: { uri: string; durasi?: number | null; label?: string }) {
+export function VoicePlayer({ uri, durasi, label, autoPlay }: { uri: string; durasi?: number | null; label?: string; autoPlay?: boolean }) {
   const { t } = useTranslation();
   const player = useAudioPlayer(uri);
   const st = useAudioPlayerStatus(player);
@@ -77,6 +77,15 @@ export function VoicePlayer({ uri, durasi, label }: { uri: string; durasi?: numb
     if (ended) await player.seekTo(0).catch(() => {});
     player.play();
   };
+  // Chat: pemutar baru dipasang saat diketuk → langsung diputar.
+  useEffect(() => {
+    if (!autoPlay) return;
+    pauseWorship();
+    void setAudioModeAsync(PLAY_MODE)
+      .catch(() => {})
+      .then(() => player.play());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <View className="flex-row items-center gap-3 bg-orange-50 border border-orange-100 rounded-2xl px-3 py-2.5">

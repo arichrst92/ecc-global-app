@@ -329,9 +329,9 @@ export default function MinistryDetailScreen() {
         </SafeAreaView>
         {/* Chat (2.5.2): ruang pelayanan cabang saya & Semua cabang */}
         {ministry.myMembership ? (
-          <View className="mx-4 mt-3 flex-row gap-2">
-            <ChatButton jenis="PELAYANAN" refId={ministry.id} label={t('chat.room_cabang')} full />
-            <ChatButton jenis="PELAYANAN_GLOBAL" refId={ministry.id} label={t('chat.room_global')} full />
+          <View className="mx-4 mt-1 mb-3 flex-row gap-2">
+            <ChatButton jenis="PELAYANAN" refId={ministry.id} label={t('chat.room_cabang')} full onHero />
+            <ChatButton jenis="PELAYANAN_GLOBAL" refId={ministry.id} label={t('chat.room_global')} full onHero />
           </View>
         ) : null}
 

@@ -81,6 +81,7 @@ export function ChatButton({
   mention,
   size = 'md',
   full,
+  onHero,
 }: {
   jenis: ChatJenis;
   refId: string;
@@ -89,6 +90,8 @@ export function ChatButton({
   mention?: { id: string; nama: string } | null;
   size?: 'sm' | 'md';
   full?: boolean;
+  /** Di atas header oranye: tombol putih bertulisan oranye (tetap terbaca & beda dari latar). */
+  onHero?: boolean;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -109,18 +112,32 @@ export function ChatButton({
     }
   };
   const h = size === 'sm' ? 'h-8 px-3' : 'h-10 px-4';
+  const fg = onHero ? '#C2410C' : '#fff';
+  const box = `${h} rounded-full flex-row items-center justify-center gap-1.5 ${full ? 'flex-1' : ''}`;
+  const inner = (
+    <>
+      {busy ? <ActivityIndicator size="small" color={fg} /> : <MessageSquare size={size === 'sm' ? 13 : 15} color={fg} />}
+      {/* flexShrink: label panjang dipotong "…" di dalam tombol, tidak keluar dari tombol */}
+      <Text className={`${size === 'sm' ? 'text-[11.5px]' : 'text-[13px]'} font-extrabold ${onHero ? 'text-brand-700' : 'text-white'}`} numberOfLines={1} style={{ flexShrink: 1 }}>
+        {label ?? t('chat.btn')}
+      </Text>
+    </>
+  );
+  if (onHero)
+    return (
+      <Pressable onPress={() => void go()} disabled={busy} accessibilityRole="button" accessibilityLabel={label ?? t('chat.btn')} className={`${box} bg-white`} style={full ? undefined : { flexShrink: 0 }}>
+        {inner}
+      </Pressable>
+    );
   return (
     <Pressable
       onPress={() => void go()}
       disabled={busy}
       accessibilityRole="button"
       accessibilityLabel={label ?? t('chat.btn')}
-      {...gx(`${h} rounded-full bg-brand-500 flex-row items-center justify-center gap-1.5 ${full ? 'flex-1' : ''}`, { flexShrink: 0 })}
+      {...gx(`${box} bg-brand-500`, full ? undefined : { flexShrink: 0 })}
     >
-      {busy ? <ActivityIndicator size="small" color="#fff" /> : <MessageSquare size={size === 'sm' ? 13 : 15} color="#fff" />}
-      <Text className={`${size === 'sm' ? 'text-[11.5px]' : 'text-[13px]'} font-extrabold text-white`} numberOfLines={1}>
-        {label ?? t('chat.btn')}
-      </Text>
+      {inner}
     </Pressable>
   );
 }

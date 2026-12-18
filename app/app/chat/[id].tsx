@@ -3,7 +3,7 @@
  * ditampilkan sebelum memilih), @nama, balas, sematkan (moderator, maks 3), hapus,
  * laporkan, bisukan. ✓✓ hanya di 1-lawan-1. Jam & pemisah hari = zona waktu HP.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,7 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import { ArrowLeft, BellOff, Camera, Flag, Image as ImageIcon, Lock, Mic, Pin, Reply, Send, Trash2, X, Copy } from 'lucide-react-native';
+import { ArrowLeft, BellOff, Camera, Flag, Image as ImageIcon, Lock, Mic, Pin, Play, Reply, Send, Trash2, X, Copy } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -41,6 +41,7 @@ import { CHAT_KEY } from '@/features/chat/ChatBits';
 import { onChatEvent, setOpenRoom } from '@/features/chat/socket';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 
@@ -75,6 +76,11 @@ export default function ChatRoomScreen() {
   const [attach, setAttach] = useState(false);
   const [muteOpen, setMuteOpen] = useState(false);
   const [sending, setSending] = useState(false);
+  /** Jumlah file yang sedang diunggah (gambar / voice note) — tampil sebagai baris "Mengirim…". */
+  const [uploading, setUploading] = useState(0);
+  /** Hanya satu voice note yang dipasang pemutarnya (hemat data & memori di Android). */
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const kbH = useKeyboardHeight();
   const d = room.data;
 
   const errText = (e: unknown) => (e instanceof ApiError ? e.message : t('error.generic'));
@@ -118,7 +124,12 @@ export default function ChatRoomScreen() {
         else if (e.t === 'pin' || e.t === 'read') void qc.invalidateQueries({ queryKey: [...CHAT_KEY, 'room', id] });
         else if (e.t === 'connected') {
           // Sambung ulang: ambil pesan yang mungkin terlewat.
-          void getChatMessages(id).then((r) => setMsgs((o) => [...o.filter((m) => !r.data.some((x) => x.id === m.id) && !m.pending), ...r.data].sort((a, b) => a.createdAt.localeCompare(b.createdAt))));
+          void getChatMessages(id)
+            .then((r) => {
+              setMsgs((o) => [...o.filter((m) => !r.data.some((x) => x.id === m.id) && !m.pending), ...r.data].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+              read();
+            })
+            .catch(() => {});
         }
       }),
     [id, upsert, read, qc],
@@ -163,18 +174,26 @@ export default function ChatRoomScreen() {
     if (!perm.granted) return show(t('chat.perm_denied'), 'error');
     const r = camera ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 }) : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9, allowsMultipleSelection: true, selectionLimit: 10 });
     if (r.canceled) return;
-    for (const a of r.assets) {
-      const name = a.fileName ?? `gambar-${Date.now()}.jpg`;
+    const ok = r.assets.filter((a) => {
       if (a.fileSize && a.fileSize > maxImg) {
-        show(t('chat.too_big', { name, size: mbLabel(a.fileSize), max: cfg.data?.maxImageMb ?? 10 }), 'error');
-        continue;
+        show(t('chat.too_big', { name: a.fileName ?? t('chat.image'), size: mbLabel(a.fileSize), max: cfg.data?.maxImageMb ?? 10 }), 'error');
+        return false;
       }
+      return true;
+    });
+    let replyToId = reply?.id ?? null;
+    setReply(null);
+    setUploading((n) => n + ok.length);
+    for (const a of ok) {
+      const name = a.fileName ?? `gambar-${Date.now()}.jpg`;
       try {
         const file = Platform.OS === 'web' ? { uri: a.uri, name, type: a.mimeType ?? 'image/jpeg', blob: await (await fetch(a.uri)).blob() } : { uri: a.uri, name, type: a.mimeType ?? 'image/jpeg' };
-        upsert(await sendChatFile(id, 'GAMBAR', file, { replyToId: reply?.id ?? null }));
-        setReply(null);
+        upsert(await sendChatFile(id, 'GAMBAR', file, { replyToId }));
+        replyToId = null; // balasan hanya untuk gambar pertama
       } catch (e) {
         show(errText(e), 'error');
+      } finally {
+        setUploading((n) => Math.max(0, n - 1));
       }
     }
   };
@@ -182,7 +201,9 @@ export default function ChatRoomScreen() {
   // ---------------- voice note (tanpa batas durasi; hanya ukuran file)
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64000 });
   const rs = useAudioRecorderState(recorder, 500);
+  const stopping = useRef(false);
   const startRec = async () => {
+    setPlayingId(null); // hentikan voice note yang sedang diputar
     const p = await requestRecordingPermissionsAsync();
     if (!p.granted) return show(t('chat.mic_denied'), 'error');
     try {
@@ -194,6 +215,10 @@ export default function ChatRoomScreen() {
     }
   };
   const stopRec = async (sendIt: boolean) => {
+    // Cegah dua kali berhenti (ketuk + batas ukuran tercapai bersamaan → terkirim dua kali).
+    if (stopping.current) return;
+    stopping.current = true;
+    let uploadingNow = false;
     try {
       const dur = Math.max(1, Math.round((rs.durationMillis ?? 0) / 1000));
       await recorder.stop();
@@ -201,12 +226,31 @@ export default function ChatRoomScreen() {
       if (!sendIt || !recorder.uri) return;
       const f = await voiceFileOf({ uri: recorder.uri, durasi: dur });
       if (f.blob && f.blob.size > maxVoice) return show(t('chat.voice_too_big', { max: cfg.data?.maxVoiceMb ?? 10 }), 'error');
-      upsert(await sendChatFile(id, 'VOICE', f, { replyToId: reply?.id ?? null }));
+      const replyToId = reply?.id ?? null;
       setReply(null);
+      uploadingNow = true;
+      setUploading((n) => n + 1);
+      upsert(await sendChatFile(id, 'VOICE', f, { replyToId }));
     } catch (e) {
       show(errText(e), 'error');
+    } finally {
+      if (uploadingNow) setUploading((n) => Math.max(0, n - 1));
+      stopping.current = false;
     }
   };
+  // Keluar dari ruang saat merekam → rekaman dibuang & mode audio dikembalikan.
+  useEffect(
+    () => () => {
+      try {
+        if (recorder.isRecording) void recorder.stop().catch(() => {});
+      } catch {
+        /* pemutar sudah dilepas */
+      }
+      void setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   // Batas ukuran tercapai saat merekam (±64 kbps) → berhenti & kirim.
   const recBytes = ((rs.durationMillis ?? 0) / 1000) * 8000;
   useEffect(() => {
@@ -306,7 +350,15 @@ export default function ChatRoomScreen() {
                       <Text className="text-[10.5px] text-neutral-600 bg-card border border-neutral-200 rounded-full px-2.5 py-0.5">{dayLabel(item.createdAt, i18n.language, t)}</Text>
                     </View>
                   ) : null}
-                  <Bubble m={item} lang={i18n.language} ruang={!!d?.ruang} read={!d?.ruang && item.self && !!d?.lainDibacaAt && d.lainDibacaAt >= item.createdAt} onLong={() => !item.deleted && setMenu(item)} />
+                  <Bubble
+                    m={item}
+                    lang={i18n.language}
+                    ruang={!!d?.ruang}
+                    read={!d?.ruang && item.self && !!d?.lainDibacaAt && d.lainDibacaAt >= item.createdAt}
+                    onLong={() => !item.deleted && setMenu(item)}
+                    playing={playingId === item.id}
+                    onPlay={() => setPlayingId(item.id)}
+                  />
                 </View>
               );
             }}
@@ -320,19 +372,31 @@ export default function ChatRoomScreen() {
                 <Text className="flex-1 text-[13px] text-neutral-900" numberOfLines={1}>
                   {m.nama}
                 </Text>
-                {m.cabang ? <Text className="text-[10.5px] text-neutral-500">{m.cabang}</Text> : null}
+                {m.cabang ? (
+                  <Text className="text-[10.5px] text-neutral-500" numberOfLines={1} style={{ maxWidth: '45%' }}>
+                    {m.cabang}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
         ) : null}
 
         {!d ? null : !canSend ? (
-          <View className="flex-row items-center gap-2 px-4 py-3 bg-card border-t border-neutral-100" style={{ paddingBottom: insets.bottom + 10 }}>
+          <View className="flex-row items-center gap-2 px-4 py-3 bg-card border-t border-neutral-100" style={{ paddingBottom: (kbH > 0 ? 0 : insets.bottom) + 10 }}>
             <Lock size={14} color={nc('#737373')} />
             <Text className="flex-1 text-xs text-neutral-500">{d.ditutup ? t('chat.closed') : t('chat.read_only')}</Text>
           </View>
         ) : (
-          <View className="bg-card border-t border-neutral-100 px-2.5 pt-2 gap-1.5" style={{ paddingBottom: insets.bottom + 8 }}>
+          <View className="bg-card border-t border-neutral-100 px-2.5 pt-2 gap-1.5" style={{ paddingBottom: (kbH > 0 ? 0 : insets.bottom) + 8 }}>
+            {uploading > 0 ? (
+              <View className="flex-row items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-2.5 py-1.5">
+                <ActivityIndicator size="small" color="#EA580C" />
+                <Text className="flex-1 text-[11.5px] font-semibold text-brand-800" numberOfLines={1}>
+                  {t('chat.uploading', { count: uploading })}
+                </Text>
+              </View>
+            ) : null}
             {reply ? (
               <View className="flex-row items-center gap-2 bg-neutral-100 rounded-xl px-2.5 py-1.5">
                 <Reply size={13} color={nc('#525252')} />
@@ -461,7 +525,23 @@ export default function ChatRoomScreen() {
   );
 }
 
-function Bubble({ m, lang, ruang, read, onLong }: { m: ChatMessage; lang: string; ruang: boolean; read: boolean; onLong: () => void }) {
+function Bubble({
+  m,
+  lang,
+  ruang,
+  read,
+  onLong,
+  playing,
+  onPlay,
+}: {
+  m: ChatMessage;
+  lang: string;
+  ruang: boolean;
+  read: boolean;
+  onLong: () => void;
+  playing: boolean;
+  onPlay: () => void;
+}) {
   const { t } = useTranslation();
   if (m.jenis === 'SISTEM')
     return (
@@ -500,8 +580,24 @@ function Bubble({ m, lang, ruang, read, onLong }: { m: ChatMessage; lang: string
               </Pressable>
             ) : null}
             {m.file && m.jenis === 'VOICE' ? (
-              <View style={{ minWidth: 220 }}>
-                <VoicePlayer uri={chatFileUrl(m.file.url)} durasi={m.file.durasi} label={t('chat.voice_note')} />
+              <View style={{ width: 220, maxWidth: '100%' }}>
+                {playing ? (
+                  <VoicePlayer uri={chatFileUrl(m.file.url)} durasi={m.file.durasi} label={t('chat.voice_note')} autoPlay />
+                ) : (
+                  // Pemutar baru dipasang saat diketuk: tidak mengunduh semua voice note di ruang.
+                  <Pressable onPress={onPlay} onLongPress={onLong} accessibilityLabel={t('doa.voice_play')} className="flex-row items-center gap-3 bg-orange-50 border border-orange-100 rounded-2xl px-3 py-2.5">
+                    <View className="w-10 h-10 rounded-full bg-brand-500 items-center justify-center">
+                      <Play size={18} color="#fff" fill="#fff" style={{ marginLeft: 2 }} />
+                    </View>
+                    <View className="flex-1 gap-1">
+                      <Text className="text-xs font-semibold text-neutral-800" numberOfLines={1}>
+                        {t('chat.voice_note')}
+                      </Text>
+                      <View className="h-1.5 rounded-full bg-orange-100" />
+                    </View>
+                    <Text className="text-xs text-neutral-600 tabular-nums">{fmtDur(m.file.durasi ?? 0)}</Text>
+                  </Pressable>
+                )}
               </View>
             ) : null}
             {m.isi ? <Text className={`text-[13.5px] leading-5 ${me ? 'text-white' : 'text-neutral-900'}`}>{m.isi}</Text> : null}

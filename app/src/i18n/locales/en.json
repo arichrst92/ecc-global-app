@@ -3828,6 +3828,9 @@
   },
   "chat": {
     "title": "Chat",
+    "image": "Image",
+    "uploading_one": "Sending {{count}} file…",
+    "uploading_other": "Sending {{count}} files…",
     "tab_semua": "All",
     "tab_ruang": "Rooms",
     "tab_pribadi": "Private",

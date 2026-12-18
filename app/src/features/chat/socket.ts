@@ -73,15 +73,21 @@ function stop() {
   ws = null;
 }
 
-/** Dipanggil sekali (PushHost / root) — mengikuti status login & app di depan. */
+/** Chat aktif di server (dari /unread). Disimpan di modul, bukan di closure pendengar. */
+let chatOn = false;
+
+/** Dipanggil dari ChatHost tiap kali status aktif chat berubah — mengikuti login & app di depan. */
 export function startChatSocket(enabled: boolean) {
-  wanted = enabled && AppState.currentState === 'active';
+  chatOn = enabled;
+  wanted = chatOn && AppState.currentState === 'active';
   if (wanted) connect();
   else stop();
   if (started) return;
   started = true;
   AppState.addEventListener('change', (s) => {
-    wanted = s === 'active' && enabled;
+    // Baca chatOn terkini (dulu memakai nilai saat pertama dipanggil → setelah app ke
+    // latar belakang sekali, realtime tidak pernah tersambung lagi).
+    wanted = s === 'active' && chatOn;
     if (wanted) {
       retry = 1000;
       connect();
@@ -90,17 +96,14 @@ export function startChatSocket(enabled: boolean) {
   useAuthStore.subscribe((st, prev) => {
     if (st.accessToken !== prev.accessToken) {
       stop();
-      if (st.accessToken) connect();
+      if (st.accessToken) {
+        retry = 1000;
+        connect();
+      }
     }
   });
   ping = setInterval(() => send({ t: 'ping' }), 25_000);
   void ping;
-}
-
-export function setChatSocketEnabled(enabled: boolean) {
-  wanted = enabled && AppState.currentState === 'active';
-  if (wanted) connect();
-  else stop();
 }
 
 /** Ruang yang sedang dibuka (server tidak mengirim push untuk ruang ini). */

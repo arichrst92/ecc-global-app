@@ -3822,6 +3822,9 @@
   },
   "chat": {
     "title": "Chat",
+    "image": "Gambar",
+    "uploading_one": "Mengirim {{count}} file…",
+    "uploading_other": "Mengirim {{count}} file…",
     "tab_semua": "Semua",
     "tab_ruang": "Ruang",
     "tab_pribadi": "Pribadi",
