@@ -124,7 +124,7 @@ export default function KeuanganHome() {
                 <Wallet size={30} color="#fff" />
               </View>
               <Text className="text-lg font-extrabold text-white mt-3 text-center">{t('keu.intro_title')}</Text>
-              <Text className="text-xs text-orange-100 mt-1 text-center leading-5">{t('keu.intro_body')}</Text>
+              <Text className="text-xs text-white/85 mt-1 text-center leading-5">{t('keu.intro_body')}</Text>
             </View>
           ) : cur ? (
             <View className="px-4 pb-4">
@@ -143,7 +143,7 @@ export default function KeuanganHome() {
                       <Text className={`text-xs font-bold ${on ? 'text-brand-700' : 'text-white'}`} numberOfLines={1} style={{ flexShrink: 1 }}>
                         {d.nama}
                       </Text>
-                      <Text className={`text-[10px] ${on ? 'text-brand-600' : 'text-orange-100'}`}>{d.mataUang}</Text>
+                      <Text className={`text-[10px] ${on ? 'text-brand-600' : 'text-white/85'}`}>{d.mataUang}</Text>
                     </Pressable>
                   );
                 })}
@@ -161,7 +161,7 @@ export default function KeuanganHome() {
                   <ChevronRight size={18} color="#fff" />
                 </Pressable>
               </View>
-              <Text className="text-[11px] text-orange-100 mt-2">{t('keu.balance_month')}</Text>
+              <Text className="text-[11px] text-white/85 mt-2">{t('keu.balance_month')}</Text>
               <Text className="text-[26px] font-extrabold text-white" numberOfLines={1} adjustsFontSizeToFit>
                 {fmtMoney(cur.selisih, cur.mataUang, { sign: true })}
               </Text>
@@ -169,7 +169,7 @@ export default function KeuanganHome() {
                 <View className="flex-1 bg-white/20 rounded-xl px-2.5 py-2">
                   <View className="flex-row items-center gap-1">
                     <ArrowDownLeft size={12} color="#fff" />
-                    <Text className="text-[10px] text-orange-50">{t('keu.income')}</Text>
+                    <Text className="text-[10px] text-white/90">{t('keu.income')}</Text>
                   </View>
                   <Text className="text-[13px] font-extrabold text-white" numberOfLines={1}>
                     {fmtMoney(cur.masuk, cur.mataUang)}
@@ -178,7 +178,7 @@ export default function KeuanganHome() {
                 <View className="flex-1 bg-white/20 rounded-xl px-2.5 py-2">
                   <View className="flex-row items-center gap-1">
                     <ArrowUpRight size={12} color="#fff" />
-                    <Text className="text-[10px] text-orange-50">{t('keu.expense')}</Text>
+                    <Text className="text-[10px] text-white/90">{t('keu.expense')}</Text>
                   </View>
                   <Text className="text-[13px] font-extrabold text-white" numberOfLines={1}>
                     {fmtMoney(cur.keluar, cur.mataUang)}
