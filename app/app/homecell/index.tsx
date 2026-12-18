@@ -46,6 +46,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { FamilyMemberTabs } from '@/components/family/FamilyMemberTabs';
+import { HomecellKabarCard } from '@/components/kabar/KabarBits';
 import { useAuthStore } from '@/stores/auth.store';
 import type { FamilyHomecell } from '@/api/homecell';
 
@@ -231,6 +232,9 @@ export default function HomecellHubScreen() {
                 </View>
               </View>
             ) : null}
+
+            {/* ===== Kabar keluarga homecell (2.5.2) ===== */}
+            <HomecellKabarCard />
 
             {/* ===== Anggota ===== */}
             {memberships.length > 0 ? (

@@ -23,12 +23,16 @@ import {
   User,
   Users,
   Wallet,
+  PiggyBank,
+  Repeat,
+  Target,
 } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
-import { getKeuSummary, listTransaksi, type KeuTx } from '@/api/keuangan';
-import { TxRow, dayLabel, fmtMoney, monthLabel, shiftYm, ymOfDate } from '@/components/keuangan/KeuBits';
+import { getAnggaran, getKeuSummary, listTransaksi, listTujuan, type KeuTx } from '@/api/keuangan';
+import { ProgressBar, TxRow, dayLabel, fmtMoney, monthLabel, shiftYm, ymOfDate } from '@/components/keuangan/KeuBits';
+import { GoalCard } from '@/components/keuangan/GoalCard';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
@@ -68,13 +72,18 @@ export default function KeuanganHome() {
     enabled: !!cur,
   });
 
+  const ang = useQuery({ queryKey: ['keu', 'anggaran', cur?.id, bulan], queryFn: () => getAnggaran(cur!.id, bulan), enabled: !!cur });
+  const goals = useQuery({ queryKey: ['keu', 'tujuan', cur?.id], queryFn: () => listTujuan(cur!.id), enabled: !!cur });
+  const angAlert = (ang.data?.items ?? []).filter((i) => i.status === 'HAMPIR' || i.status === 'LEWAT').slice(0, 3);
+  const topGoals = (goals.data ?? []).filter((g) => !g.arsip).slice(0, 2);
+
   const groups = useMemo(() => {
     const g = new Map<string, KeuTx[]>();
     for (const x of tx.data?.data ?? []) g.set(x.tanggal, [...(g.get(x.tanggal) ?? []), x]);
     return [...g.entries()];
   }, [tx.data]);
 
-  const refresh = () => Promise.all([sum.refetch(), tx.refetch()]);
+  const refresh = () => Promise.all([sum.refetch(), tx.refetch(), ang.refetch(), goals.refetch()]);
   const firstTime = sum.data && dompet.length === 0 && sum.data.undangan.length === 0;
 
   return (
@@ -213,6 +222,69 @@ export default function KeuanganHome() {
             </View>
             <Button label={t('keu.create_first')} onPress={() => router.push('/keuangan/dompet-baru' as never)} fullWidth size="lg" />
           </>
+        ) : null}
+
+        {cur ? (
+          <View className="flex-row gap-2">
+            {[
+              { k: 'anggaran', icon: <Target size={17} color="#fff" />, label: t('keu.budget') },
+              { k: 'tujuan', icon: <PiggyBank size={17} color="#fff" />, label: t('keu.goals') },
+              { k: 'berulang', icon: <Repeat size={17} color="#fff" />, label: t('keu.recurring') },
+            ].map((x) => (
+              <Pressable
+                key={x.k}
+                onPress={() => router.push(`/keuangan/${x.k}?dompet=${cur.id}` as never)}
+                className="flex-1 bg-card border border-neutral-100 rounded-2xl items-center py-2.5 gap-1.5"
+              >
+                <View {...gx('w-9 h-9 rounded-xl bg-brand-500 items-center justify-center')}>{x.icon}</View>
+                <Text className="text-[11px] font-bold text-neutral-700 text-center px-1" numberOfLines={1}>
+                  {x.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {cur && ang.data && ang.data.totalAnggaran > 0 ? (
+          <Pressable onPress={() => router.push(`/keuangan/anggaran?dompet=${cur.id}` as never)} className="bg-card rounded-2xl border border-neutral-100 px-3 py-2.5">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="text-[13px] font-extrabold text-neutral-900" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {t('keu.budget_this_month')}
+              </Text>
+              <Text className="text-[11px] font-bold text-brand-700" style={{ flexShrink: 0 }}>
+                {ang.data.persen ?? 0}%
+              </Text>
+            </View>
+            <View className="mt-2">
+              <ProgressBar persen={ang.data.persen ?? 0} />
+            </View>
+            <Text className="text-[11px] text-neutral-500 mt-1.5" numberOfLines={1}>
+              {fmtMoney(ang.data.totalTerpakai, cur.mataUang)} / {fmtMoney(ang.data.totalAnggaran, cur.mataUang)}
+            </Text>
+            {angAlert.map((i) => (
+              <View key={i.kategori.id} className="flex-row items-center gap-2 mt-1.5">
+                <View className={`w-1.5 h-1.5 rounded-full ${i.status === 'LEWAT' ? 'bg-red-600' : 'bg-amber-500'}`} />
+                <Text className="flex-1 text-[11px] text-neutral-700" numberOfLines={1}>
+                  {i.kategori.nama}
+                </Text>
+                <Text className={`text-[11px] font-extrabold ${i.status === 'LEWAT' ? 'text-red-600' : 'text-amber-600'}`}>{i.persen}%</Text>
+              </View>
+            ))}
+          </Pressable>
+        ) : null}
+
+        {cur && topGoals.length ? (
+          <View className="gap-2">
+            <View className="flex-row items-center justify-between px-1">
+              <Text className="text-[13px] font-extrabold text-neutral-900">{t('keu.goals')}</Text>
+              <Pressable onPress={() => router.push(`/keuangan/tujuan?dompet=${cur.id}` as never)}>
+                <Text className="text-[11px] font-semibold text-brand-700">{t('keu.see_all')}</Text>
+              </Pressable>
+            </View>
+            {topGoals.map((g) => (
+              <GoalCard key={g.id} g={g} cur={cur.mataUang} onPress={() => router.push(`/keuangan/tujuan/${g.id}` as never)} />
+            ))}
+          </View>
         ) : null}
 
         {cur ? (

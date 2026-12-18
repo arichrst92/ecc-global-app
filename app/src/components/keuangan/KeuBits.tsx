@@ -4,7 +4,9 @@
  * (numberOfLines) dan nominal tidak pernah menyusut.
  */
 import { Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Modal } from '@/components/ui/Modal';
+import { TextInput } from '@/components/ui/ThemedTextInput';
 import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import {
@@ -342,7 +344,7 @@ export function KeuHeader({ title, sub, onBack, right }: { title: string; sub?: 
 
 /** Baris transaksi: kategori & catatan dipotong satu baris; nominal tetap utuh. */
 export function TxRow({ tx, cur, onPress, showOleh, first }: { tx: KeuTx; cur: string; onPress?: () => void; showOleh?: boolean; first?: boolean }) {
-  const sub = [tx.catatan, showOleh && tx.dicatatOleh ? tx.dicatatOleh.nama.split(' ')[0] : null].filter(Boolean).join(' · ');
+  const sub = [tx.otomatis ? '↻' : null, tx.tujuan ? `◎ ${tx.tujuan.nama}` : null, tx.catatan, showOleh && tx.dicatatOleh ? tx.dicatatOleh.nama.split(' ')[0] : null].filter(Boolean).join(' · ');
   return (
     <Pressable onPress={onPress} className={`flex-row items-center gap-2.5 py-2.5 ${first ? '' : 'border-t border-neutral-100'}`}>
       <KategoriIcon ikon={tx.kategori.ikon} size={34} radius={11} />
@@ -360,5 +362,55 @@ export function TxRow({ tx, cur, onPress, showOleh, first }: { tx: KeuTx; cur: s
         {fmtMoney(tx.jenis === 'MASUK' ? tx.nominal : -tx.nominal, cur, { sign: true })}
       </Text>
     </Pressable>
+  );
+}
+
+// ------------------------------------------------------------------ lembar bawah & progres
+
+/** Lembar bawah (bottom sheet) sederhana. */
+export function KeuSheet({ visible = true, title, onClose, children }: { visible?: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable className="flex-1 bg-black/40" onPress={onClose} />
+      <View className="bg-card rounded-t-3xl px-4 pt-2.5" style={{ maxHeight: '90%', paddingBottom: insets.bottom + 14 }}>
+        <View className="w-10 h-1.5 rounded-full bg-neutral-300 self-center mb-2" />
+        <Text className="text-[15px] font-extrabold text-neutral-900 mb-3" numberOfLines={1}>
+          {title}
+        </Text>
+        {children}
+      </View>
+    </Modal>
+  );
+}
+
+/** Bar progres: oranye (aman), kuning (≥80%), merah (≥100%). */
+export function ProgressBar({ persen, tone, height = 8 }: { persen: number; tone?: 'brand' | 'warn' | 'over' | 'ok'; height?: number }) {
+  const t = tone ?? (persen >= 100 ? 'over' : persen >= 80 ? 'warn' : 'brand');
+  const color = t === 'over' ? '#DC2626' : t === 'warn' ? '#F59E0B' : t === 'ok' ? '#059669' : '#F97316';
+  return (
+    <View className="bg-neutral-100 rounded-full overflow-hidden" style={{ height }}>
+      <View style={{ width: `${Math.max(2, Math.min(100, persen))}%`, height, backgroundColor: color, borderRadius: height }} />
+    </View>
+  );
+}
+
+/** Input nominal (format ribuan saat mengetik). */
+export function AmountField({ value, onChange, cur, autoFocus, placeholder }: { value: string; onChange: (v: string) => void; cur: string; autoFocus?: boolean; placeholder?: string }) {
+  const dec = decimalsOf(cur);
+  return (
+    <View className="flex-row items-center bg-neutral-50 border border-neutral-200 rounded-2xl px-3">
+      <Text className="text-base font-extrabold text-neutral-400 mr-1.5">{symbolOf(cur)}</Text>
+      <TextInput
+        value={value}
+        onChangeText={(v) => onChange(formatAmountInput(v, dec))}
+        keyboardType={dec ? 'decimal-pad' : 'number-pad'}
+        placeholder={placeholder ?? '0'}
+        placeholderTextColor={nc('#D4D4D4')}
+        autoFocus={autoFocus}
+        maxLength={22}
+        className="flex-1 py-3 text-lg font-extrabold text-neutral-900"
+      />
+    </View>
   );
 }

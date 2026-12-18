@@ -196,7 +196,12 @@ function fallbackRoute(notif: InAppNotification): string | null {
     case 'TAMU_FOLLOWUP_ASSIGNED':
       return '/profile/my-guests?tab=followup';
     case 'KEUANGAN_INVITED':
+    case 'KEUANGAN_INFO':
       return '/keuangan';
+    case 'KABAR_JEMAAT': {
+      const kid = pickString(meta, 'kabarId');
+      return kid ? `/kabar/${kid}` : '/kabar';
+    }
 
     default:
       return null;
@@ -320,6 +325,9 @@ export function notifIconKey(type: InAppNotifType): NotifIconKey {
     case 'TAMU_FOLLOWUP_ASSIGNED':
     case 'KEUANGAN_INVITED':
       return 'group-add';
+    case 'KEUANGAN_INFO':
+    case 'KABAR_JEMAAT':
+      return 'megaphone';
     case 'KONSELING_SCHEDULED':
     case 'KONSELING_UPDATED':
       return 'home-check';

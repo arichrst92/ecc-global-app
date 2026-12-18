@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, LogOut, Tags, Trash2 } from 'lucide-react-native';
+import { ChevronRight, LogOut, PiggyBank, Repeat, Tags, Target, Trash2 } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { Avatar } from '@/components/ui/Avatar';
@@ -91,6 +91,23 @@ export default function DompetSettings() {
             {d.bisaUbahMataUang ? '' : ` · ${t('keu.currency_locked')}`}
           </Text>
         </View>
+
+        {[
+          { k: 'anggaran', icon: <Target size={17} color="#fff" />, title: t('keu.budget'), sub: t('keu.budget_sub') },
+          { k: 'tujuan', icon: <PiggyBank size={17} color="#fff" />, title: t('keu.goals'), sub: t('keu.goals_sub') },
+          { k: 'berulang', icon: <Repeat size={17} color="#fff" />, title: t('keu.recurring'), sub: t('keu.recurring_sub') },
+        ].map((x) => (
+          <Pressable key={x.k} onPress={() => router.push(`/keuangan/${x.k}?dompet=${d.id}` as never)} className="flex-row items-center gap-3 bg-card border border-neutral-100 rounded-2xl p-3">
+            <View {...gx('w-9 h-9 rounded-xl bg-brand-500 items-center justify-center')}>{x.icon}</View>
+            <View className="flex-1">
+              <Text className="text-[13px] font-bold text-neutral-900">{x.title}</Text>
+              <Text className="text-[11px] text-neutral-500" numberOfLines={1}>
+                {x.sub}
+              </Text>
+            </View>
+            <ChevronRight size={16} color={nc('#A3A3A3')} />
+          </Pressable>
+        ))}
 
         <Pressable onPress={() => router.push(`/keuangan/kategori?dompet=${d.id}` as never)} className="flex-row items-center gap-3 bg-card border border-neutral-100 rounded-2xl p-3">
           <View {...gx('w-9 h-9 rounded-xl bg-brand-500 items-center justify-center')}>

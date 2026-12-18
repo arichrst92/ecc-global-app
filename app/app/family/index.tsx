@@ -23,6 +23,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { FamilyKeuanganCard } from '@/components/keuangan/FamilyKeuanganCard';
+import { FamilyKabarCard } from '@/components/kabar/KabarBits';
 
 function roleLabel(role: FamilyRole, t: (k: string) => string): string {
   switch (role) {
@@ -121,6 +122,9 @@ export default function FamilyListScreen() {
         }
       >
         <FamilyRequests incoming={incoming} outgoing={outgoing} />
+
+        {/* Kabarkan ke gereja — sakit / duka / melahirkan (2.5.2) */}
+        <FamilyKabarCard />
 
         {/* Akses cepat Catatan Keuangan Keluarga (2.5.2) */}
         <FamilyKeuanganCard />

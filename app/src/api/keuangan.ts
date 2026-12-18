@@ -69,6 +69,9 @@ export type KeuTx = {
   tanggal: string; // YYYY-MM-DD
   catatan: string | null;
   kategori: { id: string; nama: string; ikon: string };
+  /** Tujuan menabung tertaut & dibuat otomatis dari transaksi berulang. */
+  tujuan?: { id: string; nama: string } | null;
+  otomatis?: boolean;
   dicatatOleh: { id: string; nama: string; isSaya: boolean } | null;
   createdAt: string;
 };
@@ -135,10 +138,10 @@ export function listTransaksi(dompetId: string, f: TxFilter, page = 1, limit = 3
   if (f.sort) qs.set('sort', f.sort);
   return api.get<TxPage>(`${B}/dompet/${dompetId}/transaksi?${qs.toString()}`, { withMeta: true }) as unknown as Promise<TxPage>;
 }
-export const createTransaksi = (dompetId: string, body: { kategoriId: string; nominal: number; tanggal: string; catatan: string | null }) =>
+export const createTransaksi = (dompetId: string, body: { kategoriId: string; nominal: number; tanggal: string; catatan: string | null; tujuanId?: string | null }) =>
   api.post<KeuTx>(`${B}/dompet/${dompetId}/transaksi`, body);
 export const getTransaksi = (id: string) => api.get<KeuTx>(`${B}/transaksi/${id}`);
-export const updateTransaksi = (id: string, body: { kategoriId?: string; nominal?: number; tanggal?: string; catatan?: string | null }) =>
+export const updateTransaksi = (id: string, body: { kategoriId?: string; nominal?: number; tanggal?: string; catatan?: string | null; tujuanId?: string | null }) =>
   api.patch<KeuTx>(`${B}/transaksi/${id}`, body);
 export const deleteTransaksi = (id: string) => api.delete<unknown>(`${B}/transaksi/${id}`);
 
@@ -155,3 +158,66 @@ export const createLaporanPdfLink = (
   dompetId: string,
   body: { periode: 'BULAN' | 'TAHUN'; bulan?: string; tahun?: number; oleh?: string; lang: 'id' | 'en' },
 ) => api.post<{ url: string; expiresInSec: number }>(`${B}/dompet/${dompetId}/laporan/link`, body);
+
+// ------------------------------------------------------------------ anggaran, berulang, tujuan
+
+export type AnggaranItem = {
+  kategori: { id: string; nama: string; ikon: string };
+  anggaran: number | null;
+  terpakai: number;
+  sisa: number | null;
+  persen: number | null;
+  status: 'AMAN' | 'HAMPIR' | 'LEWAT' | null;
+};
+export type AnggaranBulan = { bulan: string; mataUang: string; totalAnggaran: number; totalTerpakai: number; persen: number | null; items: AnggaranItem[] };
+export const getAnggaran = (dompetId: string, bulan: string) => api.get<AnggaranBulan>(`${B}/dompet/${dompetId}/anggaran?bulan=${bulan}`);
+export const setAnggaran = (dompetId: string, kategoriId: string, nominal: number | null) =>
+  api.put<unknown>(`${B}/dompet/${dompetId}/anggaran/${kategoriId}`, { nominal });
+
+export type Frekuensi = 'MINGGUAN' | 'BULANAN' | 'TAHUNAN';
+export type Berulang = {
+  id: string;
+  kategori: { id: string; nama: string; ikon: string };
+  jenis: JenisTx;
+  nominal: number;
+  catatan: string | null;
+  frekuensi: Frekuensi;
+  mulai: string;
+  berikutnya: string;
+  aktif: boolean;
+  dibuatOleh: string | null;
+};
+export const listBerulang = (dompetId: string) => api.get<Berulang[]>(`${B}/dompet/${dompetId}/berulang`);
+export const createBerulang = (
+  dompetId: string,
+  body: { kategoriId: string; nominal: number; catatan: string | null; frekuensi: Frekuensi; mulai: string; sudahDicatat?: boolean },
+) => api.post<Berulang>(`${B}/dompet/${dompetId}/berulang`, body);
+export const updateBerulang = (id: string, body: Partial<{ kategoriId: string; nominal: number; catatan: string | null; frekuensi: Frekuensi; mulai: string; aktif: boolean }>) =>
+  api.patch<Berulang>(`${B}/berulang/${id}`, body);
+export const deleteBerulang = (id: string) => api.delete<unknown>(`${B}/berulang/${id}`);
+
+export type Tujuan = {
+  id: string;
+  nama: string;
+  target: number;
+  terkumpul: number;
+  sisa: number;
+  persen: number;
+  tenggat: string | null;
+  lewatTenggat: boolean;
+  perBulan: number | null;
+  bulanTersisa: number | null;
+  ikon: string;
+  tercapai: boolean;
+  arsip: boolean;
+};
+export type TujuanDetail = Tujuan & { mataUang: string; dompet: { id: string; nama: string; jenis: JenisDompet }; riwayat: KeuTx[] };
+export const listTujuan = (dompetId: string) => api.get<Tujuan[]>(`${B}/dompet/${dompetId}/tujuan`);
+export const getTujuan = (id: string) => api.get<TujuanDetail>(`${B}/tujuan/${id}`);
+export const createTujuan = (dompetId: string, body: { nama: string; target: number; tenggat: string | null; ikon: string }) =>
+  api.post<Tujuan>(`${B}/dompet/${dompetId}/tujuan`, body);
+export const updateTujuan = (id: string, body: Partial<{ nama: string; target: number; tenggat: string | null; ikon: string; arsip: boolean }>) =>
+  api.patch<Tujuan>(`${B}/tujuan/${id}`, body);
+export const deleteTujuan = (id: string) => api.delete<unknown>(`${B}/tujuan/${id}`);
+export const setorTujuan = (id: string, body: { arah: 'SETOR' | 'AMBIL'; nominal: number; tanggal: string; catatan: string | null }) =>
+  api.post<KeuTx>(`${B}/tujuan/${id}/setoran`, body);

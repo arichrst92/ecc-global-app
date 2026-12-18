@@ -1,6 +1,6 @@
 /** Catatan Keuangan — catat / ubah transaksi (?dompet=…&tx=… untuk ubah). */
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { appAlert } from '@/components/ui/AppDialog';
 import { useToast } from '@/components/ui/Toast';
-import { createTransaksi, deleteTransaksi, getDompet, getTransaksi, updateTransaksi, type JenisTx } from '@/api/keuangan';
+import { createBerulang, createTransaksi, deleteTransaksi, getDompet, getTransaksi, listTujuan, updateTransaksi, type Frekuensi, type JenisTx } from '@/api/keuangan';
 import {
   KategoriIcon,
   KeuHeader,
@@ -36,7 +36,7 @@ export default function CatatTransaksi() {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const showToast = useToast((s) => s.show);
-  const p = useLocalSearchParams<{ dompet: string; tx?: string; jenis?: string }>();
+  const p = useLocalSearchParams<{ dompet: string; tx?: string; jenis?: string; tujuan?: string }>();
   const editing = !!p.tx;
 
   const dq = useQuery({ queryKey: ['keu', 'dompet', p.dompet], queryFn: () => getDompet(p.dompet), enabled: !!p.dompet });
@@ -49,6 +49,11 @@ export default function CatatTransaksi() {
   const [catatan, setCatatan] = useState('');
   const [dateOpen, setDateOpen] = useState(false);
   const [loaded, setLoaded] = useState(!editing);
+  const [tujuanId, setTujuanId] = useState<string | null>(p.tujuan ?? null);
+  const [ulangi, setUlangi] = useState(false);
+  const [frek, setFrek] = useState<Frekuensi>('BULANAN');
+  const tq = useQuery({ queryKey: ['keu', 'tujuan', p.dompet], queryFn: () => listTujuan(p.dompet), enabled: !!p.dompet });
+  const tujuanList = (tq.data ?? []).filter((g) => !g.arsip || g.id === tujuanId);
 
   const d = dq.data;
   const cur = d?.mataUang ?? 'IDR';
@@ -62,6 +67,7 @@ export default function CatatTransaksi() {
     setKategoriId(x.kategori.id);
     setTanggal(x.tanggal);
     setCatatan(x.catatan ?? '');
+    setTujuanId(x.tujuan?.id ?? null);
     setLoaded(true);
   }, [txq.data, loaded, dec]);
 
@@ -82,9 +88,15 @@ export default function CatatTransaksi() {
     goBack(router);
   };
   const save = useMutation({
-    mutationFn: () => {
-      const body = { kategoriId: kategoriId!, nominal: nominal!, tanggal, catatan: catatan.trim() || null };
-      return editing ? updateTransaksi(p.tx!, body) : createTransaksi(p.dompet, body);
+    mutationFn: async () => {
+      const body = { kategoriId: kategoriId!, nominal: nominal!, tanggal, catatan: catatan.trim() || null, tujuanId };
+      if (editing) return updateTransaksi(p.tx!, body);
+      const tx = await createTransaksi(p.dompet, body);
+      // "Ulangi otomatis": transaksi ini = kejadian pertama; berikutnya dibuat server sesuai jadwal.
+      if (ulangi) {
+        await createBerulang(p.dompet, { kategoriId: kategoriId!, nominal: nominal!, catatan: catatan.trim() || null, frekuensi: frek, mulai: tanggal, sudahDicatat: true });
+      }
+      return tx;
     },
     onSuccess: () => {
       showToast(editing ? t('keu.tx_saved') : t('keu.tx_added'), 'success');
@@ -220,6 +232,53 @@ export default function CatatTransaksi() {
                 style={{ maxHeight: 96 }}
               />
             </View>
+
+            {tujuanList.length ? (
+              <View>
+                <Text className="text-xs font-extrabold text-neutral-600 mb-1.5">{t('keu.for_goal')}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                  {[{ id: null as string | null, nama: t('keu.no_goal') }, ...tujuanList.map((g) => ({ id: g.id as string | null, nama: g.nama }))].map((g) => {
+                    const on = tujuanId === g.id;
+                    return (
+                      <Pressable
+                        key={g.id ?? 'none'}
+                        onPress={() => setTujuanId(g.id)}
+                        {...gx(`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`, { maxWidth: 180 })}
+                      >
+                        <Text className={`text-[11px] font-bold ${on ? 'text-white' : 'text-neutral-600'}`} numberOfLines={1}>
+                          {g.nama}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            {!editing ? (
+              <View className="bg-card border border-neutral-200 rounded-2xl px-3 py-2.5 gap-2">
+                <View className="flex-row items-center gap-2">
+                  <View className="flex-1">
+                    <Text className="text-[13px] font-bold text-neutral-900">{t('keu.repeat_auto')}</Text>
+                    <Text className="text-[11px] text-neutral-500" numberOfLines={2}>
+                      {t('keu.repeat_auto_hint')}
+                    </Text>
+                  </View>
+                  <Switch value={ulangi} onValueChange={setUlangi} trackColor={{ true: '#F97316', false: nc('#D4D4D4') }} thumbColor="#fff" />
+                </View>
+                {ulangi ? (
+                  <KeuTabs
+                    value={frek}
+                    onChange={setFrek}
+                    options={[
+                      { value: 'MINGGUAN', label: t('keu.freq_MINGGUAN') },
+                      { value: 'BULANAN', label: t('keu.freq_BULANAN') },
+                      { value: 'TAHUNAN', label: t('keu.freq_TAHUNAN') },
+                    ]}
+                  />
+                ) : null}
+              </View>
+            ) : null}
 
             <View className="flex-row items-center gap-1.5 px-1">
               <View {...gx('w-1.5 h-1.5 rounded-full bg-brand-500')} />
