@@ -43,6 +43,7 @@ import {
   MapPinned,
   BookOpenText,
   Wallet,
+  Bell,
 } from 'lucide-react-native';
 import { manualUrl } from '@/config/appRules';
 import { MinistryIcon } from '@/components/ministry/MinistryIcon';
@@ -357,6 +358,16 @@ function ProfileTabAuthenticated() {
             sub={t('privacy.menu_sub')}
             onPress={() => router.push('/settings/privacy' as never)}
           />
+          {/* Push notifikasi (2.5.2) — tidak ada di versi web */}
+          {Platform.OS !== 'web' && (
+            <MenuRow
+              icon={<Bell size={18} color={nc('#525252')} />}
+              iconBg="bg-neutral-100"
+              label={t('push.menu')}
+              sub={t('push.menu_sub')}
+              onPress={() => router.push('/settings/notifications' as never)}
+            />
+          )}
           <MenuRow
             icon={<Globe size={18} color={nc('#525252')} />}
             iconBg="bg-neutral-100"

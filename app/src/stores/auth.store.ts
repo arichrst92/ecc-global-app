@@ -134,6 +134,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    // Push (2.5.2): lepas HP ini dari akun dulu (selagi token login masih ada).
+    await import('@/features/push/push').then((m) => m.unregisterPush()).catch(() => {});
     // Clear semua tokens + user. Sebelumnya soft logout preserve refreshToken
     // untuk face login restore — sekarang face login removed, full clear.
     await Promise.all([
@@ -154,6 +156,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Alias logout — sebelumnya beda karena face hint perlu retained di
     // soft logout. Sekarang same behavior. Retained sebagai API surface
     // untuk callers existing (mis. delete account flow yang lewat sini).
+    await import('@/features/push/push').then((m) => m.unregisterPush()).catch(() => {});
     await Promise.all([
       storage.deleteItem(KEYS.accessToken),
       storage.deleteItem(KEYS.refreshToken),

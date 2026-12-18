@@ -142,7 +142,8 @@
             "DEFAULT"
           ]
         }
-      ]
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -222,7 +223,8 @@
         "expo-notifications",
         {
           "color": "#F97316",
-          "mode": "production"
+          "mode": "production",
+          "icon": "./assets/images/notification-icon.png"
         }
       ],
       [

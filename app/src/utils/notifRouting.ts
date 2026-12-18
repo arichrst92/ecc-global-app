@@ -31,6 +31,9 @@ const KNOWN_ROUTES: RegExp[] = [
   '/konseling', `/konseling/${ID}`, '/konseling/new',
   '/profile/my-guests',
   '/media', `/media/video/${ID}`, '/worship',
+  // 2.5.2
+  '/kabar', `/kabar/${ID}`, '/keuangan', '/keuangan/anggaran', '/keuangan/tujuan',
+  `/news/${ID}`, `/renungan/${ID}`, '/bible365', '/settings/notifications',
 ].map((p) => new RegExp(`^${p.replace(/[()]/g, '\\$&')}/?(\\?.*)?$`));
 
 const isKnownRoute = (url: string) => KNOWN_ROUTES.some((re) => re.test(url));

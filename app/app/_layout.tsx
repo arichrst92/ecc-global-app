@@ -38,7 +38,7 @@ import { useBibleStore } from '@/stores/bible.store';
 import { ToastContainer } from '@/components/ui/Toast';
 import { DialogContainer } from '@/components/ui/AppDialog';
 import { ShareCardHost } from '@/features/share/shareStore';
-import { initNotificationHandler } from '@/features/bible365/reminder';
+import { PushHost } from '@/features/push/PushHost';
 import { initAnalytics, setAnalyticsMode, setAnalyticsServerRate, trackScreen } from '@/features/analytics/tracker';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
 import { SoftUpdatePrompt } from '@/components/SoftUpdatePrompt';
@@ -137,10 +137,7 @@ export default function RootLayout() {
     if (error) throw error;
   }, [error]);
 
-  // Notifikasi lokal (pengingat Bible 365) tampil juga saat app terbuka — dimuat malas, aman bila modul belum ada.
-  useEffect(() => {
-    void initNotificationHandler();
-  }, []);
+  // Penangan notifikasi (lokal Bible 365 + push 2.5.2) dipasang oleh <PushHost /> di RootLayoutNav.
 
   useEffect(() => {
     Promise.all([
@@ -411,6 +408,8 @@ function RootLayoutNav() {
       {isSimulasi() ? null : <ConsentGate />}
       {/* Pengumuman dari Portal (Broadcast → Announcement) — popup sekali; simulasi: tidak (tidak bisa ditandai dibaca) */}
       {isSimulasi() ? null : <AnnouncementPopupHost />}
+      {/* Push notifikasi (2.5.2): ketuk → buka layar, banner saat app terbuka, ajakan izin */}
+      {isSimulasi() ? null : <PushHost />}
     </ThemeProvider>
   );
 }
