@@ -166,7 +166,7 @@
         {
           "cameraPermission": "Els App membutuhkan akses kamera untuk scan QR jemaat saat check-in ibadah, event, dan menambah anggota keluarga/group, serta mengambil foto bukti pembayaran, gambar di Catatan saya, dan lampiran formulir.",
           "recordAudioAndroid": false,
-          "microphonePermission": "Els App membutuhkan akses mikrofon untuk merekam voice note saat Anda mengirim prayer request (pokok doa). Rekaman hanya dikirim bila Anda menyimpannya."
+          "microphonePermission": "Els App membutuhkan akses mikrofon untuk merekam voice note saat Anda mengirim prayer request (pokok doa) atau pesan chat. Rekaman hanya dikirim bila Anda menyimpan atau mengirimnya."
         }
       ],
       "expo-font",
@@ -176,7 +176,7 @@
         {
           "photosPermission": "Els App membutuhkan akses galeri foto untuk mengunggah foto profil, bukti pembayaran event, foto group, foto usaha Anda di Local Market, gambar di Catatan saya, dan lampiran formulir.",
           "cameraPermission": "Els App membutuhkan akses kamera untuk scan QR jemaat saat check-in ibadah, event, dan menambah anggota keluarga/group, serta mengambil foto bukti pembayaran, gambar di Catatan saya, dan lampiran formulir.",
-          "microphonePermission": "Els App membutuhkan akses mikrofon untuk merekam voice note saat Anda mengirim prayer request (pokok doa). Rekaman hanya dikirim bila Anda menyimpannya."
+          "microphonePermission": "Els App membutuhkan akses mikrofon untuk merekam voice note saat Anda mengirim prayer request (pokok doa) atau pesan chat. Rekaman hanya dikirim bila Anda menyimpan atau mengirimnya."
         }
       ],
       [
@@ -201,7 +201,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Els App membutuhkan akses mikrofon untuk merekam voice note saat Anda mengirim prayer request (pokok doa). Rekaman hanya dikirim bila Anda menyimpannya.",
+          "microphonePermission": "Els App membutuhkan akses mikrofon untuk merekam voice note saat Anda mengirim prayer request (pokok doa) atau pesan chat. Rekaman hanya dikirim bila Anda menyimpan atau mengirimnya.",
           "recordAudioAndroid": true
         }
       ],
