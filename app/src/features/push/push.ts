@@ -184,6 +184,8 @@ export async function installNotificationHandler(): Promise<void> {
         const isPush = (n.request.trigger as { type?: string } | null)?.type === 'push';
         if (isPush) {
           const c = n.request.content;
+          // Push senyap dari server (hanya angka ikon, saat dibaca di Portal / HP lain) → tanpa banner.
+          if (!c.title && !c.body) return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: true };
           usePushBanner.getState().show({
             id: n.request.identifier,
             title: c.title ?? '',
@@ -200,7 +202,7 @@ export async function installNotificationHandler(): Promise<void> {
   }
 }
 
-/** Angka di ikon app (iPhone & sebagian Android) = notifikasi belum dibaca. */
+/** Angka di ikon app (iPhone & sebagian Android) = notifikasi lonceng + chat belum dibaca. */
 export async function setAppBadge(count: number): Promise<void> {
   const Nt = await loadNotifications();
   if (!Nt) return;

@@ -20,6 +20,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { api } from '@/api/client';
 import { markNotificationRead } from '@/api/notification';
+import { useChatUnread } from '@/features/chat/ChatBits';
 import { useNotificationBadge } from '@/hooks/useNotifications';
 import { useAuthStore } from '@/stores/auth.store';
 import { resolveNotifRoute } from '@/utils/notifRouting';
@@ -143,12 +144,14 @@ export function PushHost() {
     };
   }, [ready, onTabs]);
 
-  // Angka di ikon app.
+  // Angka di ikon app = lonceng + chat belum dibaca (sama dengan angka dari server di push).
   const badge = useNotificationBadge();
+  const chat = useChatUnread();
+  const chatN = chat.data?.enabled ? (chat.data.unread ?? 0) : 0;
   useEffect(() => {
-    if (badge.data) void setAppBadge(badge.data.count ?? 0);
-    else if (!isAuthed) void setAppBadge(0);
-  }, [badge.data, isAuthed]);
+    if (!isAuthed) void setAppBadge(0);
+    else if (badge.data) void setAppBadge((badge.data.count ?? 0) + chatN);
+  }, [badge.data, chatN, isAuthed]);
 
   return (
     <>
