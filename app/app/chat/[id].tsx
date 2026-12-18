@@ -13,7 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import { ArrowLeft, BellOff, Camera, Check, Copy, Flag, Image as ImageIcon, Lock, Mic, Pencil, Pin, Play, Reply, Send, Trash2, X } from 'lucide-react-native';
+import { ArrowLeft, BellOff, Camera, Check, Copy, Flag, Image as ImageIcon, Lock, Mic, Pencil, Pin, Play, Reply, Send, Trash2, Users, X } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -334,6 +334,11 @@ export default function ChatRoomScreen() {
               {d ? (d.ruang ? t('chat.members_n', { count: d.jumlahAnggota }) : t(`chat.jenis_${d.jenis}`, { defaultValue: t('chat.private') })) : ''}
             </Text>
           </View>
+          {d?.jenis === 'KELUARGA' ? (
+            <Pressable onPress={() => router.push(`/chat/keluarga-anggota?id=${id}` as never)} className="w-10 h-10 items-center justify-center" accessibilityLabel={t('chat.fam_members_title')}>
+              <Users size={19} color={nc('#737373')} />
+            </Pressable>
+          ) : null}
           {d && !d.viaPortal ? (
             <Pressable onPress={() => setMuteOpen(true)} className="w-10 h-10 items-center justify-center" accessibilityLabel={t('chat.mute')}>
               <BellOff size={19} color={muted ? '#EA580C' : nc('#737373')} />

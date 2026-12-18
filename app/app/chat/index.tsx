@@ -9,7 +9,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, BellOff, Hand, Home, Lock, MessageSquare, Users } from 'lucide-react-native';
+import { ArrowLeft, BellOff, Hand, Heart, Home, Lock, MessageSquare, Users } from 'lucide-react-native';
 
 import { listChatRooms, type ChatRoomRow } from '@/api/chat';
 import { CHAT_KEY } from '@/features/chat/ChatBits';
@@ -80,7 +80,7 @@ export default function ChatInbox() {
 }
 
 function Row({ r, lang, onPress }: { r: ChatRoomRow; lang: string; onPress: () => void }) {
-  const Icon = r.jenis === 'HOMECELL' ? Home : r.jenis.startsWith('PELAYANAN') ? Hand : r.ruang ? Users : MessageSquare;
+  const Icon = r.jenis === 'KELUARGA' ? Heart : r.jenis === 'HOMECELL' ? Home : r.jenis.startsWith('PELAYANAN') ? Hand : r.ruang ? Users : MessageSquare;
   return (
     <Pressable onPress={onPress} className="bg-card border border-neutral-100 rounded-2xl px-3 py-2.5 flex-row items-center gap-3 active:bg-neutral-50">
       {r.ruang ? (

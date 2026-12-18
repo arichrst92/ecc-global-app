@@ -24,6 +24,7 @@ import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { FamilyKeuanganCard } from '@/components/keuangan/FamilyKeuanganCard';
 import { FamilyKabarCard } from '@/components/kabar/KabarBits';
+import { FamilyChatCard } from '@/features/chat/KeluargaBits';
 
 function roleLabel(role: FamilyRole, t: (k: string) => string): string {
   switch (role) {
@@ -122,6 +123,9 @@ export default function FamilyListScreen() {
         }
       >
         <FamilyRequests incoming={incoming} outgoing={outgoing} />
+
+        {/* Chat keluarga (2.5.2) */}
+        <FamilyChatCard />
 
         {/* Kabarkan ke gereja — sakit / duka / melahirkan (2.5.2) */}
         <FamilyKabarCard />

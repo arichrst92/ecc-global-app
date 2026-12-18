@@ -8,7 +8,7 @@ import { env } from '@/config/env';
 
 const B = '/admin/me/chat';
 
-export type ChatJenis = 'HOMECELL' | 'PELAYANAN' | 'PELAYANAN_GLOBAL' | 'GROUP' | 'ADMIN' | 'DM' | 'KONSELING' | 'DOA' | 'KABAR' | 'TANYA_PIC' | 'FEEDBACK';
+export type ChatJenis = 'HOMECELL' | 'PELAYANAN' | 'PELAYANAN_GLOBAL' | 'GROUP' | 'ADMIN' | 'KELUARGA' | 'DM' | 'KONSELING' | 'DOA' | 'KABAR' | 'TANYA_PIC' | 'FEEDBACK';
 export type ChatConfig = { enabled: boolean; maxImageMb: number; maxVoiceMb: number; unread: number };
 export type ChatRoomRow = {
   id: string;
@@ -87,6 +87,23 @@ export const pinChat = (msgId: string, pin: boolean) => api.post<unknown>(`${B}/
 export const editChat = (msgId: string, isi: string) => api.patch<ChatMessage>(`${B}/messages/${msgId}`, { isi });
 export const deleteChat = (msgId: string) => api.delete<unknown>(`${B}/messages/${msgId}`);
 export const reportChat = (msgId: string, alasan: 'TIDAK_PANTAS' | 'SPAM' | 'BAHAYA' | 'LAINNYA') => api.post<unknown>(`${B}/messages/${msgId}/report`, { alasan });
+
+// ---------------------------------------------------------------- chat keluarga (2.5.2)
+export type KeluargaKandidat = { id: string; nama: string; fotoUrl: string | null; relasi: string; bisa: boolean; alasan: string | null; anak: boolean; sudahAnggota: boolean };
+export type KeluargaRuang = {
+  id: string;
+  nama: string;
+  moderator: boolean;
+  anggota: { id: string; nama: string; fotoUrl: string | null; relasi: string | null; moderator: boolean; saya: boolean }[];
+};
+const K = `${B}/keluarga`;
+export const getKeluargaKandidat = (roomId?: string) => api.get<KeluargaKandidat[]>(`${K}/kandidat${roomId ? `?roomId=${roomId}` : ''}`);
+export const createKeluargaChat = (nama: string, anggotaIds: string[]) => api.post<{ roomId: string }>(K, { nama, anggotaIds });
+export const getKeluargaRuang = (id: string) => api.get<KeluargaRuang>(`${K}/${id}`);
+export const renameKeluargaChat = (id: string, nama: string) => api.patch<unknown>(`${K}/${id}`, { nama });
+export const addKeluargaAnggota = (id: string, anggotaIds: string[]) => api.post<{ ditambahkan: number }>(`${K}/${id}/anggota`, { anggotaIds });
+export const removeKeluargaAnggota = (id: string, jemaatId: string) => api.delete<unknown>(`${K}/${id}/anggota/${jemaatId}`);
+export const leaveKeluargaChat = (id: string) => api.post<unknown>(`${K}/${id}/keluar`);
 
 /** URL file chat (bertanda tangan, relatif) → absolut. */
 export const chatFileUrl = (u: string) => (/^https?:/.test(u) ? u : `${env.apiBaseUrl}${u}`);
