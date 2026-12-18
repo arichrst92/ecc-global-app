@@ -22,6 +22,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { FamilyKeuanganCard } from '@/components/keuangan/FamilyKeuanganCard';
 
 function roleLabel(role: FamilyRole, t: (k: string) => string): string {
   switch (role) {
@@ -120,6 +121,9 @@ export default function FamilyListScreen() {
         }
       >
         <FamilyRequests incoming={incoming} outgoing={outgoing} />
+
+        {/* Akses cepat Catatan Keuangan Keluarga (2.5.2) */}
+        <FamilyKeuanganCard />
 
         {query.isPending ? (
           <View className="items-center py-16">

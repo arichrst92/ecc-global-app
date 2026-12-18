@@ -42,6 +42,7 @@ import {
   Settings,
   MapPinned,
   BookOpenText,
+  Wallet,
 } from 'lucide-react-native';
 import { manualUrl } from '@/config/appRules';
 import { MinistryIcon } from '@/components/ministry/MinistryIcon';
@@ -197,6 +198,16 @@ function ProfileTabAuthenticated() {
           <PersonalDataCard />
           <BranchCard onPress={() => router.push('/settings/change-branch')} />
           <FamilyCard onPress={() => router.push('/family' as never)} />
+          <MenuBox>
+            <MenuRow
+              icon={<Wallet size={18} color="#EA580C" />}
+              iconBg="bg-brand-50"
+              label={t('keu.title')}
+              sub={t('keu.menu_sub')}
+              onPress={() => router.push('/keuangan' as never)}
+              isLast
+            />
+          </MenuBox>
         </Cluster>
 
         {/* ============ 2. Pertumbuhan Rohani ============ */}

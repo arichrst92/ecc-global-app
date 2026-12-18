@@ -51,6 +51,8 @@ export type InAppNotifType =
   | 'KONSELING_UPDATED'
   // Tamu ditugaskan untuk di-follow-up (2.5.1)
   | 'TAMU_FOLLOWUP_ASSIGNED'
+  // Catatan Keuangan: undangan dompet keluarga (2.5.2)
+  | 'KEUANGAN_INVITED'
   // Pengingat & ucapan di feed (saluran notifikasi per jenis, BE 2026-12)
   | 'IBADAH_REMINDER'
   | 'EVENT_REMINDER'

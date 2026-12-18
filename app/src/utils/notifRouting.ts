@@ -195,6 +195,8 @@ function fallbackRoute(notif: InAppNotification): string | null {
     }
     case 'TAMU_FOLLOWUP_ASSIGNED':
       return '/profile/my-guests?tab=followup';
+    case 'KEUANGAN_INVITED':
+      return '/keuangan';
 
     default:
       return null;
@@ -316,6 +318,7 @@ export function notifIconKey(type: InAppNotifType): NotifIconKey {
       return 'ticket-qr';
     case 'KONSELING_ASSIGNED':
     case 'TAMU_FOLLOWUP_ASSIGNED':
+    case 'KEUANGAN_INVITED':
       return 'group-add';
     case 'KONSELING_SCHEDULED':
     case 'KONSELING_UPDATED':
