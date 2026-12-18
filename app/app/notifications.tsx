@@ -15,6 +15,7 @@
 import { useMemo } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
@@ -172,6 +173,12 @@ export default function NotificationsScreen() {
 
   function handleTap(notif: InAppNotification) {
     if (!notif.readAt) markRead.mutate(notif.id);
+    // Push dari Portal dengan tujuan "Tautan" (2.5.2) → buka di browser dalam app.
+    const url = typeof notif.metadata?.url === 'string' ? notif.metadata.url : null;
+    if (url && /^https:\/\//i.test(url)) {
+      void WebBrowser.openBrowserAsync(url, { toolbarColor: '#F97316', showTitle: true }).catch(() => {});
+      return;
+    }
     const route = resolveNotifRoute(notif);
     if (route) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
