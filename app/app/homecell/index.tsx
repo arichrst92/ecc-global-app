@@ -328,7 +328,7 @@ export default function HomecellHubScreen() {
                       <Pressable
                         key={k ?? 'all'}
                         onPress={() => setKategori(k)}
-                        className={`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                        {...gx(`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
                       >
                         <Text className={`text-xs font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>
                           {k === null ? t('hcj.kategori_all') : homecellKategoriLabel(k)}
@@ -535,7 +535,7 @@ function FamilyFindHomecell({ data, onOpen }: { data: FamilyHomecell; onOpen: (i
             <Pressable
               key={k ?? 'all'}
               onPress={() => setKategori(k)}
-              className={`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+              {...gx(`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
             >
               <Text className={`text-xs font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>
                 {k === null ? t('hcj.kategori_all') : homecellKategoriLabel(k)}

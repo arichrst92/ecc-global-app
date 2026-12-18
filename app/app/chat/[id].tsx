@@ -353,7 +353,7 @@ export default function ChatRoomScreen() {
                 <Pin size={12} color="#C2410C" />
                 <Text className="flex-1 text-[11.5px] text-neutral-800" numberOfLines={1}>
                   <Text className="font-bold">{p.sender?.nama}: </Text>
-                  {p.isi ?? (p.jenis === 'GAMBAR' ? '📷' : '🎤')}
+                  {p.isi ?? (p.jenis === 'GAMBAR' ? t('chat.image') : t('chat.voice_note'))}
                 </Text>
               </View>
             ))}
@@ -461,7 +461,7 @@ export default function ChatRoomScreen() {
                 <Reply size={13} color={nc('#525252')} />
                 <Text className="flex-1 text-[11.5px] text-neutral-700" numberOfLines={1}>
                   <Text className="font-bold">{reply.sender?.nama}: </Text>
-                  {reply.isi ?? (reply.jenis === 'GAMBAR' ? '📷' : '🎤')}
+                  {reply.isi ?? (reply.jenis === 'GAMBAR' ? t('chat.image') : t('chat.voice_note'))}
                 </Text>
                 <Pressable onPress={() => setReply(null)} hitSlop={8}>
                   <X size={14} color={nc('#737373')} />
@@ -669,7 +669,7 @@ function Bubble({
                 ) : (
                   // Pemutar baru dipasang saat diketuk: tidak mengunduh semua voice note di ruang.
                   <Pressable onPress={onPlay} onLongPress={onLong} accessibilityLabel={t('doa.voice_play')} className="flex-row items-center gap-3 bg-orange-50 border border-orange-100 rounded-2xl px-3 py-2.5">
-                    <View className="w-10 h-10 rounded-full bg-brand-500 items-center justify-center">
+                    <View {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}>
                       <Play size={18} color="#fff" fill="#fff" style={{ marginLeft: 2 }} />
                     </View>
                     <View className="flex-1 gap-1">

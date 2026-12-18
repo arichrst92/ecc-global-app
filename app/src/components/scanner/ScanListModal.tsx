@@ -25,6 +25,7 @@ import { getEventCheckinList, getIbadahCheckinList, type ScanListItem } from '@/
 import { useDebounce } from '@/hooks/useDebounce';
 import { localTime } from '@/utils/time';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 type Target =
   | { kind: 'ibadah'; ibadahId: string; tanggalIbadah: string }
@@ -106,13 +107,13 @@ export function ScanListModal({
     {
       key: 'VISITOR',
       label: `${t('tamu.kategori_VISITOR')} (${nVisitor})`,
-      on: 'bg-sky-600 border-sky-600',
+      on: 'bg-sky-600 border-transparent',
       off: 'bg-sky-50 border-sky-200',
     },
     {
       key: 'NEW_COMER',
       label: `${t('tamu.kategori_NEW_COMER')} (${nNewComer})`,
-      on: 'bg-emerald-600 border-emerald-600',
+      on: 'bg-emerald-600 border-transparent',
       off: 'bg-emerald-50 border-emerald-200',
     },
   ];
@@ -206,7 +207,7 @@ export function ScanListModal({
                       key={c.key}
                       onPress={() => setTamu(c.key)}
                       accessibilityState={{ selected: active }}
-                      className={`px-2.5 py-1 rounded-full border ${active ? c.on : c.off}`}
+                      {...gx(`px-2.5 py-1 rounded-full border ${active ? c.on : c.off}`)}
                     >
                       <Text
                         className={`text-[11px] font-bold ${

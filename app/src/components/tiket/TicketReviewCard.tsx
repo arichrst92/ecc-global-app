@@ -15,6 +15,7 @@ import { getReviewState, saveReview, type ReviewKind } from '@/api/review';
 import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/types/api';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export function TicketReviewCard({
   kind,
@@ -128,7 +129,7 @@ export function TicketReviewCard({
           <Pressable
             disabled={!rating || m.isPending}
             onPress={() => m.mutate()}
-            className={`mt-3 rounded-xl py-3 items-center ${rating ? 'bg-brand-500' : 'bg-neutral-200'}`}
+            {...gx(`mt-3 rounded-xl py-3 items-center ${rating ? 'bg-brand-500' : 'bg-neutral-200'}`)}
           >
             {m.isPending ? <ActivityIndicator color="#fff" /> : <Text className="text-white text-sm font-bold">{d.review ? t('review.update') : t('review.submit')}</Text>}
           </Pressable>

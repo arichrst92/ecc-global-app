@@ -119,7 +119,7 @@ export default function NotificationSettingsScreen() {
         ) : (
           <View className="bg-amber-50 border border-amber-200 rounded-2xl p-3">
             <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-xl bg-amber-500 items-center justify-center">
+              <View {...gx('w-10 h-10 rounded-xl bg-amber-500 items-center justify-center')}>
                 <Bell size={18} color="#fff" />
               </View>
               <View className="flex-1 min-w-0">

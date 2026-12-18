@@ -21,6 +21,7 @@ import { Mic, Pause, Play, RotateCcw, Square, Trash2 } from 'lucide-react-native
 import { appAlert } from '@/components/ui/AppDialog';
 import { useWorshipPlayer } from '@/stores/worship-player.store';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 /** Rekaman mono 64 kbps AAC (.m4a) — kecil & jelas untuk suara. */
 const VOICE_OPTIONS: RecordingOptions = {
@@ -92,7 +93,7 @@ export function VoicePlayer({ uri, durasi, label, autoPlay }: { uri: string; dur
       <Pressable
         onPress={toggle}
         accessibilityLabel={st.playing ? t('doa.voice_pause') : t('doa.voice_play')}
-        className="w-10 h-10 rounded-full bg-brand-500 items-center justify-center"
+        {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}
       >
         {!st.isLoaded && st.playing ? (
           <ActivityIndicator color="#fff" size="small" />
@@ -195,7 +196,7 @@ export function VoiceRecorder({
         <Text className="flex-1 text-sm font-semibold text-red-700 tabular-nums">
           {t('doa.voice_recording')} {fmtDur(elapsed)} / {maxLabel}
         </Text>
-        <Pressable onPress={stop} className="flex-row items-center gap-1.5 bg-red-600 rounded-full px-3 py-2">
+        <Pressable onPress={stop} {...gx('flex-row items-center gap-1.5 bg-red-600 rounded-full px-3 py-2')}>
           <Square size={14} color="#fff" fill="#fff" />
           <Text className="text-xs font-semibold text-white">{t('doa.voice_stop')}</Text>
         </Pressable>
