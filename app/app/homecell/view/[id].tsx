@@ -18,8 +18,9 @@ import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton } from '@/features/chat/ChatBits';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Hourglass, Info, MapPin, MessageCircle, Navigation, Settings2, Users, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, Hourglass, Info, MapPin, Navigation, Phone, ExternalLink, Settings2, Users, ShieldCheck } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -235,14 +236,20 @@ export default function HomecellViewScreen() {
               {hc.picJemaat.noHp && hc.myStatus === 'MEMBER' ? (
                 <Pressable
                   onPress={chatLeader}
-                  className="flex-row items-center gap-1 px-3 py-2 rounded-xl bg-emerald-50"
+                  className="flex-row items-center gap-1 px-3 h-8 rounded-full bg-card border-[1.5px] border-green-700"
+                  accessibilityLabel="WhatsApp"
                 >
-                  <MessageCircle size={14} color="#059669" />
-                  <Text className="text-xs font-semibold text-emerald-700">{t('hcj.chat_leader')}</Text>
+                  <Phone size={13} color="#15803D" />
+                  <Text className="text-[11.5px] font-extrabold text-green-700">WhatsApp</Text>
+                  <ExternalLink size={11} color="#15803D" />
                 </Pressable>
+              ) : !forName && !hc.myStatus?.match(/MEMBER|LEADER/) ? (
+                // Chat (2.5.2): tanya PIC sebelum bergabung tanpa nomor HP PIC terlihat.
+                <ChatButton size="sm" jenis="TANYA_PIC" refId={hc.id} label={t('chat.ask_pic')} />
               ) : null}
             </View>
           ) : null}
+          {!forName && (hc.myStatus === 'MEMBER' || hc.myStatus === 'LEADER') ? <ChatButton jenis="HOMECELL" refId={hc.id} label={t('chat.open_room')} /> : null}
 
           {/* Status / aksi */}
           {forName && (hc.myStatus === 'MEMBER' || hc.myStatus === 'LEADER') ? (

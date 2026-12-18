@@ -39,6 +39,7 @@ import { ToastContainer } from '@/components/ui/Toast';
 import { DialogContainer } from '@/components/ui/AppDialog';
 import { ShareCardHost } from '@/features/share/shareStore';
 import { PushHost } from '@/features/push/PushHost';
+import { ChatHost } from '@/features/chat/ChatBits';
 import { initAnalytics, setAnalyticsMode, setAnalyticsServerRate, trackScreen } from '@/features/analytics/tracker';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
 import { SoftUpdatePrompt } from '@/components/SoftUpdatePrompt';
@@ -410,6 +411,8 @@ function RootLayoutNav() {
       {isSimulasi() ? null : <AnnouncementPopupHost />}
       {/* Push notifikasi (2.5.2): ketuk → buka layar, banner saat app terbuka, ajakan izin */}
       {isSimulasi() ? null : <PushHost />}
+      {/* Chat realtime (2.5.2) */}
+      {isSimulasi() ? null : <ChatHost />}
     </ThemeProvider>
   );
 }

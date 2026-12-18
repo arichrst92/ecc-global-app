@@ -14,6 +14,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronRight, EyeOff, HandHeart, MessageCircleHeart, Pencil, Share2, Sparkles, Trash2, X } from 'lucide-react-native';
@@ -136,6 +137,7 @@ export default function DoaDetailScreen() {
             </View>
             <Text className="text-[15px] text-neutral-900 leading-6">{p.isi}</Text>
             {p.voiceNote ? <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} /> : null}
+            {p.status !== 'BARU' ? <ChatButton jenis="DOA" refId={p.id} label={t('chat.with_tim_doa')} /> : null}
             <Text className="text-xs text-neutral-500">
               {t('doa.for')}: {untukLabel(t, p.untuk, p.untukNama)}
             </Text>

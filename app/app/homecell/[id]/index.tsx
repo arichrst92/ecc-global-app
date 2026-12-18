@@ -7,6 +7,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton, WhatsAppButton } from '@/features/chat/ChatBits';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowLeft, CalendarPlus, ChevronRight, Clock, MapPin, MessageCircle, Music, UserPlus, Users, Pencil, FileText, UserSearch, MoreHorizontal, ShieldCheck, Check, Smartphone } from 'lucide-react-native';
 import { useWorshipSummary } from '@/hooks/useWorship';
@@ -583,6 +584,7 @@ export default function HomecellDetailScreen() {
                     usiaMax={homecell.usiaMax}
                     onRemove={() => memberMenu(m)}
                     onPress={() => router.push(`/jemaat/${m.jemaat.id ?? m.jemaatId}` as never)}
+                    homecellId={id}
                   />
                 ))}
               </View>
@@ -695,6 +697,7 @@ function MemberRow({
   onPress,
   usiaMin,
   usiaMax,
+  homecellId,
 }: {
   member: HomecellMember;
   canRemove: boolean;
@@ -702,6 +705,8 @@ function MemberRow({
   onPress?: () => void;
   usiaMin?: number | null;
   usiaMax?: number | null;
+  /** Chat (2.5.2): tombol Chat (ruang homecell + @nama) & WhatsApp. */
+  homecellId?: string;
 }) {
   const usia = member.jemaat.usia;
   // Tandai anggota di luar rentang usia homecell (info untuk pemimpin).
@@ -758,6 +763,14 @@ function MemberRow({
           </Text>
         ) : null}
         <LastAttendanceText date={member.lastAttendedAt} daysAgo={member.lastAttendedDaysAgo} />
+        {homecellId && member.isActive ? (
+          <View className="flex-row flex-wrap gap-1.5 mt-1.5">
+            {member.jemaat.pakaiApp !== false ? (
+              <ChatButton size="sm" jenis="HOMECELL" refId={homecellId} mention={{ id: member.jemaat.id ?? member.jemaatId, nama: member.jemaat.namaLengkap }} />
+            ) : null}
+            {member.jemaat.noHp ? <WhatsAppButton size="sm" noHp={member.jemaat.noHp} /> : null}
+          </View>
+        ) : null}
         {isInactive ? (
           <Text className="text-[10px] text-red-600 mt-0.5 font-semibold">
             {t('homecell.member_inactive')}
@@ -768,8 +781,8 @@ function MemberRow({
           </Text>
         ) : null}
       </View>
-      {/* WhatsApp button — only kalau active + ada noHp */}
-      {member.isActive && member.jemaat.noHp ? (
+      {/* WhatsApp button — only kalau active + ada noHp (daftar anggota aktif memakai tombol Chat + WhatsApp di atas) */}
+      {!homecellId && member.isActive && member.jemaat.noHp ? (
         <Pressable
           onPress={(e) => {
             e.stopPropagation();

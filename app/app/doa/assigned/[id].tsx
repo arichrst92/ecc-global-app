@@ -1,13 +1,14 @@
 /** Petugas doa — detail prayer request yang ditugaskan + tandai sudah didoakan. */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton, WhatsAppButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CircleCheck, EyeOff, MessageCircle, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, CircleCheck, EyeOff, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -95,17 +96,11 @@ export default function AssignedPrayerScreen() {
               </View>
               <Text className="text-[15px] text-neutral-900 leading-6">{p.isi}</Text>
               {p.voiceNote ? <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} /> : null}
-              {p.waNumber ? (
-                <Pressable
-                  onPress={() => Linking.openURL(`https://wa.me/${p.waNumber}`).catch(() => {})}
-                  className="flex-row items-center justify-center gap-2 rounded-xl bg-green-600 py-2.5 mt-1"
-                >
-                  <MessageCircle size={16} color="#fff" />
-                  <Text className="text-sm font-semibold text-white">
-                    {t('doa.wa_chat', { name: p.pengirim?.namaLengkap?.split(' ')[0] ?? '' })}
-                  </Text>
-                </Pressable>
-              ) : null}
+              {/* Chat (2.5.2) — juga untuk pengirim anonim (identitas tetap tersembunyi) */}
+              <View className="flex-row gap-2 mt-1">
+                <ChatButton jenis="DOA" refId={p.id} label={p.isAnonim ? t('chat.reply_anon') : t('chat.btn')} full />
+                {p.waNumber ? <WhatsAppButton noHp={p.waNumber} /> : null}
+              </View>
             </View>
 
             {p.kesaksian ? (

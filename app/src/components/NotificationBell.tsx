@@ -17,6 +17,7 @@ import { Bell } from 'lucide-react-native';
 
 import { useNotificationBadge } from '@/hooks/useNotifications';
 import { nc } from '@/theme/ThemeRoot';
+import { ChatHeaderButton } from '@/features/chat/ChatBits';
 
 type Variant = 'light' | 'dark';
 
@@ -47,7 +48,10 @@ export function NotificationBell({
   const defaultBadgeBorder = isLight ? '#F97316' : nc('#F5F5F5');
   const borderColor = badgeBorderColor ?? defaultBadgeBorder;
 
+  // Chat (2.5.2): ikon Chat selalu di sebelah lonceng (tidak tampil bila chat dimatikan).
   return (
+    <View className="flex-row items-center gap-2">
+    <ChatHeaderButton variant={variant} size={size} badgeBorderColor={badgeBorderColor} />
     <Pressable
       onPress={() => router.push('/notifications')}
       className={`${bgClass} rounded-full p-2`}
@@ -66,5 +70,6 @@ export function NotificationBell({
         </View>
       ) : null}
     </Pressable>
+    </View>
   );
 }

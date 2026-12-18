@@ -33,7 +33,7 @@ const KNOWN_ROUTES: RegExp[] = [
   '/media', `/media/video/${ID}`, '/worship',
   // 2.5.2
   '/kabar', `/kabar/${ID}`, '/keuangan', '/keuangan/anggaran', '/keuangan/tujuan',
-  `/news/${ID}`, `/renungan/${ID}`, '/bible365', '/settings/notifications',
+  `/news/${ID}`, `/renungan/${ID}`, '/bible365', '/settings/notifications', '/chat', `/chat/${ID}`,
 ].map((p) => new RegExp(`^${p.replace(/[()]/g, '\\$&')}/?(\\?.*)?$`));
 
 const isKnownRoute = (url: string) => KNOWN_ROUTES.some((re) => re.test(url));
@@ -331,6 +331,8 @@ export function notifIconKey(type: InAppNotifType): NotifIconKey {
     case 'KEUANGAN_INFO':
     case 'KABAR_JEMAAT':
       return 'megaphone';
+    case 'CHAT_PERINGATAN':
+      return 'group-remove';
     case 'KONSELING_SCHEDULED':
     case 'KONSELING_UPDATED':
       return 'home-check';

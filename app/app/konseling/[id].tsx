@@ -8,9 +8,10 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CalendarClock, Lock, Mail, MessageCircle, Phone, UserCheck } from 'lucide-react-native';
+import { ArrowLeft, CalendarClock, Lock, ExternalLink, Mail, Phone, UserCheck } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -165,6 +166,7 @@ function OwnerView({ id }: { id: string }) {
           </View>
         ) : null}
       </View>
+      {d.konselor ? <ChatButton jenis="KONSELING" refId={id} label={t('chat.with_konselor')} /> : null}
       <ScheduleBox d={d} lang={i18n.language} />
       <RequestCard d={d} />
       <View className="flex-row items-start gap-2 px-1">
@@ -257,9 +259,10 @@ function KonselorView({ id }: { id: string }) {
               </Text>
             </View>
           </View>
+          <ChatButton jenis="KONSELING" refId={id} label={t('chat.with_konselee')} />
           <View className="flex-row gap-2">
             {wa ? (
-              <ContactBtn icon={<MessageCircle size={16} color="#16A34A" />} label="WhatsApp" onPress={() => Linking.openURL(`https://wa.me/${wa}`).catch(() => {})} />
+              <ContactBtn icon={<ExternalLink size={16} color="#15803D" />} label="WhatsApp" onPress={() => Linking.openURL(`https://wa.me/${wa}`).catch(() => {})} />
             ) : null}
             {d.kontak.noHp ? <ContactBtn icon={<Phone size={16} color="#2563EB" />} label={t('konseling.call')} onPress={() => Linking.openURL(`tel:${d.kontak.noHp}`).catch(() => {})} /> : null}
             {d.kontak.email ? <ContactBtn icon={<Mail size={16} color="#EA580C" />} label="Email" onPress={() => Linking.openURL(`mailto:${d.kontak.email}`).catch(() => {})} /> : null}

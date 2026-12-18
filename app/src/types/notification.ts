@@ -55,6 +55,9 @@ export type InAppNotifType =
   | 'KEUANGAN_INVITED'
   | 'KEUANGAN_INFO'
   | 'KABAR_JEMAAT'
+  | 'CHAT_PERINGATAN'
+  /** Push chat (2.5.2) — tidak masuk lonceng, hanya untuk membuka ruang dari push. */
+  | 'CHAT'
   // Pengingat & ucapan di feed (saluran notifikasi per jenis, BE 2026-12)
   | 'IBADAH_REMINDER'
   | 'EVENT_REMINDER'

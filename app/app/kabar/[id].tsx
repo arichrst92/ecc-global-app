@@ -6,12 +6,13 @@
  * - ANGGOTA homecell: keterangan + "Saya mendoakan" (tanpa lokasi / linimasa / nomor).
  */
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton, WhatsAppButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, Hand, Home, Lock, MapPin, MessageCircle } from 'lucide-react-native';
+import { ArrowLeft, Check, Hand, Home, Lock, MapPin } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -183,16 +184,15 @@ export default function KabarDetailScreen() {
                   style={{ minHeight: 70, textAlignVertical: 'top' }}
                 />
                 {catatan.trim() ? <Button label={t('kabar.send_note')} variant="secondary" loading={tindak.isPending} onPress={() => tindak.mutate('CATATAN')} fullWidth /> : null}
-                {d.waNumber && d.pelapor ? (
-                  <Pressable onPress={() => Linking.openURL(`https://wa.me/${d.waNumber}`).catch(() => {})} {...gx('h-11 rounded-xl bg-emerald-600 flex-row items-center justify-center gap-1.5')}>
-                    <MessageCircle size={15} color="#fff" />
-                    <Text className="text-xs font-extrabold text-white" numberOfLines={1}>
-                      {t('kabar.wa', { name: d.pelapor.nama.split(' ')[0] })}
-                    </Text>
-                  </Pressable>
-                ) : null}
+                {/* Chat (2.5.2) + WhatsApp */}
+                <View className="flex-row gap-2">
+                  <ChatButton jenis="KABAR" refId={d.id} label={t('chat.btn')} full />
+                  {d.waNumber ? <WhatsAppButton noHp={d.waNumber} /> : null}
+                </View>
               </View>
             ) : null}
+
+            {isPelapor ? <ChatButton jenis="KABAR" refId={d.id} label={t('chat.with_pendamping')} /> : null}
 
             {/* Linimasa (pelapor & pemimpin) */}
             {isPelapor || leader ? (

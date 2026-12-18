@@ -15,7 +15,7 @@ import { env } from '@/config/env';
 import { useAuthStore } from '@/stores/auth.store';
 import i18n from '@/i18n';
 
-export const PUSH_GROUPS = ['REMINDER', 'IBADAH_EVENT', 'FAMILY', 'GROUP_HOMECELL', 'MINISTRY', 'ROHANI', 'KIDS', 'OTHER'] as const;
+export const PUSH_GROUPS = ['REMINDER', 'IBADAH_EVENT', 'FAMILY', 'GROUP_HOMECELL', 'MINISTRY', 'ROHANI', 'KIDS', 'OTHER', 'CHAT'] as const;
 export type PushGroup = (typeof PUSH_GROUPS)[number];
 
 const TOKEN_KEY = 'push:token';

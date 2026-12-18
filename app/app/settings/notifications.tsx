@@ -10,7 +10,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Baby, Bell, BookOpen, CalendarDays, Hand, Home, Lock, Megaphone, Settings, Ticket, Users } from 'lucide-react-native';
+import { ArrowLeft, Baby, Bell, BookOpen, CalendarDays, Hand, Home, Lock, Megaphone, MessageSquare, Settings, Ticket, Users } from 'lucide-react-native';
 
 import { api } from '@/api/client';
 import { useToast } from '@/components/ui/Toast';
@@ -30,6 +30,7 @@ const ICON: Record<PushGroup, typeof Bell> = {
   ROHANI: BookOpen,
   KIDS: Baby,
   OTHER: Megaphone,
+  CHAT: MessageSquare,
 };
 
 export default function NotificationSettingsScreen() {

@@ -24,6 +24,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton } from '@/features/chat/ChatBits';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
@@ -430,6 +431,11 @@ export default function GroupDetailScreen() {
 
         {/* Pengumuman, voting, file — anggota & PIC/admin */}
         {/* Pengumuman, voting & file: hanya anggota dan PIC (bukan non-anggota, termasuk fulltimer). */}
+        {(isMember || isPIC) && !pendingApproval ? (
+          <View className="mx-4 mt-3">
+            <ChatButton jenis="GROUP" refId={id} label={t('chat.open_room')} />
+          </View>
+        ) : null}
         {isMember || isPIC ? <GroupContentSection groupId={id} canManage={isPIC} /> : null}
 
         {/* PIC-only: joinCode + QR */}

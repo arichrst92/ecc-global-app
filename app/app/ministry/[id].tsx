@@ -19,6 +19,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton } from '@/features/chat/ChatBits';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -326,6 +327,14 @@ export default function MinistryDetailScreen() {
             </View>
           </View>
         </SafeAreaView>
+        {/* Chat (2.5.2): ruang pelayanan cabang saya & Semua cabang */}
+        {ministry.myMembership ? (
+          <View className="mx-4 mt-3 flex-row gap-2">
+            <ChatButton jenis="PELAYANAN" refId={ministry.id} label={t('chat.room_cabang')} full />
+            <ChatButton jenis="PELAYANAN_GLOBAL" refId={ministry.id} label={t('chat.room_global')} full />
+          </View>
+        ) : null}
+
         {/* Statistik */}
         <View className="mx-4 mb-4 bg-white/15 rounded-2xl flex-row py-2.5">
           {[

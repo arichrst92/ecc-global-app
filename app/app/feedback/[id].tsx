@@ -5,6 +5,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ChatButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Send } from 'lucide-react-native';
@@ -72,6 +73,8 @@ export default function FeedbackDetailScreen() {
               </View>
               <Text className="text-sm text-neutral-800 leading-5">{f.isi}</Text>
             </View>
+            {/* Chat (2.5.2): percakapan dua arah dengan admin */}
+            <ChatButton jenis="FEEDBACK" refId={String(id)} label={t('chat.with_admin')} />
 
             {f.replies.length === 0 ? (
               <Text className="text-xs text-neutral-500 text-center mt-2">{t('feedback.waiting')}</Text>

@@ -1,0 +1,92 @@
+/**
+ * Chat (2.5.2) — /admin/me/chat. Waktu dari server = ISO UTC; tampilan memakai
+ * zona waktu HP pembaca (toLocale…), jadi ruang lintas cabang (WIB/WITA/…) tetap benar.
+ */
+import { Platform } from 'react-native';
+import { api } from './client';
+import { env } from '@/config/env';
+
+const B = '/admin/me/chat';
+
+export type ChatJenis = 'HOMECELL' | 'PELAYANAN' | 'PELAYANAN_GLOBAL' | 'GROUP' | 'ADMIN' | 'DM' | 'KONSELING' | 'DOA' | 'KABAR' | 'TANYA_PIC' | 'FEEDBACK';
+export type ChatConfig = { enabled: boolean; maxImageMb: number; maxVoiceMb: number; unread: number };
+export type ChatRoomRow = {
+  id: string;
+  jenis: ChatJenis;
+  title: string;
+  ruang: boolean;
+  lastMessage: { preview: string; senderName: string | null; at: string } | null;
+  unread: number;
+  mention: boolean;
+  muted: boolean;
+  ditutup: boolean;
+  viaPortal: boolean;
+  lastAt: string;
+};
+export type ChatMessage = {
+  id: string;
+  roomId: string;
+  jenis: 'TEKS' | 'GAMBAR' | 'VOICE' | 'SISTEM';
+  isi: string | null;
+  deleted: boolean;
+  self: boolean;
+  viaPortal: boolean;
+  sender: { id: string | null; nama: string; fotoUrl: string | null; cabang: string | null; peran: string | null; anonim: boolean } | null;
+  file: { url: string; thumbUrl: string | null; mime: string | null; size: number | null; durasi: number | null; width: number | null; height: number | null } | null;
+  mentions: string[];
+  replyTo: { id: string; nama: string; cuplikan: string } | null;
+  pinned: boolean;
+  createdAt: string;
+  /** Hanya di HP: pesan yang sedang dikirim. */
+  pending?: boolean;
+};
+export type ChatRoomDetail = {
+  id: string;
+  jenis: ChatJenis;
+  title: string;
+  ruang: boolean;
+  jumlahAnggota: number;
+  moderator: string[];
+  pihakLain: { id: string | null; nama: string; fotoUrl: string | null }[];
+  pinned: ChatMessage[];
+  saya: { peran: string; anonim: boolean; mutedUntil: string | null; moderator: boolean };
+  bisaKirim: boolean;
+  ditutup: boolean;
+  lainDibacaAt: string | null;
+  viaPortal: boolean;
+};
+export type ChatMember = { id: string; nama: string; fotoUrl: string | null; peran: string; cabang: string | null };
+
+export const getChatConfig = () => api.get<ChatConfig>(`${B}/config`);
+export const getChatUnread = () => api.get<{ enabled: boolean; unread: number }>(`${B}/unread`);
+export const listChatRooms = (scope: 'semua' | 'ruang' | 'pribadi') => api.get<ChatRoomRow[]>(`${B}/rooms?scope=${scope}`);
+export const getRoomFor = (jenis: ChatJenis, refId: string, cabangId?: string | null) =>
+  api.get<{ roomId: string }>(`${B}/room-for?jenis=${jenis}&refId=${refId}${cabangId ? `&cabangId=${cabangId}` : ''}`);
+export const getChatRoom = (id: string) => api.get<ChatRoomDetail>(`${B}/rooms/${id}`);
+export const getChatMembers = (id: string, q: string) => api.get<ChatMember[]>(`${B}/rooms/${id}/members?q=${encodeURIComponent(q)}`);
+export const getChatMessages = (id: string, before?: string | null) =>
+  api.get<ChatMessage[]>(`${B}/rooms/${id}/messages?limit=40${before ? `&before=${encodeURIComponent(before)}` : ''}`, { withMeta: true }) as unknown as Promise<{
+    data: ChatMessage[];
+    meta: { hasMore: boolean };
+  }>;
+export const sendChatText = (id: string, body: { isi: string; replyToId?: string | null; mentions?: string[] }) => api.post<ChatMessage>(`${B}/rooms/${id}/messages`, body);
+export function sendChatFile(id: string, jenis: 'GAMBAR' | 'VOICE', file: { uri: string; name: string; type: string; blob?: Blob }, extra?: { isi?: string; replyToId?: string | null }) {
+  const fd = new FormData();
+  fd.append('jenis', jenis);
+  if (extra?.isi) fd.append('isi', extra.isi);
+  if (extra?.replyToId) fd.append('replyToId', extra.replyToId);
+  if (file.blob) fd.append('file', file.blob, file.name);
+  else fd.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+  return api.upload<ChatMessage>(`${B}/rooms/${id}/files`, fd);
+}
+export const markChatRead = (id: string) => api.post<unknown>(`${B}/rooms/${id}/read`);
+export const muteChat = (id: string, sampai: '8j' | '1m' | 'selalu' | null) => api.post<{ mutedUntil: string | null }>(`${B}/rooms/${id}/mute`, { sampai });
+export const pinChat = (msgId: string, pin: boolean) => api.post<unknown>(`${B}/messages/${msgId}/${pin ? 'pin' : 'unpin'}`);
+export const deleteChat = (msgId: string) => api.delete<unknown>(`${B}/messages/${msgId}`);
+export const reportChat = (msgId: string, alasan: 'TIDAK_PANTAS' | 'SPAM' | 'BAHAYA' | 'LAINNYA') => api.post<unknown>(`${B}/messages/${msgId}/report`, { alasan });
+
+/** URL file chat (bertanda tangan, relatif) → absolut. */
+export const chatFileUrl = (u: string) => (/^https?:/.test(u) ? u : `${env.apiBaseUrl}${u}`);
+/** URL WebSocket. */
+export const chatWsUrl = (token: string) => `${(env.apiBaseUrl ?? '').replace(/^http/, 'ws')}/chat/ws?token=${encodeURIComponent(token)}`;
+export const isWeb = Platform.OS === 'web';
