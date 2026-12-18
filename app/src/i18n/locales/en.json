@@ -3419,7 +3419,8 @@
     "release": "Return to admin",
     "release_title": "Return this request?",
     "release_body": "An admin will assign another counselor. The member is told the counselor is being changed.",
-    "released": "Request returned to admin"
+    "released": "Request returned to admin",
+    "counselor_bidang": "Areas of expertise"
   },
   "media": {
     "title": "Media",

@@ -14,7 +14,15 @@ export type Konseling = {
   kontakNoHp: string | null;
   kontakEmail: string | null;
   status: KonselingStatus;
-  konselor: { id: string; namaLengkap: string; fotoUrl: string | null } | null;
+  konselor: {
+    id: string;
+    namaLengkap: string;
+    fotoUrl: string | null;
+    /** Profil konselor (server 2026-12): nama bergelar, profesi, bidang keahlian. */
+    namaGelar?: string | null;
+    profesi?: string | null;
+    bidang?: string[];
+  } | null;
   assignedAt: string | null;
   jadwalFinal: string | null;
   catatanKonselor: string | null;

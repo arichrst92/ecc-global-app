@@ -133,9 +133,9 @@ function OwnerView({ id }: { id: string }) {
     d.status === 'BARU'
       ? t('konseling.info_BARU')
       : d.status === 'DITUGASKAN'
-        ? t('konseling.info_DITUGASKAN', { name: d.konselor?.namaLengkap ?? '' })
+        ? t('konseling.info_DITUGASKAN', { name: d.konselor?.namaGelar || d.konselor?.namaLengkap || '' })
         : d.status === 'DIJADWALKAN'
-          ? t('konseling.info_DIJADWALKAN', { name: d.konselor?.namaLengkap ?? '' })
+          ? t('konseling.info_DIJADWALKAN', { name: d.konselor?.namaGelar || d.konselor?.namaLengkap || '' })
           : d.status === 'SELESAI'
             ? t('konseling.info_SELESAI')
             : d.dibatalkanOleh === 'JEMAAT'
@@ -143,12 +143,27 @@ function OwnerView({ id }: { id: string }) {
               : t('konseling.info_cancel_admin') + (d.alasanBatal ? ` ${d.alasanBatal}` : '');
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, gap: 12 }}>
-      <View className="bg-card rounded-2xl border border-neutral-100 p-4 flex-row gap-3 items-center">
-        {d.konselor ? <Avatar fotoUrl={d.konselor.fotoUrl} name={d.konselor.namaLengkap} size={44} /> : <View className="w-11 h-11 rounded-full bg-amber-50 items-center justify-center"><UserCheck size={20} color="#B45309" /></View>}
-        <View className="flex-1">
-          {d.konselor ? <Text className="text-sm font-bold text-neutral-900">{d.konselor.namaLengkap}</Text> : null}
-          <Text className="text-xs text-neutral-600">{statusText}</Text>
+      <View className="bg-card rounded-2xl border border-neutral-100 p-4 gap-3">
+        <View className="flex-row gap-3 items-center">
+          {d.konselor ? <Avatar fotoUrl={d.konselor.fotoUrl} name={d.konselor.namaLengkap} size={44} /> : <View className="w-11 h-11 rounded-full bg-amber-50 items-center justify-center"><UserCheck size={20} color="#B45309" /></View>}
+          <View className="flex-1">
+            {d.konselor ? <Text className="text-sm font-bold text-neutral-900">{d.konselor.namaGelar || d.konselor.namaLengkap}</Text> : null}
+            {d.konselor?.profesi ? <Text className="text-xs font-semibold text-brand-700">{d.konselor.profesi}</Text> : null}
+            <Text className="text-xs text-neutral-600">{statusText}</Text>
+          </View>
         </View>
+        {d.konselor?.bidang?.length ? (
+          <View className="gap-1.5">
+            <Text className="text-[11px] font-semibold text-neutral-500">{t('konseling.counselor_bidang')}</Text>
+            <View className="flex-row flex-wrap gap-1.5">
+              {d.konselor.bidang.map((b) => (
+                <View key={b} className="px-2 py-0.5 rounded-full bg-violet-50">
+                  <Text className="text-[11px] text-violet-700">{b}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </View>
       <ScheduleBox d={d} lang={i18n.language} />
       <RequestCard d={d} />

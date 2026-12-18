@@ -120,7 +120,7 @@ function MineList() {
                   {r.pokokMasalah}
                 </Text>
                 {r.konselor ? (
-                  <Text className="text-[11px] text-neutral-500">{t('konseling.counselor_is', { name: r.konselor.namaLengkap })}</Text>
+                  <Text className="text-[11px] text-neutral-500">{t('konseling.counselor_is', { name: r.konselor.namaGelar || r.konselor.namaLengkap })}</Text>
                 ) : null}
                 {r.jadwalFinal && r.status === 'DIJADWALKAN' ? (
                   <View className="flex-row items-center gap-1">
