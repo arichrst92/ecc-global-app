@@ -718,9 +718,14 @@ function HomecellProfileCard() {
   // Zona yang dipimpin (Zone Leader / Pastor) — sering bukan anggota homecell mana pun.
   const areasQ = useManagedAreas();
   const zonas = areasQ.data ?? [];
+  // PIC yang juga tercatat anggota homecell yang sama → tampil sekali (sebagai pemimpin).
+  const managed = q.data?.managed ?? [];
+  const managedIds = new Set(managed.map((h) => h.id));
   const rows = [
-    ...(q.data?.managed ?? []).map((h) => ({ h, role: 'LEADER' as const })),
-    ...(q.data?.memberships ?? []).map((m) => ({ h: m.homecell, role: 'MEMBER' as const })),
+    ...managed.map((h) => ({ h, role: 'LEADER' as const })),
+    ...(q.data?.memberships ?? [])
+      .filter((m) => !managedIds.has(m.homecell.id))
+      .map((m) => ({ h: m.homecell, role: 'MEMBER' as const })),
   ];
 
   return (
