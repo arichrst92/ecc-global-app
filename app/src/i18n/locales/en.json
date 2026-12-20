@@ -544,6 +544,8 @@
     "ios_open_web": "Open in Browser"
   },
   "event": {
+    "att_peserta": "Participants",
+    "att_locked": "{{count}} file(s) for participants only — register for this event to open them.",
     "title": "Events & Movements",
     "synod_level": "Synod-level",
     "location_tba": "Location TBA",
@@ -3469,6 +3471,7 @@
     "next_in": "Up next in {{name}}"
   },
   "detail": {
+    "tab_files": "Files",
     "show_more": "Show more",
     "show_less": "Show less",
     "swipe_count": "{{n}} of {{total}} · swipe",

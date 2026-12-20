@@ -544,6 +544,8 @@
     "ios_open_web": "Buka di Browser"
   },
   "event": {
+    "att_peserta": "Khusus peserta",
+    "att_locked": "{{count}} lampiran khusus peserta — daftar event ini untuk membukanya.",
     "title": "Event & Movement",
     "synod_level": "Tingkat Sinode",
     "location_tba": "Lokasi akan diumumkan",
@@ -3463,6 +3465,7 @@
     "next_in": "Berikutnya di {{name}}"
   },
   "detail": {
+    "tab_files": "Lampiran",
     "show_more": "Selengkapnya",
     "show_less": "Sembunyikan",
     "swipe_count": "{{n}} dari {{total}} · geser",

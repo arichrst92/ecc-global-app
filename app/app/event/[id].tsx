@@ -21,6 +21,7 @@ import { SelfCheckinBar } from '@/components/checkin/SelfCheckinBar';
 import { EventTicketCard } from '@/components/tiket/EventTicketCard';
 import { listMyEventTickets } from '@/api/tiket';
 import { useEventDetail, useMyEventParticipations } from '@/hooks/useEvents';
+import { EventAttachments } from '@/components/event/EventAttachments';
 import { useEventFlowStore } from '@/stores/event-flow.store';
 import { useNotificationsStore } from '@/stores/notifications.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -299,9 +300,12 @@ export default function EventDetailScreen() {
   const hasVideo = !!event?.videoUrl && event.videoUrl.trim().length > 0;
   const hasTags = !!event?.tags && event.tags.length > 0;
   const teamCount = event?.petugas?.length ?? 0;
+  const attFiles = event?.lampiran ?? [];
+  const attLocked = event?.lampiranTerkunci ?? 0;
   // Tentang & Tim selalu tampil (kosong → keterangan); Formulir hanya bila ada.
   const tabs = [
     { key: 'about', label: t('detail.tab_about') },
+    ...(attFiles.length || attLocked ? [{ key: 'files', label: t('detail.tab_files'), badge: attFiles.length || undefined }] : []),
     ...(formCards.length ? [{ key: 'forms', label: t('detail.tab_forms'), badge: formTodo || undefined }] : []),
     { key: 'team', label: t('detail.tab_team_short'), badge: teamCount || undefined },
   ];
@@ -646,6 +650,8 @@ export default function EventDetailScreen() {
                       ) : null}
                     </View>
                   ) : null}
+                  {/* Lampiran event (2.5.2) */}
+                  {activeTab === 'files' ? <EventAttachments files={attFiles} terkunci={attLocked} /> : null}
                   {/* Universal Form (2.5.1) — hanya untuk peserta terdaftar, per peserta */}
                   {activeTab === 'forms' ? <FormCards sourceType="EVENT" sourceId={event.id} /> : null}
                   {/* Tim pelayanan — ketuk nama → profil (sama seperti detail ibadah) */}

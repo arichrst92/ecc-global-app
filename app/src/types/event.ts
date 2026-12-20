@@ -95,6 +95,21 @@ export type EventDetail = EventListItem & {
   eligibilityMessage?: string | null;
   /** Role yang otomatis diberikan ke peserta. */
   grantLabel?: string | null;
+  /** Lampiran event (2.5.2, BE 2026-12): yang boleh dilihat viewer. Server lama: absen. */
+  lampiran?: EventLampiran[];
+  /** Jumlah lampiran khusus peserta yang disembunyikan (belum terdaftar). */
+  lampiranTerkunci?: number;
+};
+
+export type EventLampiran = {
+  id: string;
+  nama: string;
+  deskripsi: string | null;
+  fileUrl: string;
+  fileMime: string;
+  fileName: string | null;
+  fileSize: number | null;
+  visibilitas: 'SEMUA' | 'PESERTA';
 };
 
 /** Participation/Peserta row.
