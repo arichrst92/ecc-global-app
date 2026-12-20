@@ -130,8 +130,8 @@ export default function FamilyAddNewScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 mb-4 flex-row gap-3">
-            <View className="w-10 h-10 rounded-xl bg-emerald-100 items-center justify-center">
-              <UserPlus size={18} color="#059669" />
+            <View {...gx('w-10 h-10 rounded-xl bg-emerald-500 items-center justify-center')}>
+              <UserPlus size={18} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-semibold text-emerald-900">

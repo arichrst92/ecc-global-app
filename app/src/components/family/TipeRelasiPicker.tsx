@@ -152,12 +152,9 @@ export function TipeRelasiPicker({ value, onChange, disabled }: Props) {
                           } ${isActive ? 'bg-brand-50' : ''}`}
                         >
                           <View
-                            className={`w-9 h-9 rounded-xl items-center justify-center ${categoryBgClass(section.kategori)}`}
+                            {...gx(`w-9 h-9 rounded-xl items-center justify-center ${categoryBgClass(section.kategori)}`)}
                           >
-                            <CategoryIcon
-                              kategori={section.kategori}
-                              color={categoryFgColor(section.kategori)}
-                            />
+                            <CategoryIcon kategori={section.kategori} color="#FFFFFF" />
                           </View>
                           <View className="flex-1">
                             <Text
@@ -221,40 +218,22 @@ function categoryLabel(
 function categoryBgClass(kategori: TipeRelasiCategory): string {
   switch (kategori) {
     case 'pasangan':
-      return 'bg-pink-50';
+      return 'bg-pink-500';
     case 'orangtua':
-      return 'bg-brand-50';
+      return 'bg-brand-500';
     case 'anak':
-      return 'bg-emerald-50';
+      return 'bg-emerald-500';
     case 'saudara':
-      return 'bg-blue-50';
+      return 'bg-blue-500';
     case 'kakeknenek':
-      return 'bg-purple-50';
+      return 'bg-violet-500';
     case 'cucu':
-      return 'bg-amber-50';
+      return 'bg-amber-500';
     case 'walilain':
-      return 'bg-neutral-100';
+      return 'bg-neutral-500';
   }
 }
 
-function categoryFgColor(kategori: TipeRelasiCategory): string {
-  switch (kategori) {
-    case 'pasangan':
-      return '#DB2777';
-    case 'orangtua':
-      return '#EA580C';
-    case 'anak':
-      return '#059669';
-    case 'saudara':
-      return nc('#1D4ED8');
-    case 'kakeknenek':
-      return '#7C3AED';
-    case 'cucu':
-      return '#D97706';
-    case 'walilain':
-      return nc('#525252');
-  }
-}
 
 function CategoryIcon({
   kategori,

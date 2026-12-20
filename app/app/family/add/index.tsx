@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronRight, QrCode, Search, UserPlus } from 'lucide-react-native';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export default function FamilyAddOptionsScreen() {
   const insets = useSafeAreaInsets();
@@ -14,8 +15,8 @@ export default function FamilyAddOptionsScreen() {
   const options = [
     {
       key: 'scan',
-      icon: <QrCode size={22} color={nc('#1d4ed8')} />,
-      iconBg: 'bg-blue-50',
+      icon: <QrCode size={22} color="#FFFFFF" />,
+      iconBg: 'bg-blue-500',
       label: t('family.add_via_scan'),
       sub: t('family.add_via_scan_sub'),
       onPress: () => router.push('/family/add/scan'),
@@ -23,16 +24,16 @@ export default function FamilyAddOptionsScreen() {
     {
       // 2.4.6 — cari nama / email / no HP (menggantikan "Cari via Nomor HP").
       key: 'search',
-      icon: <Search size={22} color="#EA580C" />,
-      iconBg: 'bg-brand-50',
+      icon: <Search size={22} color="#FFFFFF" />,
+      iconBg: 'bg-brand-500',
       label: t('family.add_via_search'),
       sub: t('family.add_via_search_sub'),
       onPress: () => router.push('/family/add/search' as never),
     },
     {
       key: 'new',
-      icon: <UserPlus size={22} color="#059669" />,
-      iconBg: 'bg-emerald-50',
+      icon: <UserPlus size={22} color="#FFFFFF" />,
+      iconBg: 'bg-emerald-500',
       label: t('family.add_via_new'),
       sub: t('family.add_via_new_sub'),
       onPress: () => router.push('/family/add/new'),
@@ -70,7 +71,7 @@ export default function FamilyAddOptionsScreen() {
               onPress={o.onPress}
               className="bg-card rounded-2xl p-4 flex-row items-center gap-3 border border-neutral-100"
             >
-              <View className={`w-12 h-12 rounded-xl ${o.iconBg} items-center justify-center`}>
+              <View {...gx(`w-12 h-12 rounded-xl ${o.iconBg} items-center justify-center`)}>
                 {o.icon}
               </View>
               <View className="flex-1">

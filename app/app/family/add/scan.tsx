@@ -17,6 +17,7 @@ import { ApiError } from '@/types/api';
 import type { TipeRelasi } from '@/types/tipeRelasi';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export default function FamilyScanScreen() {
   const { t } = useTranslation();
@@ -106,8 +107,8 @@ export default function FamilyScanScreen() {
           </View>
         </SafeAreaView>
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-20 h-20 rounded-2xl bg-amber-50 items-center justify-center mb-4">
-            <QrCode size={32} color="#D97706" />
+          <View {...gx('w-20 h-20 rounded-2xl bg-amber-500 items-center justify-center mb-4')}>
+            <QrCode size={32} color="#FFFFFF" />
           </View>
           <Text className="text-lg font-bold text-neutral-900 text-center">
             {t('family.camera_permission_title')}
@@ -221,10 +222,10 @@ export default function FamilyScanScreen() {
       <View className="absolute bottom-10 left-0 right-0 items-center">
         <Pressable
           onPress={() => setSearchOpen(true)}
-          className="bg-card border border-neutral-200 rounded-full px-5 py-3 flex-row items-center gap-2"
+          {...gx('bg-brand-500 rounded-full px-5 py-3 flex-row items-center gap-2')}
         >
-          <Search size={16} color={nc('#171717')} />
-          <Text className="text-sm font-semibold text-neutral-900">{t('scanner.search_title')}</Text>
+          <Search size={16} color="#FFFFFF" />
+          <Text className="text-sm font-semibold text-white">{t('scanner.search_title')}</Text>
         </Pressable>
       </View>
       <JemaatSearchModal
