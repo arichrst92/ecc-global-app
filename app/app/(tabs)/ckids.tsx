@@ -27,6 +27,8 @@ import {
 import { Modal } from '@/components/ui/Modal';
 import { formatInstantDate } from '@/utils/time';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { useQueryClient } from '@tanstack/react-query';
+import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +50,7 @@ import { NotificationBell } from '@/components/NotificationBell';
 import {
   useHadiahKatalog,
   useMyChildren,
+  CKIDS_KEYS,
   useMyChildrenGroupedBalances,
   useChildRedeemHistory,
 } from '@/hooks/useCKids';
@@ -206,9 +209,16 @@ export default function CKidsTabScreen() {
   const historyItems = (historyQuery.data ?? []).filter((r) => !r.cabang || !cabangId || r.cabang.id === cabangId);
 
   // Spinner hanya saat ditarik (refetch otomatis tidak menggeser konten).
+  // Tarik untuk segarkan: saldo point ikut dimuat ulang (dulu hanya katalog & riwayat).
+  const qc = useQueryClient();
   const { refreshing: isRefreshing, onRefresh: refresh } = usePullToRefresh(() =>
-    Promise.all([katalogQuery.refetch(), historyQuery.refetch()]),
+    Promise.all([qc.invalidateQueries({ queryKey: CKIDS_KEYS.childrenPoints() }), katalogQuery.refetch(), historyQuery.refetch()]),
   );
+  // Tab tetap ter-mount di belakang → saat tab CKids dibuka lagi, point & riwayat dimuat ulang.
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (focused) void qc.invalidateQueries({ queryKey: CKIDS_KEYS.all, refetchType: 'active' });
+  }, [focused, qc]);
 
   // Mode tamu → ajakan daftar (CKids memakai data Keluarga di akun).
   if (isGuest) return <GuestTabPrompt title={t('ckids.guest_title')} body={t('ckids.guest_body')} />;

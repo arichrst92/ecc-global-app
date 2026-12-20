@@ -22,6 +22,7 @@ import { api } from '@/api/client';
 import { markNotificationRead } from '@/api/notification';
 import { useChatUnread } from '@/features/chat/ChatBits';
 import { useNotificationBadge } from '@/hooks/useNotifications';
+import { CKIDS_KEYS, CKIDS_NOTIF_TYPES } from '@/hooks/useCKids';
 import { useAuthStore } from '@/stores/auth.store';
 import { resolveNotifRoute } from '@/utils/notifRouting';
 import type { InAppNotification } from '@/types/notification';
@@ -146,6 +147,14 @@ export function PushHost() {
 
   // Angka di ikon app = lonceng + chat belum dibaca (sama dengan angka dari server di push).
   const badge = useNotificationBadge();
+  // Notifikasi baru masuk (juga tanpa izin push, lewat lonceng) → point CKids bisa berubah.
+  const lastUnread = useRef<number | null>(null);
+  useEffect(() => {
+    const n = badge.data?.count;
+    if (n == null) return;
+    if (lastUnread.current != null && n > lastUnread.current) void qc.invalidateQueries({ queryKey: CKIDS_KEYS.all });
+    lastUnread.current = n;
+  }, [badge.data?.count, qc]);
   const chat = useChatUnread();
   const chatN = chat.data?.enabled ? (chat.data.unread ?? 0) : 0;
   useEffect(() => {
@@ -171,6 +180,8 @@ function PushBanner({ onOpen }: { onOpen: (d: PushData) => void }) {
   useEffect(() => {
     if (!item) return;
     void qc.invalidateQueries({ queryKey: ['notifications'] });
+    // Point / check-in / tukar hadiah CKids → saldo & riwayat langsung dimuat ulang.
+    if (CKIDS_NOTIF_TYPES.has(String(item.data?.type ?? ''))) void qc.invalidateQueries({ queryKey: CKIDS_KEYS.all });
     Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
     const t = setTimeout(() => hide(), 5000);
     return () => clearTimeout(t);

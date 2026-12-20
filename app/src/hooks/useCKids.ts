@@ -4,6 +4,7 @@
  * (endpoint /admin/me/children-points + /admin/me/children-redeem-history live).
  */
 
+import { useScreenInterval } from '@/hooks/useScreenInterval';
 import { useAuthStore } from '@/stores/auth.store';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -79,13 +80,21 @@ export function useMyChildren() {
  * Get point balances semua anak — dedicated endpoint live 2026-08-03.
  * BE cache-control 60s — mobile bisa cache selaras.
  */
+/** Jenis notifikasi yang mengubah point / riwayat CKids → cache CKids dimuat ulang. */
+export const CKIDS_NOTIF_TYPES = new Set(['POINT_EARNED', 'POINT_ADJUSTED', 'GIFT_REDEEMED', 'CKIDS_CHECKIN', 'CKIDS_PICKUP']);
+
 export function useMyChildrenPoints() {
   // Tab CKids kini selalu tampil (juga untuk tamu) → jangan panggil API tanpa akun.
   const isGuest = useAuthStore((st) => st.isGuest);
+  // Point bisa berubah dari HP lain (check-in petugas, tukar di stall) → selama layar CKids
+  // dilihat dimuat ulang tiap 30 detik; selalu dimuat ulang saat layar dibuka.
+  const interval = useScreenInterval(30_000);
   return useQuery({
     queryKey: CKIDS_KEYS.childrenPoints(),
     queryFn: getMyChildrenPoints,
-    staleTime: 60_000,
+    staleTime: 10_000,
+    refetchOnMount: 'always',
+    refetchInterval: interval,
     enabled: !isGuest,
   });
 }
@@ -192,10 +201,12 @@ export function useHadiahKatalog(cabangId: string | undefined) {
  * kalau bukan.
  */
 export function useChildRedeemHistory(jemaatId: string | undefined, limit = 50) {
+  const historyInterval = useScreenInterval(30_000);
   return useQuery({
     queryKey: CKIDS_KEYS.redeemHistory(jemaatId ?? ''),
+    refetchInterval: historyInterval,
     queryFn: () => getChildRedeemHistory(jemaatId!, limit),
     enabled: !!jemaatId,
-    staleTime: 60_000,
+    staleTime: 10_000,
   });
 }
