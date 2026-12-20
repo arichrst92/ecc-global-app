@@ -155,8 +155,8 @@ function Intro({ finished, rounds, onStart, bottom }: { finished: boolean; round
           ] as const
         ).map(([Icon, text]) => (
           <View key={text} className="flex-row gap-3">
-            <View className="w-8 h-8 rounded-xl bg-brand-50 items-center justify-center">
-              <Icon size={16} color="#EA580C" />
+            <View {...gx('w-8 h-8 rounded-xl bg-brand-500 items-center justify-center')}>
+              <Icon size={16} color="#FFFFFF" />
             </View>
             <Text className="flex-1 text-sm text-neutral-700 leading-relaxed">{text}</Text>
           </View>
@@ -222,7 +222,7 @@ function CommitModal({
                 <Pressable
                   key={v ?? 'none'}
                   onPress={() => setTime(v)}
-                  className={`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                  {...gx(`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
                 >
                   <Text className={`text-xs font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>{v ?? t('b365.no_reminder')}</Text>
                 </Pressable>
@@ -453,7 +453,7 @@ function Dashboard({ plan, onRefresh, bottom }: { plan: Bible365Plan; onRefresh:
           onPress={() => router.push(`/bible365/note?day=${day}` as never)}
           className="flex-row items-center justify-center gap-2 mt-3 py-3 rounded-2xl border border-brand-200 bg-card"
         >
-          <Pencil size={16} color="#EA580C" />
+          <View {...gx('w-7 h-7 rounded-lg bg-brand-500 items-center justify-center')}><Pencil size={13} color="#FFFFFF" /></View>
           <Text className="text-sm font-bold text-brand-700">
             {dayQ.data?.note ? t('b365.edit_note') : t('b365.write_note')}
           </Text>
@@ -487,11 +487,11 @@ function Dashboard({ plan, onRefresh, bottom }: { plan: Bible365Plan; onRefresh:
 
         <View className="flex-row gap-2 mt-3">
           <Pressable onPress={() => setShareOpen(true)} className="flex-1 flex-row items-center justify-center gap-2 py-3 rounded-2xl bg-card border border-neutral-200">
-            <Share2 size={16} color="#EA580C" />
+            <View {...gx('w-7 h-7 rounded-lg bg-brand-500 items-center justify-center')}><Share2 size={13} color="#FFFFFF" /></View>
             <Text className="text-sm font-semibold text-neutral-800">{t('b365.share')}</Text>
           </Pressable>
           <Pressable onPress={() => setReminderOpen(true)} className="flex-1 flex-row items-center justify-center gap-2 py-3 rounded-2xl bg-card border border-neutral-200">
-            <Bell size={16} color="#EA580C" />
+            <View {...gx('w-7 h-7 rounded-lg bg-brand-500 items-center justify-center')}><Bell size={13} color="#FFFFFF" /></View>
             <Text className="text-sm font-semibold text-neutral-800">{plan.reminderTime ?? t('b365.reminder')}</Text>
           </Pressable>
         </View>
@@ -583,7 +583,7 @@ function ReminderModal({
                   key={v ?? 'none'}
                   onPress={() => save.mutate(v)}
                   disabled={save.isPending}
-                  className={`px-3 py-2 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                  {...gx(`px-3 py-2 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
                 >
                   <Text className={`text-sm font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>{v ?? t('b365.no_reminder')}</Text>
                 </Pressable>

@@ -416,26 +416,26 @@ export default function BibleChapterScreen() {
             </Text>
             <Pressable
               onPress={bookmarkSelected}
-              className="flex-1 flex-row items-center justify-center gap-1.5 py-2 bg-amber-50 rounded-lg"
+              {...gx('flex-1 flex-row items-center justify-center gap-1.5 py-2 bg-amber-500 rounded-lg')}
             >
-              {selAllMarked ? <BookmarkCheck size={14} color="#D97706" /> : <Bookmark size={14} color="#D97706" />}
-              <Text className="text-xs font-semibold text-amber-700">
+              {selAllMarked ? <BookmarkCheck size={14} color="#FFFFFF" /> : <Bookmark size={14} color="#FFFFFF" />}
+              <Text className="text-xs font-semibold text-white" numberOfLines={1}>
                 {selAllMarked ? t('bible.remove_bookmark') : t('bible.bookmark')}
               </Text>
             </Pressable>
             <Pressable
               onPress={selectedToCatatan}
-              className="flex-1 flex-row items-center justify-center gap-1.5 py-2 bg-violet-50 rounded-lg"
+              {...gx('flex-1 flex-row items-center justify-center gap-1.5 py-2 bg-violet-500 rounded-lg')}
             >
-              <NotebookPen size={14} color="#7C3AED" />
-              <Text className="text-xs font-semibold text-violet-700">{t('catatan.to_note')}</Text>
+              <NotebookPen size={14} color="#FFFFFF" />
+              <Text className="text-xs font-semibold text-white" numberOfLines={1}>{t('catatan.to_note')}</Text>
             </Pressable>
             <Pressable
               onPress={shareSelected}
-              className="flex-1 flex-row items-center justify-center gap-1.5 py-2 bg-brand-50 rounded-lg"
+              {...gx('flex-1 flex-row items-center justify-center gap-1.5 py-2 bg-brand-500 rounded-lg')}
             >
-              <Share2 size={14} color="#EA580C" />
-              <Text className="text-xs font-semibold text-brand-700">{t('bible.share')}</Text>
+              <Share2 size={14} color="#FFFFFF" />
+              <Text className="text-xs font-semibold text-white" numberOfLines={1}>{t('bible.share')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -444,10 +444,10 @@ export default function BibleChapterScreen() {
             <Pressable
               onPress={() => !b365Done && markRead.mutate()}
               disabled={markRead.isPending || b365Done}
-              className={`flex-row items-center justify-center gap-2 py-2.5 rounded-xl border ${b365Done ? 'bg-emerald-50 border-emerald-200' : 'bg-brand-50 border-brand-200'}`}
+              {...gx(`flex-row items-center justify-center gap-2 py-2.5 rounded-xl ${b365Done ? 'bg-emerald-500' : 'bg-brand-500'}`)}
             >
-              <CheckCircle2 size={16} color={b365Done ? '#059669' : '#EA580C'} />
-              <Text className={`text-sm font-bold ${b365Done ? 'text-emerald-700' : 'text-brand-700'}`}>
+              <CheckCircle2 size={16} color="#FFFFFF" />
+              <Text className="text-sm font-bold text-white">
                 {b365Done ? t('b365.chapter_done') : t('b365.mark_chapter')}
               </Text>
             </Pressable>

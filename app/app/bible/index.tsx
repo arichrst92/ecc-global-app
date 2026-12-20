@@ -137,7 +137,7 @@ export default function BibleHomeScreen() {
         {/* Versi Alkitab — dipilih di sini (berlaku untuk semua bacaan) */}
         <View className="bg-card rounded-2xl p-3 border border-neutral-100 mb-4">
           <View className="flex-row items-center gap-2 mb-2 px-1">
-            <Languages size={14} color="#EA580C" />
+            <View {...gx('w-6 h-6 rounded-lg bg-brand-500 items-center justify-center')}><Languages size={13} color="#FFFFFF" /></View>
             <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider">{t('bible.choose_version')}</Text>
           </View>
           <View className="flex-row gap-2">
@@ -173,7 +173,7 @@ export default function BibleHomeScreen() {
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <BookOpen size={16} color="#EA580C" />
+                <View {...gx('w-7 h-7 rounded-lg bg-brand-500 items-center justify-center')}><BookOpen size={14} color="#FFFFFF" /></View>
                 <Text className="text-sm font-bold text-brand-700">Bible 365</Text>
               </View>
               {b365 ? (
@@ -207,7 +207,7 @@ export default function BibleHomeScreen() {
         {/* Verse of day */}
         <View className="bg-card rounded-2xl p-5 border border-brand-100 mb-4">
           <View className="flex-row items-center gap-2 mb-3">
-            <Sparkles size={16} color="#EA580C" />
+            <View {...gx('w-7 h-7 rounded-lg bg-brand-500 items-center justify-center')}><Sparkles size={14} color="#FFFFFF" /></View>
             <Text className="text-xs font-bold text-brand-700 uppercase tracking-wider">
               {t('bible.verse_of_day')}
             </Text>
@@ -229,9 +229,9 @@ export default function BibleHomeScreen() {
             </Pressable>
             <Pressable
               onPress={shareVerse}
-              className="w-9 h-9 rounded-full bg-brand-50 items-center justify-center"
+              {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')}
             >
-              <Share2 size={16} color="#EA580C" />
+              <Share2 size={16} color="#FFFFFF" />
             </Pressable>
           </View>
         </View>
@@ -261,8 +261,8 @@ export default function BibleHomeScreen() {
             onPress={() => router.push('/catatan' as never)}
             className="bg-card rounded-2xl p-4 flex-row items-center gap-3 border border-neutral-100 mb-4"
           >
-            <View className="w-12 h-12 rounded-xl bg-emerald-50 items-center justify-center">
-              <NotebookPen size={22} color="#059669" />
+            <View {...gx('w-12 h-12 rounded-xl bg-emerald-500 items-center justify-center')}>
+              <NotebookPen size={22} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-base font-bold text-neutral-900">{t('catatan.title')}</Text>
@@ -280,8 +280,8 @@ export default function BibleHomeScreen() {
             onPress={() => router.push('/bible/bookmarks')}
             className="bg-card rounded-2xl p-4 flex-row items-center gap-3 border border-neutral-100 mb-4"
           >
-            <View className="w-12 h-12 rounded-xl bg-amber-50 items-center justify-center">
-              <Bookmark size={22} color="#D97706" />
+            <View {...gx('w-12 h-12 rounded-xl bg-amber-500 items-center justify-center')}>
+              <Bookmark size={22} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-base font-bold text-neutral-900">
@@ -349,8 +349,8 @@ function BookRow({ book, onPress }: { book: BibleBook; onPress: () => void }) {
       onPress={onPress}
       className="bg-card rounded-xl px-4 py-3 flex-row items-center gap-3 border border-neutral-100"
     >
-      <View className="w-9 h-9 rounded-lg bg-brand-50 items-center justify-center">
-        <Text className="text-[10px] font-bold text-brand-700" numberOfLines={1}>{names.abbr(book)}</Text>
+      <View {...gx('w-9 h-9 rounded-lg bg-brand-500 items-center justify-center')}>
+        <Text className="text-[10px] font-bold text-white" numberOfLines={1}>{names.abbr(book)}</Text>
       </View>
       <View className="flex-1">
         <Text className="text-sm font-semibold text-neutral-900">{names.name(book)}</Text>

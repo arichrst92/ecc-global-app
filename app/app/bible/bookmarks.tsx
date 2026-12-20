@@ -11,6 +11,7 @@ import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
 import { dateLocale } from '@/utils/hari';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { gx } from '@/theme/gradient';
 
 export default function BibleBookmarksScreen() {
   const insets = useSafeAreaInsets();
@@ -86,9 +87,9 @@ export default function BibleBookmarksScreen() {
                     </Pressable>
                     <Pressable
                       onPress={() => removeBookmark(b.ref, b.ayat)}
-                      className="w-9 h-9 rounded-full bg-red-50 items-center justify-center"
+                      {...gx('w-9 h-9 rounded-full bg-red-500 items-center justify-center')}
                     >
-                      <Trash2 size={14} color="#DC2626" />
+                      <Trash2 size={14} color="#FFFFFF" />
                     </Pressable>
                   </View>
                 </View>
