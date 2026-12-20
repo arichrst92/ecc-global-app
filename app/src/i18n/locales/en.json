@@ -1878,6 +1878,9 @@
     "my_card_schedule": "Schedule"
   },
   "ckids": {
+    "badge_out": "Out of stock",
+    "badge_short": "{{count}} pts short",
+    "badge_enough": "Can redeem",
     "tab_title": "CKids — Kids Points & Rewards",
     "empty_title": "No children added yet",
     "empty_body": "To use CKids, add a child aged {{max}} or under in Family.",

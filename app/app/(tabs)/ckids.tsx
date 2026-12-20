@@ -677,16 +677,17 @@ function HadiahTile({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
-  const available = currentBalance >= item.pointCost && item.stock > 0;
+  const inStock = item.stock > 0;
+  const canAfford = currentBalance >= item.pointCost;
+  // Kartu seragam untuk semua hadiah; pembeda hanya badge di pojok foto (2.5.2).
+  const badge = !inStock
+    ? { text: t('ckids.badge_out'), cls: 'bg-neutral-700', fg: 'text-white' }
+    : canAfford
+      ? { text: t('ckids.badge_enough'), cls: 'bg-emerald-600', fg: 'text-white' }
+      : { text: t('ckids.badge_short', { count: item.pointCost - currentBalance }), cls: 'bg-white', fg: 'text-neutral-700' };
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={{ flex: 1 }}
-      className={`bg-card rounded-xl overflow-hidden border active:opacity-80 ${
-        available ? 'border-brand-200' : 'border-neutral-200'
-      }`}
-    >
+    <Pressable onPress={onPress} style={{ flex: 1 }} className="bg-card rounded-xl overflow-hidden border border-neutral-200 active:opacity-80">
       <View style={{ width: '100%', aspectRatio: 1 }} className="bg-neutral-100 items-center justify-center">
         {item.fotoUrl ? (
           <Image
@@ -701,19 +702,22 @@ function HadiahTile({
         ) : (
           <Gift size={32} color={nc('#A3A3A3')} />
         )}
+        <View
+          className={`absolute top-2 left-2 px-2 py-0.5 rounded-full ${badge.cls}`}
+          style={{ maxWidth: '88%', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}
+        >
+          <Text className={`text-[10.5px] leading-4 font-bold ${badge.fg}`} numberOfLines={1}>
+            {badge.text}
+          </Text>
+        </View>
       </View>
       <View className="px-2.5 py-2">
         <View className="flex-row items-baseline gap-1">
-          <Text
-            className={`text-base font-bold ${
-              currentBalance >= item.pointCost ? 'text-brand-600' : 'text-neutral-500'
-            }`}
-          >
-            {item.pointCost}
-          </Text>
+          <Text className="text-base font-bold text-brand-600">{item.pointCost}</Text>
           <Text className="text-[11px] text-neutral-500">{t('ckids.points_unit')}</Text>
         </View>
-        <Text className="text-xs font-semibold text-neutral-900 mt-0.5" numberOfLines={2}>
+        {/* Judul selalu setinggi 2 baris → semua kartu sama tinggi */}
+        <Text className="text-xs font-semibold text-neutral-900 mt-0.5 leading-4" numberOfLines={2} style={{ minHeight: 32 }}>
           {item.nama}
         </Text>
       </View>

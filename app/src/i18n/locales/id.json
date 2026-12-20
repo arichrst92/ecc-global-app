@@ -1874,6 +1874,9 @@
     "my_card_schedule": "Jadwal"
   },
   "ckids": {
+    "badge_out": "Stok habis",
+    "badge_short": "Kurang {{count}} point",
+    "badge_enough": "Bisa ditukar",
     "tab_title": "CKids — Point & Hadiah Anak",
     "empty_title": "Belum ada data anak",
     "empty_body": "Untuk melihat menu CKids, tambahkan anak berusia {{max}} tahun ke bawah di menu Keluarga.",
