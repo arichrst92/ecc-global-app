@@ -3388,6 +3388,7 @@
     "menu_sub": "Request counseling with an ECC counselor",
     "tab_mine": "My Counseling",
     "tab_assigned": "Assigned to Me",
+    "tab_counselors": "Our Counselors",
     "privacy_note": "Your request can only be read by the assigned counselor and counseling admins.",
     "empty_title": "No counseling requests yet",
     "empty_body": "Request counseling and a counselor will contact you to set a schedule.",

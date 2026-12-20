@@ -18,7 +18,6 @@ import { useToast } from '@/components/ui/Toast';
 import { PillOption } from '@/components/doa/DoaBits';
 import { DateTimeField } from '@/components/konseling/KonselingBits';
 import { createKonseling, type GenderPref } from '@/api/konseling';
-import { KonselorList } from '@/components/konseling/KonselorList';
 import { useAuthStore } from '@/stores/auth.store';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
@@ -88,7 +87,6 @@ export default function KonselingNewScreen() {
       <KeyboardSafeView className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, gap: 14 }} keyboardShouldPersistTaps="handled">
           <Text className="text-xs text-neutral-500">{t('konseling.new_intro')}</Text>
-          <KonselorList />
 
           <Text className="text-sm font-semibold text-neutral-800">{t('konseling.pokok_label')}</Text>
           <TextInput

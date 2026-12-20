@@ -1,6 +1,6 @@
 /**
- * Konseling (2.5.1) — Profil → Konseling. Tab "Konseling Saya" + "Ditugaskan ke Saya"
- * (hanya untuk konselor = anggota pelayanan yang diatur di Portal).
+ * Konseling (2.5.1) — Profil → Konseling. Tab "Konseling Saya", "Konselor Kami" (2.5.2, bila admin
+ * menampilkan konselor untuk cabang ini) + "Ditugaskan ke Saya" (hanya untuk konselor).
  */
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -13,24 +13,28 @@ import { ArrowLeft, CalendarClock, ChevronRight, Lock, Plus } from 'lucide-react
 import { Button } from '@/components/ui/Button';
 import { FilterTabs } from '@/components/doa/DoaBits';
 import { KonselingStatusBadge, fmtWhen } from '@/components/konseling/KonselingBits';
-import { getKonselingHome, listAssignedKonseling } from '@/api/konseling';
+import { getKonselingHome, listAssignedKonseling, listKonselorInfo } from '@/api/konseling';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { ApiError } from '@/types/api';
 import { KonselorList, KONSELOR_INFO_KEY } from '@/components/konseling/KonselorList';
+import { gx } from '@/theme/gradient';
 
-type MainTab = 'mine' | 'assigned';
+type MainTab = 'mine' | 'counselors' | 'assigned';
 
 export default function KonselingScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<MainTab>(params.tab === 'assigned' ? 'assigned' : 'mine');
+  const [tab, setTab] = useState<MainTab>(params.tab === 'assigned' ? 'assigned' : params.tab === 'counselors' ? 'counselors' : 'mine');
   const home = useQuery({ queryKey: ['konseling', 'home'], queryFn: getKonselingHome });
+  const counselors = useQuery({ queryKey: KONSELOR_INFO_KEY, queryFn: listKonselorInfo, staleTime: 60_000 });
   const showAssigned = !!home.data?.isKonselor;
-  const active: MainTab = showAssigned ? tab : 'mine';
+  const showCounselors = (counselors.data?.length ?? 0) > 0;
+  const tabs: MainTab[] = ['mine', ...(showCounselors ? (['counselors'] as const) : []), ...(showAssigned ? (['assigned'] as const) : [])];
+  const active: MainTab = tabs.includes(tab) ? tab : 'mine';
 
   return (
     <View className="flex-1 bg-neutral-50">
@@ -43,25 +47,28 @@ export default function KonselingScreen() {
             <Text className="text-base font-bold text-neutral-900">{t('konseling.title')}</Text>
             <Text className="text-xs text-neutral-500">{t('konseling.subtitle')}</Text>
           </View>
-          <Pressable onPress={() => router.push('/konseling/new' as never)} className="w-10 h-10 items-center justify-center" hitSlop={8}>
-            <Plus size={22} color="#EA580C" />
+          <Pressable onPress={() => router.push('/konseling/new' as never)} {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')} hitSlop={8} accessibilityLabel={t('konseling.new')}>
+            <Plus size={20} color="#FFFFFF" />
           </Pressable>
         </View>
-        {showAssigned ? (
-          <View className="flex-row">
-            {(['mine', 'assigned'] as const).map((k) => {
+        {tabs.length > 1 ? (
+          // Tab berbentuk pil bergradien (2.5.2); bergulir ke samping bila sempit.
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 10, gap: 6 }}>
+            {tabs.map((k) => {
               const on = active === k;
-              const n = home.data?.assignedOpen ?? 0;
+              const n = k === 'assigned' ? (home.data?.assignedOpen ?? 0) : 0;
               return (
                 <Pressable
                   key={k}
                   onPress={() => setTab(k)}
-                  className={`flex-1 py-2.5 items-center flex-row justify-center gap-1.5 border-b-2 ${on ? 'border-brand-500' : 'border-transparent'}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  {...gx(`px-3.5 py-1.5 rounded-full border flex-row items-center gap-1.5 ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
                 >
-                  <Text className={`text-sm font-semibold flex-shrink ${on ? 'text-brand-600' : 'text-neutral-500'}`} numberOfLines={1}>
-                    {k === 'mine' ? t('konseling.tab_mine') : t('konseling.tab_assigned')}
+                  <Text className={`text-xs ${on ? 'text-white font-bold' : 'text-neutral-600 font-semibold'}`} numberOfLines={1}>
+                    {k === 'mine' ? t('konseling.tab_mine') : k === 'counselors' ? t('konseling.tab_counselors') : t('konseling.tab_assigned')}
                   </Text>
-                  {k === 'assigned' && n > 0 ? (
+                  {n > 0 ? (
                     <View className="bg-red-500 rounded-full px-1.5 min-w-[18px] items-center">
                       <Text className="text-[10px] font-bold text-white">{n}</Text>
                     </View>
@@ -69,10 +76,10 @@ export default function KonselingScreen() {
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
         ) : null}
       </SafeAreaView>
-      {active === 'mine' ? <MineList /> : <AssignedList />}
+      {active === 'mine' ? <MineList /> : active === 'counselors' ? <CounselorsTab /> : <AssignedList />}
     </View>
   );
 }
@@ -144,12 +151,21 @@ function MineList() {
           </View>
         </>
       )}
-      {/* 2.5.2: konselor yang melayani cabang ini (Portal "Tampil ke jemaat") — juga di form pengajuan. */}
-      {!q.isPending ? (
-        <View className="mt-2">
-          <KonselorList />
-        </View>
-      ) : null}
+    </ScrollView>
+  );
+}
+
+/** Tab "Konselor Kami" (2.5.2): konselor yang ditampilkan admin untuk cabang jemaat — hanya informasi. */
+function CounselorsTab() {
+  const insets = useSafeAreaInsets();
+  const qc = useQueryClient();
+  return (
+    <ScrollView
+      className="flex-1"
+      contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+      refreshControl={<PullRefreshControl onRefresh={() => qc.invalidateQueries({ queryKey: KONSELOR_INFO_KEY })} tintColor="#F97316" />}
+    >
+      <KonselorList initial={1000} />
     </ScrollView>
   );
 }
