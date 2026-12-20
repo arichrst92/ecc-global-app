@@ -3741,6 +3741,11 @@
     "no_goal": "Tidak ada"
   },
   "kabar": {
+    "extend_btn": "Masih perlu didoakan — perpanjang",
+    "extended_toast": "Kabar diperpanjang",
+    "auto_close_info": "Kabar ditutup otomatis {{date}} bila tidak ada tindak lanjut ({{days}} hari sejak kegiatan terakhir). Pengingat dikirim 3 hari sebelumnya.",
+    "auto_closed_info": "Ditutup otomatis karena {{days}} hari tanpa tindak lanjut. Kirim kabar baru bila masih perlu didoakan.",
+    "tl_DIPERPANJANG": "Diperpanjang",
     "title": "Kabar Jemaat",
     "subtitle": "Sakit, duka, melahirkan — kami mendoakan",
     "title_leader": "Kabar jemaat",

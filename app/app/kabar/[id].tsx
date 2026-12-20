@@ -12,7 +12,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChatButton, WhatsAppButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, Hand, Home, Lock, MapPin } from 'lucide-react-native';
+import { ArrowLeft, Check, Clock, Hand, Home, Lock, MapPin } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -21,7 +21,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useToast } from '@/components/ui/Toast';
 import { appAlert } from '@/components/ui/AppDialog';
 import { JenisTile, KABAR_KEY, StatusBadge, fmtTgl } from '@/components/kabar/KabarBits';
-import { doaKabar, getKabar, tindakKabar, tutupKabar, type KabarDetail } from '@/api/kabar';
+import { doaKabar, getKabar, perpanjangKabar, tindakKabar, tutupKabar, type KabarDetail } from '@/api/kabar';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
@@ -54,6 +54,8 @@ export default function KabarDetailScreen() {
   const doa = useMutation({ mutationFn: () => doaKabar(String(id)), onSuccess: (d) => onDone(d), onError: onErr });
   const tutup = useMutation({ mutationFn: () => tutupKabar(String(id), catatan.trim() || null), onSuccess: (d) => onDone(d, t('kabar.closed_toast')), onError: onErr });
 
+  const perpanjang = useMutation({ mutationFn: () => perpanjangKabar(String(id)), onSuccess: (d) => onDone(d, t('kabar.extended_toast')), onError: onErr });
+
   const askTutup = () =>
     appAlert(t('kabar.close_title'), t('kabar.close_body'), [
       { text: t('common.cancel'), style: 'cancel' },
@@ -63,7 +65,10 @@ export default function KabarDetailScreen() {
   const d = q.data;
   const leader = !!d && LEADER.has(d.peranSaya);
   const isPelapor = d?.peranSaya === 'PELAPOR';
-  const busy = tindak.isPending || tutup.isPending;
+  const busy = tindak.isPending || tutup.isPending || perpanjang.isPending;
+  // Sisa hari sebelum tutup otomatis (2.5.2, server 2026-12).
+  const autoAt = d?.autoTutupAt ? new Date(d.autoTutupAt) : null;
+  const sisaHari = autoAt ? Math.max(0, Math.ceil((autoAt.getTime() - Date.now()) / 86_400_000)) : null;
 
   return (
     <View className="flex-1 bg-neutral-50">
@@ -208,6 +213,27 @@ export default function KabarDetailScreen() {
                     {d.anggotaDiberitahu ? ` · ${t('kabar.members_n', { count: d.anggotaDiberitahu })}` : ''}
                   </Text>
                 ) : null}
+              </View>
+            ) : null}
+
+            {/* Tutup otomatis + perpanjang (2.5.2) */}
+            {autoAt && !d.ditutupAt && d.peranSaya !== 'ANGGOTA' ? (
+              <View className={`rounded-2xl border p-3 gap-2 ${sisaHari != null && sisaHari <= 3 ? 'bg-amber-50 border-amber-200' : 'bg-card border-neutral-100'}`}>
+                <View className="flex-row items-start gap-2">
+                  <Clock size={15} color={sisaHari != null && sisaHari <= 3 ? '#B45309' : nc('#737373')} style={{ marginTop: 1 }} />
+                  <Text className={`flex-1 text-xs leading-5 ${sisaHari != null && sisaHari <= 3 ? 'text-amber-900' : 'text-neutral-600'}`}>
+                    {t('kabar.auto_close_info', { date: fmtTgl(autoAt.toISOString(), i18n.language, false), days: d.autoTutupHari ?? 30 })}
+                  </Text>
+                </View>
+                {d.bisa.perpanjang ? (
+                  <Button label={t('kabar.extend_btn')} variant="secondary" size="sm" loading={perpanjang.isPending} disabled={busy} onPress={() => perpanjang.mutate()} fullWidth />
+                ) : null}
+              </View>
+            ) : null}
+            {d.ditutupAt && d.ditutupOtomatis ? (
+              <View className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3 flex-row items-start gap-2">
+                <Clock size={15} color={nc('#737373')} style={{ marginTop: 1 }} />
+                <Text className="flex-1 text-xs text-neutral-600 leading-5">{t('kabar.auto_closed_info', { days: d.autoTutupHari ?? 30 })}</Text>
               </View>
             ) : null}
 

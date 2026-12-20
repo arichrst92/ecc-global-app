@@ -56,12 +56,16 @@ export type KabarDetail = {
   tanpaHomecell: boolean;
   createdAt: string;
   ditutupAt: string | null;
+  /** Tutup otomatis (server 2026-12): tanggal ditutup bila tanpa tindak lanjut / perpanjang. */
+  autoTutupAt?: string | null;
+  autoTutupHari?: number;
+  ditutupOtomatis?: boolean;
   peranSaya: KabarPeran;
   penerima: { jemaatId: string; nama: string; peran: string; peranLabel: string; dibaca: boolean }[];
   anggotaDiberitahu: number;
-  timeline: { id: string; jenis: 'DIDOAKAN' | 'DIKUNJUNGI' | 'CATATAN' | 'DITERUSKAN' | 'DITUTUP'; isi: string | null; oleh: string | null; at: string }[];
+  timeline: { id: string; jenis: 'DIDOAKAN' | 'DIKUNJUNGI' | 'CATATAN' | 'DITERUSKAN' | 'DITUTUP' | 'DIPERPANJANG'; isi: string | null; oleh: string | null; at: string }[];
   doa: { jumlah: number; saya: boolean; contoh: string[] };
-  bisa: { tindak: boolean; tutup: boolean; doa: boolean };
+  bisa: { tindak: boolean; tutup: boolean; doa: boolean; perpanjang?: boolean };
 };
 
 export type KabarBaru = {
@@ -82,4 +86,6 @@ export const getKabar = (id: string) => api.get<KabarDetail>(`${B}/${id}`);
 export const tindakKabar = (id: string, aksi: 'DIDOAKAN' | 'DIKUNJUNGI' | 'CATATAN', catatan: string | null) =>
   api.post<KabarDetail>(`${B}/${id}/tindak`, { aksi, catatan });
 export const doaKabar = (id: string) => api.post<KabarDetail>(`${B}/${id}/doa`);
+/** Perpanjang: hitungan tutup otomatis mulai lagi (pelapor / pendamping). */
+export const perpanjangKabar = (id: string) => api.post<KabarDetail>(`${B}/${id}/perpanjang`);
 export const tutupKabar = (id: string, catatan: string | null) => api.post<KabarDetail>(`${B}/${id}/tutup`, { catatan });

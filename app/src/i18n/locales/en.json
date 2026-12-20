@@ -3747,6 +3747,11 @@
     "no_goal": "None"
   },
   "kabar": {
+    "extend_btn": "Still needs prayer — extend",
+    "extended_toast": "News extended",
+    "auto_close_info": "This news closes automatically on {{date}} if there is no follow-up ({{days}} days since the last activity). A reminder is sent 3 days before.",
+    "auto_closed_info": "Closed automatically after {{days}} days without follow-up. Send new news if prayer is still needed.",
+    "tl_DIPERPANJANG": "Extended",
     "title": "Church News",
     "subtitle": "Sickness, grief, birth — we pray with you",
     "title_leader": "Member news",
