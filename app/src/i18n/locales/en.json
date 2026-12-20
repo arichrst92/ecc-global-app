@@ -3464,6 +3464,7 @@
     "counselors_sub": "Counselors serving your branch. An admin will assign the counselor who best fits your needs.",
     "counselors_more": "See all ({{count}})",
     "counselors_less": "Show less",
+    "counselors_error": "Couldn't load the counselor list.",
     "counselor_bidang": "Areas of expertise"
   },
   "media": {

@@ -3458,6 +3458,7 @@
     "counselors_sub": "Konselor yang melayani cabang Anda. Admin akan menugaskan konselor yang sesuai dengan kebutuhan Anda.",
     "counselors_more": "Lihat semua ({{count}})",
     "counselors_less": "Tampilkan lebih sedikit",
+    "counselors_error": "Daftar konselor belum bisa dimuat.",
     "counselor_bidang": "Bidang keahlian"
   },
   "media": {

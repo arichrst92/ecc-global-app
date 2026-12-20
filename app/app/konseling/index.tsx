@@ -19,6 +19,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { ApiError } from '@/types/api';
+import { KonselorList, KONSELOR_INFO_KEY } from '@/components/konseling/KonselorList';
 
 type MainTab = 'mine' | 'assigned';
 
@@ -80,13 +81,19 @@ function MineList() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ['konseling', 'home'], queryFn: getKonselingHome });
   const rows = q.data?.items ?? [];
   return (
     <ScrollView
       className="flex-1"
       contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, gap: 10 }}
-      refreshControl={<PullRefreshControl onRefresh={() => q.refetch()} tintColor="#F97316" />}
+      refreshControl={
+        <PullRefreshControl
+          onRefresh={() => Promise.all([q.refetch(), qc.invalidateQueries({ queryKey: KONSELOR_INFO_KEY })])}
+          tintColor="#F97316"
+        />
+      }
     >
       <View className="flex-row items-center gap-2 bg-card rounded-xl border border-neutral-100 px-3 py-2.5">
         <Lock size={14} color={nc('#737373')} />
@@ -137,6 +144,12 @@ function MineList() {
           </View>
         </>
       )}
+      {/* 2.5.2: konselor yang melayani cabang ini (Portal "Tampil ke jemaat") — juga di form pengajuan. */}
+      {!q.isPending ? (
+        <View className="mt-2">
+          <KonselorList />
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
