@@ -6,7 +6,7 @@
  * (family + cached homecell members) kalau BE query gagal — supaya offline /
  * stale-data scenarios tetap workable.
  */
-import { useMemo } from 'react';
+import { cloneElement, isValidElement, useMemo } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -449,7 +449,7 @@ function FullProfile({
             {profile.ministries.map((m) => (
               <Row
                 key={m.id}
-                icon={<MinistryIcon ikon={m.ikon} warna={m.warna} size={28} />}
+                icon={<MinistryIcon ikon={m.ikon} warna={m.warna} size={28} solid />}
                 bg="bg-transparent"
                 label={m.posisi ?? ''}
                 value={m.nama}
@@ -523,7 +523,7 @@ function Cluster({
   return (
     <View className="mb-5">
       <View className="flex-row items-center gap-2.5 mb-3">
-        <View className={`w-9 h-9 rounded-xl items-center justify-center ${bg}`}>{icon}</View>
+        <GradTile bg={bg} size="w-9 h-9" icon={icon} />
         <View className="flex-1">
           <Text className="text-sm font-bold text-neutral-900">{title}</Text>
           {sub ? <Text className="text-[11px] text-neutral-500">{sub}</Text> : null}
@@ -532,6 +532,16 @@ function Cluster({
       {children}
     </View>
   );
+}
+
+/** Tile ikon bergradien (sama dengan tab Profil): warna dari kelas bg-<warna>-50, ikon putih. */
+function GradTile({ bg, size, icon }: { bg: string; size: string; icon: React.ReactNode }) {
+  const m = /bg-([a-z]+)-(?:50|100)/.exec(bg);
+  const raw = m?.[1] ?? 'neutral';
+  // gx mengenal brand (oranye), emerald, green, amber, violet, red, blue, sky, pink, neutral.
+  const color = ({ orange: 'brand', rose: 'pink', purple: 'violet', cyan: 'sky' } as Record<string, string>)[raw] ?? raw;
+  const white = isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon;
+  return <View {...gx(`${size} rounded-xl items-center justify-center bg-${color}-500`)}>{white}</View>;
 }
 
 function Box({ children }: { children: React.ReactNode }) {
@@ -561,7 +571,11 @@ function Row({
 }) {
   const body = (
     <>
-      <View className={`w-9 h-9 rounded-xl items-center justify-center ${bg}`}>{icon}</View>
+      {bg === 'bg-transparent' ? (
+        <View className="w-9 h-9 rounded-xl items-center justify-center">{icon}</View>
+      ) : (
+        <GradTile bg={bg} size="w-9 h-9" icon={icon} />
+      )}
       <View className="flex-1 min-w-0">
         {strong ? (
           <>
@@ -602,9 +616,7 @@ function FallbackProfile({
     <>
       {fallback.data.cabang ? (
         <View className="bg-card rounded-2xl p-4 border border-neutral-100 mb-3 flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-            <MapPin size={18} color="#EA580C" />
-          </View>
+          <GradTile bg="bg-brand-50" size="w-10 h-10" icon={<MapPin size={18} />} />
           <View className="flex-1">
             <Text className="text-xs text-neutral-500">{t('jemaat.branch_label')}</Text>
             <Text className="text-sm font-semibold text-neutral-900">
@@ -619,9 +631,7 @@ function FallbackProfile({
           onPress={() => onWhatsApp(fallback.data.noHp!)}
           className="bg-card rounded-2xl p-4 border border-neutral-100 flex-row items-center gap-3 mb-3"
         >
-          <View className="w-10 h-10 rounded-xl bg-green-50 items-center justify-center">
-            <MessageCircle size={18} color="#16A34A" />
-          </View>
+          <GradTile bg="bg-green-50" size="w-10 h-10" icon={<MessageCircle size={18} />} />
           <View className="flex-1">
             <Text className="text-sm font-semibold text-neutral-900">
               {t('jemaat.whatsapp_btn')}
