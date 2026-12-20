@@ -146,7 +146,10 @@ export default function WorshipPlayerScreen() {
         {/* Progress (ketuk untuk seek) */}
         <Pressable
           onLayout={(e) => setBarW(e.nativeEvent.layout.width)}
-          onPress={(e) => dur && s.seek((e.nativeEvent.locationX / barW) * dur)}
+          onPress={(e) => {
+            const x = e.nativeEvent.locationX;
+            if (dur && barW > 0 && Number.isFinite(x)) s.seek(Math.min(dur, Math.max(0, (x / barW) * dur)));
+          }}
           className="mt-4 py-2"
         >
           <View className="h-1 rounded-full" style={{ backgroundColor: karaoke ? 'rgba(255,255,255,0.25)' : nc('#E5E5E5') }}>

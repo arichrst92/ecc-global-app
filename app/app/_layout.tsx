@@ -3,7 +3,6 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { ThemeRoot, isDark } from '@/theme/ThemeRoot';
 import { QueryClient, focusManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { useFonts } from 'expo-font';
 import {
   ErrorBoundary as RouterErrorBoundary,
   Stack,
@@ -121,9 +120,10 @@ const queryPersister = createQueryPersister();
 void initErrorReporting();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+  // Font SpaceMono (sisa template Expo) tidak dipakai di mana pun — dulu dimuat di sini dan
+  // `if (error) throw error` membuat app crash di layar pembuka bila aset font gagal dibaca
+  // (Diagnostics Des 2026, Android). Tanpa font khusus → tidak ada yang perlu ditunggu.
+  const loaded = true;
 
   const [hydrated, setHydrated] = useState(false);
   const darkMode = usePreferencesStore((s) => s.darkMode);
@@ -133,10 +133,6 @@ export default function RootLayout() {
   const hydrateEventFlow = useEventFlowStore((s) => s.hydrate);
   const hydrateNotifications = useNotificationsStore((s) => s.hydrate);
   const hydrateBible = useBibleStore((s) => s.hydrate);
-
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
 
   // Penangan notifikasi (lokal Bible 365 + push 2.5.2) dipasang oleh <PushHost /> di RootLayoutNav.
 

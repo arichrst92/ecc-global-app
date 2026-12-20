@@ -124,7 +124,7 @@ export const useWorshipPlayer = create<State>((set, get) => {
     if (pendingSeek !== null && st.isLoaded) {
       const t = pendingSeek;
       pendingSeek = null;
-      void player?.seekTo(t);
+      if (Number.isFinite(t) && t >= 0) void Promise.resolve(player?.seekTo(t)).catch(() => {});
     }
     // Status datang tiap 250 ms. Saat app di background (musik tetap jalan) layar
     // tidak terlihat → jangan perbarui posisi (hindari render 4×/detik tanpa guna);
@@ -255,8 +255,10 @@ export const useWorshipPlayer = create<State>((set, get) => {
     },
 
     seek: (sec) => {
+      // Web: posisi tak terhingga / NaN (bar belum terukur) → HTMLMediaElement melempar error.
+      if (!Number.isFinite(sec) || sec < 0) return;
       set({ currentTime: sec });
-      void player?.seekTo(sec);
+      void Promise.resolve(player?.seekTo(sec)).catch(() => {});
     },
 
     jumpTo: async (orderPos) => load(orderPos, 0, true),

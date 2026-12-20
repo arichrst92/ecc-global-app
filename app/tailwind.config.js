@@ -22,6 +22,10 @@ function mergeColors(base) {
 }
 
 module.exports = {
+  // Mode gelap diatur ThemeRoot (CSS variable), bukan `dark:`/prefers-color-scheme. 'class' supaya
+  // NativeWind web tidak melempar "Cannot manually set color scheme, as dark mode is type 'media'"
+  // (Diagnostics Des 2026). Tidak ada kelas `dark:` di app → tampilan tidak berubah.
+  darkMode: 'class',
   // NOTE: Update content path when adding folders that use Tailwind classes
   content: [
     './app/**/*.{js,jsx,ts,tsx}',
