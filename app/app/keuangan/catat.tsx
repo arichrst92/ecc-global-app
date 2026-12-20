@@ -1,6 +1,6 @@
 /** Catatan Keuangan — catat / ubah transaksi (?dompet=…&tx=… untuk ubah). */
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,6 +44,10 @@ export default function CatatTransaksi() {
 
   const [jenis, setJenis] = useState<JenisTx>(p.jenis === 'MASUK' ? 'MASUK' : 'KELUAR');
   const [amount, setAmount] = useState('');
+  // Kolom nominal mengikuti panjang angka; angka panjang dikecilkan supaya tetap muat.
+  const { width: winW } = useWindowDimensions();
+  const [amountW, setAmountW] = useState(0);
+  const amountFont = amount.length > 16 ? 22 : amount.length > 12 ? 26 : 32;
   const [kategoriId, setKategoriId] = useState<string | null>(null);
   const [tanggal, setTanggal] = useState(ymdOf(new Date()));
   const [catatan, setCatatan] = useState('');
@@ -154,8 +158,19 @@ export default function CatatTransaksi() {
               <View className="px-2.5 py-0.5 rounded-full bg-brand-50 border border-brand-200">
                 <Text className="text-[11px] font-bold text-brand-700">{cur}</Text>
               </View>
-              <View className="flex-row items-center mt-1.5 px-4" style={{ height: 56 }}>
-                <Text className="text-2xl font-extrabold text-neutral-400 mr-1.5" style={{ lineHeight: 34 }}>
+              <View className="flex-row items-center justify-center mt-1.5 px-4 self-stretch" style={{ height: 60 }}>
+                {/* Pengukur lebar angka (tak terlihat): kolom input mengikuti panjang angka — tanpa ini
+                    lebarnya tetap (min 80) sehingga di Android angka terpotong / bergeser setengah. */}
+                <Text
+                  className="font-extrabold"
+                  style={{ position: 'absolute', opacity: 0, fontSize: amountFont, includeFontPadding: false }}
+                  numberOfLines={1}
+                  onLayout={(e) => setAmountW(Math.ceil(e.nativeEvent.layout.width))}
+                  accessible={false}
+                >
+                  {amount || '0'}
+                </Text>
+                <Text className="font-extrabold text-neutral-400 mr-1.5" style={{ fontSize: amountFont * 0.75 }}>
                   {symbolOf(cur)}
                 </Text>
                 <TextInput
@@ -169,7 +184,18 @@ export default function CatatTransaksi() {
                   className="font-extrabold text-neutral-900"
                   // Tinggi tetap + tanpa padding: di iPhone kolom huruf besar tanpa tinggi
                   // memotong bagian atas angka (tidak sejajar dengan simbol mata uang).
-                  style={{ fontSize: 32, height: 52, paddingVertical: 0, paddingTop: 0, paddingBottom: 0, textAlignVertical: 'center', includeFontPadding: false, minWidth: 80, maxWidth: 280 }}
+                  style={{
+                    fontSize: amountFont,
+                    height: 56,
+                    paddingVertical: 0,
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingHorizontal: 0,
+                    textAlignVertical: 'center',
+                    includeFontPadding: false,
+                    // lebar = lebar angka + ruang kursor; dibatasi lebar layar
+                    width: Math.min(Math.max(amountW + 16, 48), winW - 120),
+                  }}
                 />
               </View>
             </View>
