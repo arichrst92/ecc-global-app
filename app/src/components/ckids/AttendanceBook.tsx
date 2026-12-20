@@ -10,7 +10,7 @@ import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, View }
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import * as WebBrowser from 'expo-web-browser';
-import { Download, Sparkles, Star } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Download, Sparkles, Star } from 'lucide-react-native';
 import { createAttendanceBookLink, getChildAttendanceBook, type AttendanceStamp } from '@/api/ckids';
 import { ApiError } from '@/types/api';
 import { useToast } from '@/components/ui/Toast';
@@ -30,6 +30,9 @@ export const KID_COLORS = [
   { ink: '#8B5CF6', page: '#F5F3FF', edge: '#C4B5FD', title: '#6D28D9' },
   { ink: '#EAB308', page: '#FEFCE8', edge: '#FDE047', title: '#A16207' },
 ] as const;
+
+/** Bulan yang dilipat menampilkan sekian cap pertama. */
+const PREVIEW = 4;
 
 /** Kemiringan cap tetap per id — sama dengan PDF server (`stampAngle`). */
 function stampAngle(id: string): number {
@@ -65,8 +68,11 @@ export function AttendanceBook({
   const showToast = useToast((s) => s.show);
   const [tahun, setTahun] = useState<number | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  /** Bulan yang dibuka penuh selain bulan terbaru (bulan lain tampil ringkas: 4 cap pertama). */
+  const [opened, setOpened] = useState<Set<number>>(new Set());
   const interval = useScreenInterval(60_000);
   useEffect(() => setTahun(undefined), [anakId]);
+  useEffect(() => setOpened(new Set()), [anakId, tahun]);
 
   const q = useQuery({
     queryKey: ['ckids', 'attendance-book', anakId, tahun ?? 0],
@@ -116,7 +122,23 @@ export function AttendanceBook({
       </View>
     );
 
-  let stampNo = 0;
+  // Warna cap mengikuti urutan cap dalam setahun (sama dengan PDF), juga saat bulan dilipat.
+  const inkStart = new Map<number, number>();
+  {
+    let n = 0;
+    for (const [m, list] of months) {
+      inkStart.set(m, n);
+      n += list.length;
+    }
+  }
+  const latestMonth = months.length ? months[months.length - 1]![0] : -1;
+  const toggle = (m: number) =>
+    setOpened((prev) => {
+      const next = new Set(prev);
+      if (next.has(m)) next.delete(m);
+      else next.add(m);
+      return next;
+    });
   return (
     <View>
       {/* ================= Sampul buku ================= */}
@@ -205,6 +227,9 @@ export function AttendanceBook({
       ) : (
         months.map(([m, list]) => {
           const col = KID_COLORS[m % KID_COLORS.length]!;
+          const full = m === latestMonth || opened.has(m);
+          const shown = full ? list : list.slice(0, PREVIEW);
+          const base = inkStart.get(m) ?? 0;
           return (
             <View
               key={m}
@@ -223,18 +248,18 @@ export function AttendanceBook({
                 </View>
               </View>
               <View className="flex-row flex-wrap">
-                {list.map((s) => {
-                  const ink = KID_COLORS[stampNo++ % KID_COLORS.length]!.ink;
+                {shown.map((s, i) => {
+                  const ink = KID_COLORS[(base + i) % KID_COLORS.length]!.ink;
                   return (
-                    <View key={s.id} style={{ width: '33.333%' }} className="items-center px-1 py-2">
+                    <View key={s.id} style={{ width: '25%' }} className="items-center px-0.5 py-1.5">
                       <Image
                         source={STAMP}
-                        style={{ width: 78, height: 78, tintColor: ink, transform: [{ rotate: `${stampAngle(s.id)}deg` }] }}
+                        style={{ width: 62, height: 62, tintColor: ink, transform: [{ rotate: `${stampAngle(s.id)}deg` }] }}
                       />
-                      <Text className="text-[11px] font-extrabold text-neutral-800 mt-1 text-center" numberOfLines={1}>
+                      <Text className="text-[10px] font-extrabold text-neutral-800 mt-0.5 text-center" numberOfLines={1}>
                         {dayLabel(s.tanggal)}
                       </Text>
-                      <Text className="text-[10px] text-neutral-500 text-center leading-[13px]" numberOfLines={2}>
+                      <Text className="text-[9.5px] text-neutral-500 text-center leading-[12px]" numberOfLines={2}>
                         {s.jenis === 'EVENT' ? `${t('ckids.book_event')} · ` : ''}
                         {s.judul}
                       </Text>
@@ -242,6 +267,18 @@ export function AttendanceBook({
                   );
                 })}
               </View>
+              {m !== latestMonth && list.length > PREVIEW ? (
+                <Pressable
+                  onPress={() => toggle(m)}
+                  className="mx-2 mt-1 mb-1 flex-row items-center justify-center gap-1 rounded-full bg-white py-2 active:opacity-80"
+                  style={{ borderWidth: 1, borderColor: col.edge }}
+                >
+                  <Text className="text-xs font-extrabold" style={{ color: col.title }}>
+                    {full ? t('ckids.book_show_less') : t('ckids.book_show_all', { count: list.length })}
+                  </Text>
+                  {full ? <ChevronUp size={14} color={col.title} /> : <ChevronDown size={14} color={col.title} />}
+                </Pressable>
+              ) : null}
             </View>
           );
         })

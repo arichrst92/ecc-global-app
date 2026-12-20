@@ -1952,7 +1952,9 @@
     "empty_open_family": "Buka menu Keluarga",
     "tab_sub": "Check-in & poin anak",
     "guest_title": "CKids untuk anak Anda",
-    "guest_body": "Daftar atau masuk, lalu tambahkan anak di menu Keluarga untuk memakai CKids."
+    "guest_body": "Daftar atau masuk, lalu tambahkan anak di menu Keluarga untuk memakai CKids.",
+    "book_show_all": "Lihat semua ({{count}} cap)",
+    "book_show_less": "Tutup"
   },
   "my_reservasi": {
     "title": "Reservasi Saya",

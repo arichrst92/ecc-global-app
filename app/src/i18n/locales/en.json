@@ -1956,7 +1956,9 @@
     "empty_open_family": "Open Family",
     "tab_sub": "Children's check-in & points",
     "guest_title": "CKids for your children",
-    "guest_body": "Sign up or sign in, then add your children in Family to use CKids."
+    "guest_body": "Sign up or sign in, then add your children in Family to use CKids.",
+    "book_show_all": "Show all ({{count}} stamps)",
+    "book_show_less": "Close"
   },
   "my_reservasi": {
     "title": "My Reservations",
