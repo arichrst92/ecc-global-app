@@ -733,7 +733,7 @@ function HomecellProfileCard() {
               onPress={() => router.push('/area' as never)}
               className={`flex-row items-center gap-3 p-4 ${idx > 0 ? 'border-t border-neutral-100' : ''}`}
             >
-              <GradTile bg="bg-orange-50" size="w-10 h-10" icon={<MapPinned size={18} color="#EA580C" />} />
+              <GradTile bg="bg-violet-50" size="w-10 h-10" icon={<MapPinned size={18} color="#7C3AED" />} />
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-semibold text-neutral-900" numberOfLines={1}>
                   {z.nama}
@@ -830,7 +830,7 @@ function MinistryCard() {
                 idx > 0 ? 'border-t border-neutral-100' : ''
               }`}
             >
-              <MinistryIcon ikon={m.ikon} warna={m.warna} size={40} solid />
+              <MinistryIcon ikon={m.ikon} warna="pink" size={40} solid />
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-semibold text-neutral-900" numberOfLines={1}>
                   {m.nama}

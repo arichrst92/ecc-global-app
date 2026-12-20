@@ -268,7 +268,7 @@ function FullProfile({
           {profile.noHp ? (
             <Row
               icon={<MessageCircle size={16} color="#16A34A" />}
-              bg="bg-green-50"
+              bg="bg-brand-50"
               label={t('jemaat.whatsapp_btn')}
               value={formatPhoneDisplay(profile.noHp)}
               onPress={() => onWhatsApp(profile.noHp!)}
@@ -281,19 +281,19 @@ function FullProfile({
           ) : profile.noHpMasked ? (
             <Row
               icon={<Phone size={16} color={nc('#737373')} />}
-              bg="bg-neutral-100"
+              bg="bg-brand-50"
               label={t('jemaat.phone_masked_label')}
               value={profile.noHpMasked}
               hint={t('jemaat.phone_masked_hint')}
             />
           ) : null}
           {profile.email ? (
-            <Row icon={<Mail size={16} color="#2563EB" />} bg="bg-blue-50" label={t('jemaat.email_label')} value={profile.email} />
+            <Row icon={<Mail size={16} color="#2563EB" />} bg="bg-brand-50" label={t('jemaat.email_label')} value={profile.email} />
           ) : null}
           {profile.ulangTahunBulanTgl ? (
             <Row
               icon={<Cake size={16} color="#DB2777" />}
-              bg="bg-pink-50"
+              bg="bg-brand-50"
               label={t('jemaat.birthday_label')}
               value={`${formatBirthMonthDay(profile.ulangTahunBulanTgl)}${
                 profile.tanggalLahir ? ` · ${parseLocalDate(profile.tanggalLahir).getFullYear()}` : ''
@@ -301,13 +301,13 @@ function FullProfile({
             />
           ) : null}
           {profile.alamat ? (
-            <Row icon={<Home size={16} color="#059669" />} bg="bg-emerald-50" label={t('jemaat.address_label')} value={profile.alamat} />
+            <Row icon={<Home size={16} color="#059669" />} bg="bg-brand-50" label={t('jemaat.address_label')} value={profile.alamat} />
           ) : null}
           {pekerjaan ? (
-            <Row icon={<Briefcase size={16} color={nc('#B45309')} />} bg="bg-amber-50" label={t('jemaat.job_label')} value={pekerjaan} />
+            <Row icon={<Briefcase size={16} color={nc('#B45309')} />} bg="bg-brand-50" label={t('jemaat.job_label')} value={pekerjaan} />
           ) : null}
           {pernikahan ? (
-            <Row icon={<Heart size={16} color="#E11D48" />} bg="bg-rose-50" label={t('jemaat.marriage_label')} value={pernikahan} />
+            <Row icon={<Heart size={16} color="#E11D48" />} bg="bg-brand-50" label={t('jemaat.marriage_label')} value={pernikahan} />
           ) : null}
         </Box>
       </Cluster>
@@ -449,7 +449,7 @@ function FullProfile({
             {profile.ministries.map((m) => (
               <Row
                 key={m.id}
-                icon={<MinistryIcon ikon={m.ikon} warna={m.warna} size={28} solid />}
+                icon={<MinistryIcon ikon={m.ikon} warna="pink" size={28} solid />}
                 bg="bg-transparent"
                 label={m.posisi ?? ''}
                 value={m.nama}
@@ -631,7 +631,7 @@ function FallbackProfile({
           onPress={() => onWhatsApp(fallback.data.noHp!)}
           className="bg-card rounded-2xl p-4 border border-neutral-100 flex-row items-center gap-3 mb-3"
         >
-          <GradTile bg="bg-green-50" size="w-10 h-10" icon={<MessageCircle size={18} />} />
+          <GradTile bg="bg-brand-50" size="w-10 h-10" icon={<MessageCircle size={18} />} />
           <View className="flex-1">
             <Text className="text-sm font-semibold text-neutral-900">
               {t('jemaat.whatsapp_btn')}
