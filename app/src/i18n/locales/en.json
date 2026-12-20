@@ -2546,6 +2546,17 @@
     "privacy_link": "Choose who can see your data"
   },
   "doa": {
+    "voice_from_pendoa": "Prayer voice note for you",
+    "voice_from_pendoa_short": "From your prayer partner",
+    "voice_pendoa_title": "Prayer voice note for the member",
+    "voice_pendoa_desc": "Record your prayer — the member who asked for prayer can listen in Els App. No length limit.",
+    "voice_pendoa_hint": "Tap to start recording your prayer",
+    "voice_send": "Send voice note to the member",
+    "voice_send_replace": "Send (replace previous voice note)",
+    "voice_sent": "Voice note sent to the member",
+    "voice_send_failed": "Could not send the voice note. Try again.",
+    "voice_sent_info": "Sent — the member can listen to it.",
+    "voice_remove_confirm": "Delete this voice note? The member will no longer be able to listen to it.",
     "title": "Prayer",
     "subtitle": "Send a prayer request and the ECC team will pray for you",
     "tab_mine": "My Prayers",

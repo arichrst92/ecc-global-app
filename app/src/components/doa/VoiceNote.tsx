@@ -1,5 +1,6 @@
 /**
- * Voice note prayer request (2026-12): rekam (pengirim) & putar (pengirim + petugas).
+ * Voice note prayer request (2026-12): direkam PENDOA untuk jemaat yang meminta doa
+ * (tanpa batas durasi), diputar jemaat & pendoa. Juga dipakai chat.
  * Memakai expo-audio (sudah dipakai ECC Worship — bukan modul native baru);
  * butuh izin mikrofon (app.json) → hanya di build baru.
  */
@@ -23,11 +24,11 @@ import { useWorshipPlayer } from '@/stores/worship-player.store';
 import { nc } from '@/theme/ThemeRoot';
 import { gx } from '@/theme/gradient';
 
-/** Rekaman mono 64 kbps AAC (.m4a) — kecil & jelas untuk suara. */
+/** Rekaman mono 32 kbps AAC (.m4a) — jelas untuk suara & kecil (±80 menit per 20 MB batas unggah). */
 const VOICE_OPTIONS: RecordingOptions = {
   ...RecordingPresets.HIGH_QUALITY,
   numberOfChannels: 1,
-  bitRate: 64000,
+  bitRate: 32000,
 };
 
 /** Mode audio sama dengan ECC Worship (lagu tetap bisa diputar di latar setelah ini). */
@@ -119,12 +120,16 @@ export function VoicePlayer({ uri, durasi, label, autoPlay }: { uri: string; dur
 // ── Perekam (form) ─────────────────────────────────────────
 export function VoiceRecorder({
   maxDetik,
+  hint,
   local,
   existing,
   onLocal,
   onRemoveExisting,
 }: {
-  maxDetik: number;
+  /** Batas durasi (detik). Kosong = tanpa batas (voice note pendoa). */
+  maxDetik?: number;
+  /** Keterangan di tombol rekam (tanpa batas durasi). */
+  hint?: string;
   local: LocalVoice | null;
   /** Voice note yang sudah tersimpan di server (saat mengubah doa). */
   existing: { url: string; durasi: number | null } | null;
@@ -145,7 +150,7 @@ export function VoiceRecorder({
       const dur = Math.max(1, Math.round((recorder.currentTime || rs.durationMillis / 1000) ?? 0));
       await recorder.stop();
       await setAudioModeAsync(PLAY_MODE).catch(() => {});
-      if (recorder.uri) onLocal({ uri: recorder.uri, durasi: Math.min(dur, maxDetik) });
+      if (recorder.uri) onLocal({ uri: recorder.uri, durasi: maxDetik ? Math.min(dur, maxDetik) : dur });
     } finally {
       stopping.current = false;
     }
@@ -153,7 +158,7 @@ export function VoiceRecorder({
 
   // Berhenti otomatis di batas durasi.
   useEffect(() => {
-    if (rs.isRecording && elapsed >= maxDetik) void stop();
+    if (maxDetik && rs.isRecording && elapsed >= maxDetik) void stop();
   }, [rs.isRecording, elapsed, maxDetik]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keluar dari layar saat merekam → hentikan.
@@ -187,14 +192,14 @@ export function VoiceRecorder({
     }
   };
 
-  const maxLabel = fmtDur(maxDetik);
+  const maxLabel = maxDetik ? fmtDur(maxDetik) : null;
 
   if (rs.isRecording) {
     return (
       <View className="flex-row items-center gap-3 bg-red-50 border border-red-100 rounded-2xl px-3 py-2.5">
         <View className="w-2.5 h-2.5 rounded-full bg-red-500" />
         <Text className="flex-1 text-sm font-semibold text-red-700 tabular-nums">
-          {t('doa.voice_recording')} {fmtDur(elapsed)} / {maxLabel}
+          {t('doa.voice_recording')} {fmtDur(elapsed)}{maxLabel ? ` / ${maxLabel}` : ''}
         </Text>
         <Pressable onPress={stop} {...gx('flex-row items-center gap-1.5 bg-red-600 rounded-full px-3 py-2')}>
           <Square size={14} color="#fff" fill="#fff" />
@@ -241,7 +246,7 @@ export function VoiceRecorder({
       </View>
       <View className="flex-1">
         <Text className="text-sm font-semibold text-neutral-800">{t('doa.voice_add')}</Text>
-        <Text className="text-xs text-neutral-500">{t('doa.voice_hint', { max: maxLabel })}</Text>
+        <Text className="text-xs text-neutral-500">{maxLabel ? t('doa.voice_hint', { max: maxLabel }) : (hint ?? '')}</Text>
       </View>
     </Pressable>
   );

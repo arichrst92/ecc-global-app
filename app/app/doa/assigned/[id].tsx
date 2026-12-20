@@ -13,9 +13,10 @@ import { ArrowLeft, CircleCheck, EyeOff, Sparkles } from 'lucide-react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
-import { getAssignedPrayer, markPrayed } from '@/api/prayer';
+import { deletePendoaVoice, getAssignedPrayer, markPrayed, uploadPendoaVoice } from '@/api/prayer';
 import { Chip, PrayerStatusBadge, fmtDate, untukLabel } from '@/components/doa/DoaBits';
-import { VoicePlayer } from '@/components/doa/VoiceNote';
+import { VoiceRecorder, voiceFileOf, type LocalVoice } from '@/components/doa/VoiceNote';
+import { appAlert } from '@/components/ui/AppDialog';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
@@ -28,6 +29,8 @@ export default function AssignedPrayerScreen() {
   const showToast = useToast((s) => s.show);
   const { id } = useLocalSearchParams<{ id: string }>();
   const [catatan, setCatatan] = useState('');
+  // Voice note pendoa untuk jemaat (2.5.2, tanpa batas durasi): rekaman lokal → Kirim.
+  const [voice, setVoice] = useState<LocalVoice | null>(null);
 
   const q = useQuery({ queryKey: ['prayer', 'assigned', 'detail', id], queryFn: () => getAssignedPrayer(id), enabled: !!id });
   const p = q.data;
@@ -42,6 +45,25 @@ export default function AssignedPrayerScreen() {
       qc.invalidateQueries({ queryKey: ['prayer'] });
       showToast(prayed ? t('doa.saved') : t('doa.prayed_done'), 'success');
       if (!prayed) goBack(router);
+    },
+    onError: (e) => showToast(e instanceof ApiError ? e.message : t('error.generic'), 'error'),
+  });
+
+  const sendVoice = useMutation({
+    mutationFn: async () => uploadPendoaVoice(id, await voiceFileOf(voice!)),
+    onSuccess: (data) => {
+      setVoice(null);
+      qc.setQueryData(['prayer', 'assigned', 'detail', id], data);
+      qc.invalidateQueries({ queryKey: ['prayer'] });
+      showToast(t('doa.voice_sent'), 'success');
+    },
+    onError: (e) => showToast(e instanceof ApiError ? e.message : t('doa.voice_send_failed'), 'error'),
+  });
+  const removeVoice = useMutation({
+    mutationFn: () => deletePendoaVoice(id),
+    onSuccess: (data) => {
+      qc.setQueryData(['prayer', 'assigned', 'detail', id], data);
+      qc.invalidateQueries({ queryKey: ['prayer'] });
     },
     onError: (e) => showToast(e instanceof ApiError ? e.message : t('error.generic'), 'error'),
   });
@@ -95,7 +117,6 @@ export default function AssignedPrayerScreen() {
                 </Text>
               </View>
               <Text className="text-[15px] text-neutral-900 leading-6">{p.isi}</Text>
-              {p.voiceNote ? <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} /> : null}
               {/* Chat (2.5.2) — juga untuk pengirim anonim (identitas tetap tersembunyi) */}
               <View className="flex-row gap-2 mt-1">
                 <ChatButton jenis="DOA" refId={p.id} label={p.isAnonim ? t('chat.reply_anon') : t('chat.btn')} full />
@@ -121,6 +142,34 @@ export default function AssignedPrayerScreen() {
                 </Text>
               </View>
             ) : null}
+
+            {/* Voice note doa untuk jemaat (2.5.2) — tanpa batas durasi */}
+            <View className="bg-card rounded-2xl p-4 border border-neutral-100 gap-2.5">
+              <Text className="text-sm font-semibold text-neutral-800">{t('doa.voice_pendoa_title')}</Text>
+              <Text className="text-xs text-neutral-500">{t('doa.voice_pendoa_desc')}</Text>
+              <VoiceRecorder
+                hint={t('doa.voice_pendoa_hint')}
+                local={voice}
+                existing={p.voiceNote ? { url: p.voiceNote.url, durasi: p.voiceNote.durasi } : null}
+                onLocal={setVoice}
+                onRemoveExisting={() =>
+                  appAlert(t('doa.voice_remove'), t('doa.voice_remove_confirm'), [
+                    { text: t('common.cancel'), style: 'cancel' },
+                    { text: t('doa.voice_remove'), style: 'destructive', onPress: () => removeVoice.mutate() },
+                  ])
+                }
+              />
+              {voice ? (
+                <Button
+                  label={p.voiceNote ? t('doa.voice_send_replace') : t('doa.voice_send')}
+                  loading={sendVoice.isPending}
+                  onPress={() => sendVoice.mutate()}
+                  fullWidth
+                />
+              ) : p.voiceNote ? (
+                <Text className="text-[11px] text-emerald-700">{t('doa.voice_sent_info')}</Text>
+              ) : null}
+            </View>
 
             <Text className="text-sm font-semibold text-neutral-800">{t('doa.catatan_label')}</Text>
             <TextInput

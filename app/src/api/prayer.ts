@@ -35,8 +35,9 @@ export type Prayer = {
   createdAt: string;
   updatedAt: string;
   canEdit: boolean;
-  /** Voice note pengirim (server 2026-12) — URL putar bertanda tangan (±6 jam). */
+  /** Voice note dari PENDOA untuk jemaat (server 2026-12) — URL putar bertanda tangan (±6 jam). */
   voiceNote?: PrayerVoiceNote | null;
+  voiceNoteAt?: string | null;
 };
 
 export type PrayerVoiceNote = { url: string; mime: string; durasi: number | null };
@@ -53,7 +54,7 @@ export type PrayerSummary = {
   assignedPending: number;
   aktif: number;
   terjawab: number;
-  /** Durasi maksimal voice note (detik); 0 = dimatikan. Server lama: tidak ada → tanpa voice note. */
+  /** Tidak dipakai lagi (2026-12: voice note hanya dari pendoa) — server mengirim 0. */
   voiceMaxDetik?: number;
 };
 
@@ -82,16 +83,16 @@ export const markPrayed = (id: string, catatan: string | null) =>
   api.post<AssignedPrayer>(`/admin/me/prayer/assigned/${id}/prayed?vn=1`, { catatan });
 
 /**
- * Unggah voice note (multipart). Native: uri file rekaman; web: Blob (webm).
- * `?vn=1` = app ini bisa memutar voice note (server tidak menambah keterangan di isi).
+ * Pendoa mengirim / mengganti voice note untuk jemaat (multipart, tanpa batas durasi).
+ * Native: uri file rekaman; web: Blob (webm). `?vn=1` = app ini bisa memutar voice note.
  */
-export function uploadPrayerVoice(id: string, file: { uri: string; name: string; type: string; blob?: Blob }) {
+export function uploadPendoaVoice(id: string, file: { uri: string; name: string; type: string; blob?: Blob }) {
   const fd = new FormData();
   if (file.blob) fd.append('file', file.blob, file.name);
   else fd.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
-  return api.upload<Prayer>(`/admin/me/prayer/${id}/voice?vn=1`, fd);
+  return api.upload<AssignedPrayer>(`/admin/me/prayer/assigned/${id}/voice?vn=1`, fd);
 }
-export const deletePrayerVoice = (id: string) => api.delete<Prayer>(`/admin/me/prayer/${id}/voice?vn=1`);
+export const deletePendoaVoice = (id: string) => api.delete<AssignedPrayer>(`/admin/me/prayer/assigned/${id}/voice?vn=1`);
 
 // ── Resolusi ────────────────────────────────────────────────
 export const RESOLUSI_KATEGORI = [

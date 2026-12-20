@@ -2540,6 +2540,17 @@
     "privacy_link": "Atur siapa yang bisa melihat data Anda"
   },
   "doa": {
+    "voice_from_pendoa": "Voice note doa untuk Anda",
+    "voice_from_pendoa_short": "Dari pendoa",
+    "voice_pendoa_title": "Voice note doa untuk jemaat",
+    "voice_pendoa_desc": "Rekam doa Anda dengan suara — jemaat yang meminta doa bisa mendengarkannya di Els App. Tanpa batas durasi.",
+    "voice_pendoa_hint": "Ketuk untuk mulai merekam doa",
+    "voice_send": "Kirim voice note ke jemaat",
+    "voice_send_replace": "Kirim (ganti voice note sebelumnya)",
+    "voice_sent": "Voice note terkirim ke jemaat",
+    "voice_send_failed": "Voice note gagal dikirim. Coba lagi.",
+    "voice_sent_info": "Sudah terkirim — jemaat bisa mendengarkannya.",
+    "voice_remove_confirm": "Hapus voice note ini? Jemaat tidak bisa mendengarkannya lagi.",
     "title": "Doa",
     "subtitle": "Kirim pokok doa, tim ECC akan mendoakan Anda",
     "tab_mine": "Doa Saya",

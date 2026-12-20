@@ -136,12 +136,20 @@ export default function DoaDetailScreen() {
               <PrayerStatusBadge status={p.displayStatus} />
             </View>
             <Text className="text-[15px] text-neutral-900 leading-6">{p.isi}</Text>
-            {p.voiceNote ? <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} /> : null}
             {p.status !== 'BARU' ? <ChatButton jenis="DOA" refId={p.id} label={t('chat.with_tim_doa')} /> : null}
             <Text className="text-xs text-neutral-500">
               {t('doa.for')}: {untukLabel(t, p.untuk, p.untukNama)}
             </Text>
           </View>
+
+          {/* Voice note dari pendoa untuk saya (2.5.2) */}
+          {p.voiceNote ? (
+            <View className="bg-card rounded-2xl p-4 border border-neutral-100 gap-2">
+              <Text className="text-sm font-semibold text-neutral-800">{t('doa.voice_from_pendoa')}</Text>
+              <VoicePlayer uri={p.voiceNote.url} durasi={p.voiceNote.durasi} label={t('doa.voice_from_pendoa_short')} />
+              {p.voiceNoteAt ? <Text className="text-[11px] text-neutral-500">{fmtDate(p.voiceNoteAt, i18n.language, true)}</Text> : null}
+            </View>
+          ) : null}
 
           <View className="bg-card rounded-2xl p-4 border border-neutral-100 gap-2.5">
             <TimelineStep done label={t('doa.sent_at')} sub={fmtDate(p.createdAt, i18n.language, true)} />
