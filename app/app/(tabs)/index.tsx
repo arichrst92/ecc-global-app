@@ -142,8 +142,8 @@ function HomeScreenAuthenticated() {
         {/* Banner di paling atas → beri jarak status bar; header tidak menambah jarak lagi. */}
         <ViewingBanner safeTop />
 
-        {/* Header gradient */}
-        <View {...gx('bg-brand-500 pb-6 rounded-b-3xl')}>
+        {/* Header gradient — pb-10: kartu homecell menumpang 20 px (-mt-5) → jarak ±20 px dari kartu Cabang aktif */}
+        <View {...gx('bg-brand-500 pb-10 rounded-b-3xl')}>
           <SafeAreaView edges={bannerShown ? [] : ['top']}>
             <View className="flex-row items-center justify-between px-5 pt-4 pb-3">
               <View className="flex-row items-center gap-3 flex-1">
