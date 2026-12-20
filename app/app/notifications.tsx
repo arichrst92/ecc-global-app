@@ -99,6 +99,16 @@ function NotifIcon({ iconKey, color }: { iconKey: NotifIconKey; color: string })
   }
 }
 
+/**
+ * 2.5.2: kotak ikon bergradien + ikon putih. Warna pastel dari notifIconColors (bg-amber-50, …)
+ * → gradien warna yang sama (purple → violet, cyan → sky, orange → oranye brand).
+ */
+const SOLID: Record<string, string> = { purple: 'violet', cyan: 'sky', orange: 'brand' };
+function solidBg(bgClass: string): string {
+  const c = /bg-([a-z]+)-/.exec(bgClass)?.[1] ?? 'brand';
+  return `bg-${SOLID[c] ?? c}-500`;
+}
+
 /* ==============================================================
  * TIME AGO
  * ============================================================== */
@@ -203,11 +213,11 @@ export default function NotificationsScreen() {
           {hasUnread ? (
             <Pressable
               onPress={() => markAllRead.mutate()}
-              className="flex-row items-center gap-1.5 px-3 py-1.5"
+              {...gx('flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-500')}
               disabled={markAllRead.isPending}
             >
-              <CheckCheck size={14} color="#EA580C" />
-              <Text className="text-xs font-semibold text-brand-600">
+              <CheckCheck size={14} color="#FFFFFF" />
+              <Text className="text-xs font-semibold text-white" numberOfLines={1}>
                 {t('notifications.mark_all_read')}
               </Text>
             </Pressable>
@@ -294,10 +304,8 @@ function NotifRow({
           : 'bg-card border border-neutral-100'
       }`}
     >
-      <View
-        className={`w-10 h-10 rounded-xl ${colors.bgClass} items-center justify-center`}
-      >
-        <NotifIcon iconKey={iconKey} color={colors.fg} />
+      <View {...gx(`w-10 h-10 rounded-xl ${solidBg(colors.bgClass)} items-center justify-center`)}>
+        <NotifIcon iconKey={iconKey} color="#FFFFFF" />
       </View>
       <View className="flex-1 min-w-0">
         {item.type === 'ANNOUNCEMENT' ? (
