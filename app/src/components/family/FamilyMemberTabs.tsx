@@ -7,6 +7,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { gx } from '@/theme/gradient';
 
 export type FamilyTabPerson = { id: string; namaLengkap: string; fotoUrl: string | null; relasi?: string };
 
@@ -42,12 +43,15 @@ export function FamilyMemberTabs({
             onPress={() => onChange(it.id)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            className={`flex-row items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border ${
-              on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'
-            }`}
-            style={{ maxWidth: 180 }}
+            {...gx(
+              `flex-row items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`,
+              { maxWidth: 180 },
+            )}
           >
-            <Avatar name={it.id ? it.nama : me?.namaLengkap ?? it.nama} fotoUrl={it.fotoUrl} size={26} />
+            {/* Lingkar putih di chip terpilih supaya inisial oranye tidak menyatu dengan latar oranye. */}
+            <View className={on ? 'rounded-full border-2 border-white/80' : ''}>
+              <Avatar name={it.id ? it.nama : me?.namaLengkap ?? it.nama} fotoUrl={it.fotoUrl} size={on ? 24 : 26} gradient />
+            </View>
             <View className="min-w-0 flex-shrink">
               <Text className={`text-xs font-bold ${on ? 'text-white' : 'text-neutral-800'}`} numberOfLines={1}>
                 {it.nama}
