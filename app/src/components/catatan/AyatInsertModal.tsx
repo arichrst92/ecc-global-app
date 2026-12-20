@@ -16,6 +16,7 @@ import { bookName } from '@/utils/bibleNames';
 import { formatRef, parseBibleRef } from '@/utils/bibleRef';
 import type { AyatInsert } from '@/stores/catatanBridge.store';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export function AyatInsertModal({
   visible,
@@ -121,7 +122,7 @@ export function AyatInsertModal({
             <Pressable
               disabled={!preview?.text}
               onPress={() => insert(true)}
-              className={`flex-1 py-3 rounded-xl bg-brand-500 items-center ${preview?.text ? '' : 'opacity-40'}`}
+              {...gx(`flex-1 py-3 rounded-xl bg-brand-500 items-center ${preview?.text ? '' : 'opacity-40'}`)}
             >
               <Text className="text-sm font-semibold text-white">{t('catatan.ayat_insert_quote')}</Text>
             </Pressable>

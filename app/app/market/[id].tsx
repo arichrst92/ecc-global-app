@@ -266,7 +266,7 @@ export default function LocalMarketDetailScreen() {
                     <Pressable
                       key={f}
                       onPress={() => setFilter(f)}
-                      className={`px-3 py-1 rounded-full ${filter === f ? 'bg-brand-500' : 'bg-neutral-100'}`}
+                      {...gx(`px-3 py-1 rounded-full ${filter === f ? 'bg-brand-500' : 'bg-neutral-100'}`)}
                     >
                       <Text className={`text-xs font-semibold ${filter === f ? 'text-white' : 'text-neutral-600'}`}>
                         {f === 'ALL' ? t('market.filter_all') : f === 'JASA' ? t('katalog.jenis_jasa') : t('katalog.jenis_produk')}

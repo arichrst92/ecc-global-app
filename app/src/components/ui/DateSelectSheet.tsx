@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/Modal';
 import { SheetNavSpacer } from '@/components/ui/SheetNavSpacer';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 const ROW = 40;
 const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -47,8 +48,7 @@ function Column({
             key={it.key}
             disabled={it.disabled}
             onPress={() => onSelect(it.key)}
-            style={{ height: ROW }}
-            className={`items-center justify-center rounded-lg mx-1 ${on ? 'bg-brand-500' : ''}`}
+            {...gx(`items-center justify-center rounded-lg mx-1 ${on ? 'bg-brand-500' : ''}`, { height: ROW })}
           >
             <Text
               className={`text-[15px] ${on ? 'text-white font-bold' : it.disabled ? 'text-neutral-300' : 'text-neutral-800'}`}

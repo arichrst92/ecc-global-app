@@ -22,6 +22,7 @@ import { homecellKategoriLabel } from '@/utils/homecellSegmen';
 import { getCurrentCoords, LocationError, type Coords } from '@/utils/location';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export default function HomecellExploreScreen() {
   const { t } = useTranslation();
@@ -114,7 +115,7 @@ export default function HomecellExploreScreen() {
               <Pressable
                 key={k ?? 'all'}
                 onPress={() => setKategori(k)}
-                className={`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                {...gx(`px-3 py-1.5 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
               >
                 <Text className={`text-xs font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>
                   {k === null ? t('hcj.kategori_all') : homecellKategoriLabel(k)}

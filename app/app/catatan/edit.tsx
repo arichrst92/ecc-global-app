@@ -72,6 +72,7 @@ import { formatDateWithDay } from '@/utils/date';
 import { goBack } from '@/utils/nav';
 import { ApiError } from '@/types/api';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 const ymdLocal = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -453,7 +454,7 @@ export default function CatatanEditScreen() {
           <Pressable
             onPress={() => canSave && save.mutate()}
             disabled={!canSave}
-            className={`px-4 py-2 rounded-full bg-brand-500 ${canSave ? '' : 'opacity-40'}`}
+            {...gx(`px-4 py-2 rounded-full bg-brand-500 ${canSave ? '' : 'opacity-40'}`)}
           >
             {save.isPending ? (
               <ActivityIndicator size="small" color="#fff" />
@@ -604,14 +605,14 @@ export default function CatatanEditScreen() {
               onPress={pickImage}
               disabled={uploading}
               accessibilityLabel={t('catatan.img_title')}
-              className="flex-row items-center gap-1.5 px-3 h-10 rounded-lg bg-neutral-100"
+              {...gx('flex-row items-center gap-1.5 px-3 h-10 rounded-lg bg-violet-500')}
             >
-              {uploading ? <ActivityIndicator size="small" color="#EA580C" /> : <ImagePlus size={16} color={nc('#404040')} />}
-              <Text className="text-xs font-bold text-neutral-700">{t('catatan.tool_image')}</Text>
+              {uploading ? <ActivityIndicator size="small" color="#FFFFFF" /> : <ImagePlus size={16} color="#FFFFFF" />}
+              <Text className="text-xs font-bold text-white">{t('catatan.tool_image')}</Text>
             </Pressable>
-            <Pressable onPressIn={keep} onPress={() => setAyatOpen(true)} className="flex-row items-center gap-1.5 px-3 h-10 rounded-lg bg-brand-50">
-              <BookOpen size={16} color="#EA580C" />
-              <Text className="text-xs font-bold text-brand-700">{t('catatan.tool_ayat')}</Text>
+            <Pressable onPressIn={keep} onPress={() => setAyatOpen(true)} {...gx('flex-row items-center gap-1.5 px-3 h-10 rounded-lg bg-brand-500')}>
+              <BookOpen size={16} color="#FFFFFF" />
+              <Text className="text-xs font-bold text-white">{t('catatan.tool_ayat')}</Text>
             </Pressable>
           </ScrollView>
         </SafeAreaView>

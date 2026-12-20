@@ -23,6 +23,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { useAuthStore } from '@/stores/auth.store';
 import { ApiError } from '@/types/api';
 import { deleteFormFile, formFileUrl, uploadFormFile, uploadSignature, type FormField, type FormFile, type PickedFormFile } from '@/api/forms';
+import { gx } from '@/theme/gradient';
 
 export type FieldCtx = {
   formId: string;
@@ -113,7 +114,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      className={`px-3.5 py-2 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'} ${disabled ? 'opacity-60' : ''}`}
+      {...gx(`px-3.5 py-2 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'} ${disabled ? 'opacity-60' : ''}`)}
     >
       <Text className={`text-[13px] font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>{label}</Text>
     </Pressable>

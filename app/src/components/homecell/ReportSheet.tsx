@@ -14,6 +14,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createHomecellReportLink, type ReportPeriode } from '@/api/homecell';
 import { ApiError } from '@/types/api';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 const PERIODS: ReportPeriode[] = ['last_7d', 'this_week', 'last_week', 'last_30d', 'this_month', 'last_month', 'all'];
 
@@ -83,7 +84,7 @@ export function ReportSheet({
               <Pressable
                 key={p}
                 onPress={() => setPeriode(p)}
-                className={`px-3 py-2 rounded-full border ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                {...gx(`px-3 py-2 rounded-full border ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
               >
                 <Text className={`text-xs font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>{t(`hcj.period_${p}`)}</Text>
               </Pressable>
@@ -97,7 +98,7 @@ export function ReportSheet({
         <Pressable
           onPress={open}
           disabled={busy}
-          className="mt-4 flex-row items-center justify-center gap-2 py-3.5 rounded-2xl bg-brand-500"
+          {...gx('mt-4 flex-row items-center justify-center gap-2 py-3.5 rounded-2xl bg-brand-500')}
         >
           {busy ? <ActivityIndicator color="#fff" /> : <FileText size={18} color="#fff" />}
           <Text className="text-sm font-bold text-white">{t('hcj.report_open')}</Text>

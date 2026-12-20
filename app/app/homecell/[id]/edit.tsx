@@ -140,7 +140,7 @@ export default function EditHomecellScreen() {
                     <Pressable
                       key={o.label}
                       onPress={() => setKategori(o.v)}
-                      className={`flex-1 py-2.5 rounded-xl border items-center ${on ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                      {...gx(`flex-1 py-2.5 rounded-xl border items-center ${on ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
                     >
                       <Text className={`text-sm font-semibold ${on ? 'text-white' : 'text-neutral-700'}`}>{o.label}</Text>
                     </Pressable>

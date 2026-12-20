@@ -15,6 +15,7 @@ import { plainText } from '@/utils/catatanMarkdown';
 import { formatDateWithDay } from '@/utils/date';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export default function CatatanDetailScreen() {
   const { t, i18n } = useTranslation();
@@ -75,7 +76,7 @@ export default function CatatanDetailScreen() {
               </Pressable>
               <Pressable
                 onPress={() => router.push(`/catatan/edit?id=${n.id}` as never)}
-                className="ml-1 flex-row items-center gap-1.5 px-3 py-2 rounded-full bg-brand-500"
+                {...gx('ml-1 flex-row items-center gap-1.5 px-3 py-2 rounded-full bg-brand-500')}
               >
                 <Pencil size={14} color="#fff" />
                 <Text className="text-xs font-bold text-white">{t('common.edit')}</Text>

@@ -121,7 +121,7 @@ export default function CatatanListScreen() {
               <Pressable
                 key={f.v}
                 onPress={() => setFilter(f.v)}
-                className={`px-3.5 py-1.5 rounded-full border ${filter === f.v ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                {...gx(`px-3.5 py-1.5 rounded-full border ${filter === f.v ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
               >
                 <Text className={`text-xs font-semibold ${filter === f.v ? 'text-white' : 'text-neutral-700'}`}>{f.label}</Text>
               </Pressable>

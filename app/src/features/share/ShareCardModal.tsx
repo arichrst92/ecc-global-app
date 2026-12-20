@@ -22,6 +22,7 @@ import * as Clipboard from 'expo-clipboard';
 import { reportError } from '@/services/errorReporting';
 import { nc } from '@/theme/ThemeRoot';
 import { CardCtx, type ShareTheme } from './cards';
+import { gx } from '@/theme/gradient';
 
 type Props = {
   visible: boolean;
@@ -152,7 +153,7 @@ export function ShareCardModal({ visible, onClose, caption, renderCard, themes =
                   <Pressable
                     key={th}
                     onPress={() => setTheme(th)}
-                    className={`px-3 py-1.5 rounded-full border ${theme === th ? 'bg-brand-500 border-brand-500' : 'bg-card border-neutral-200'}`}
+                    {...gx(`px-3 py-1.5 rounded-full border ${theme === th ? 'bg-brand-500 border-transparent' : 'bg-card border-neutral-200'}`)}
                   >
                     <Text className={`text-xs font-semibold ${theme === th ? 'text-white' : 'text-neutral-700'}`}>{t(`sharecard.theme_${th}`)}</Text>
                   </Pressable>
@@ -168,7 +169,7 @@ export function ShareCardModal({ visible, onClose, caption, renderCard, themes =
               <Pressable
                 onPress={shareImage}
                 disabled={!ready}
-                className={`flex-row items-center justify-center gap-2 py-3.5 rounded-2xl ${ready ? 'bg-brand-500' : 'bg-neutral-200'}`}
+                {...gx(`flex-row items-center justify-center gap-2 py-3.5 rounded-2xl ${ready ? 'bg-brand-500' : 'bg-neutral-200'}`)}
               >
                 {busy === 'share' || pending > 0 ? <ActivityIndicator color="#fff" /> : <ImageIcon size={18} color="#fff" />}
                 <Text className="text-sm font-bold text-white">{t('sharecard.share_image')}</Text>
