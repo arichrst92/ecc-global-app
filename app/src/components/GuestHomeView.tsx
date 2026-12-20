@@ -5,20 +5,17 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
-  CalendarDays,
   ChevronRight,
   Globe,
   Heart,
   MapPin,
-  Newspaper,
-  Sparkles,
   Users,
 } from 'lucide-react-native';
 
 import { GuestModeBanner } from '@/components/GuestModeBanner';
-import { SafeImage } from '@/components/ui/SafeImage';
+import { HomeEventCard, HomeNewsRow, HomeRenunganCard, HomeSection, SkeletonCard } from '@/components/home/HomeContentCards';
+import { useNowTick } from '@/hooks/useNowTick';
 import { usePublicEvents, usePublicNews, usePublicRenungan } from '@/hooks/usePublicGuest';
-import { formatDate } from '@/utils/date';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 
@@ -36,7 +33,8 @@ export function GuestHomeView() {
   const eventsQuery = usePublicEvents(null);
   const newsQuery = usePublicNews({ limit: 3 });
   const renunganQuery = usePublicRenungan({ limit: 1 });
-  const upcomingEvents = (eventsQuery.data?.data ?? []).slice(0, 3);
+  const upcomingEvents = (eventsQuery.data?.data ?? []).slice(0, 5);
+  const now = useNowTick();
   const latestNews = newsQuery.data?.data ?? [];
   const latestRenungan = renunganQuery.data?.data[0];
 
@@ -67,8 +65,8 @@ export function GuestHomeView() {
         {/* About ECC */}
         <View className="bg-card rounded-2xl p-5 border border-neutral-100 mt-2">
           <View className="flex-row items-center gap-2 mb-3">
-            <View className="w-8 h-8 rounded-xl bg-brand-50 items-center justify-center">
-              <Heart size={16} color="#EA580C" />
+            <View {...gx('w-8 h-8 rounded-xl bg-brand-500 items-center justify-center')}>
+              <Heart size={16} color="#FFFFFF" />
             </View>
             <Text className="text-sm font-bold text-neutral-900">
               {t('guest.about_title')}
@@ -94,132 +92,46 @@ export function GuestHomeView() {
           <ChevronRight size={16} color={nc('#A3A3A3')} />
         </Pressable>
 
-        {/* Renungan Hari Ini */}
-        {latestRenungan ? (
-          <Pressable
-            onPress={() => router.push(`/content/renungan/${latestRenungan.slug}` as never)}
-            className="bg-card rounded-2xl p-4 border border-neutral-100 mt-3"
-          >
-            <View className="flex-row items-center gap-2 mb-2">
-              <View className="w-8 h-8 rounded-xl bg-amber-50 items-center justify-center">
-                <Sparkles size={16} color="#D97706" />
+        {/* Renungan · Event · News — kartu sama dengan Beranda jemaat (2.5.2, HomeContentCards) */}
+        <View style={{ marginHorizontal: -20 }}>
+          {latestRenungan ? (
+            <HomeSection title={t('home.today_devotional')} onSeeAll={() => router.push('/content?tab=renungan' as never)}>
+              <HomeRenunganCard r={latestRenungan} onPress={() => router.push(`/content/renungan/${latestRenungan.slug}` as never)} />
+            </HomeSection>
+          ) : renunganQuery.isPending ? (
+            <HomeSection title={t('home.today_devotional')}>
+              <SkeletonCard height={140} />
+            </HomeSection>
+          ) : null}
+
+          {eventsQuery.isPending ? (
+            <HomeSection title={t('home.upcoming_events')}>
+              <SkeletonCard height={140} />
+            </HomeSection>
+          ) : upcomingEvents.length > 0 ? (
+            <HomeSection title={t('home.upcoming_events')} onSeeAll={() => router.push('/(tabs)/event' as never)}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 5, alignItems: 'stretch' }}>
+                {upcomingEvents.map((ev) => (
+                  <HomeEventCard key={ev.id} e={ev} now={now} lang={i18n.language} onPress={() => router.push(`/event/${ev.slug}` as never)} />
+                ))}
+              </ScrollView>
+            </HomeSection>
+          ) : null}
+
+          {newsQuery.isPending ? (
+            <HomeSection title={t('home.latest_news')}>
+              <SkeletonCard height={80} />
+            </HomeSection>
+          ) : latestNews.length > 0 ? (
+            <HomeSection title={t('home.latest_news')} onSeeAll={() => router.push('/content?tab=news' as never)}>
+              <View className="gap-2.5">
+                {latestNews.map((n) => (
+                  <HomeNewsRow key={n.id} n={n} onPress={() => router.push(`/content/news/${n.slug}` as never)} />
+                ))}
               </View>
-              <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider flex-1">
-                {t('home.today_devotional')}
-              </Text>
-              <ChevronRight size={14} color={nc('#A3A3A3')} />
-            </View>
-            <Text className="text-base font-bold text-neutral-900" numberOfLines={2}>
-              {latestRenungan.judul}
-            </Text>
-            {latestRenungan.ayatAlkitab ? (
-              <Text className="text-xs text-brand-600 font-semibold mt-1">
-                {latestRenungan.ayatAlkitab}
-              </Text>
-            ) : null}
-            {latestRenungan.ringkasan ? (
-              <Text className="text-sm text-neutral-600 mt-2 leading-relaxed" numberOfLines={3}>
-                {latestRenungan.ringkasan}
-              </Text>
-            ) : null}
-          </Pressable>
-        ) : null}
-
-        {/* News preview */}
-        {latestNews.length > 0 ? (
-          <>
-            <View className="flex-row items-center justify-between mt-5 mb-2">
-              <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
-                {t('home.latest_news')}
-              </Text>
-              <Pressable
-                onPress={() => router.push('/content?tab=news' as never)}
-                className="flex-row items-center gap-0.5"
-              >
-                <Text className="text-xs text-brand-600 font-semibold">{t('home.see_all')}</Text>
-                <ChevronRight size={12} color="#EA580C" />
-              </Pressable>
-            </View>
-            <View className="gap-2">
-              {latestNews.map((n) => (
-                <Pressable
-                  key={n.id}
-                  onPress={() => router.push(`/content/news/${n.slug}` as never)}
-                  className="bg-card rounded-2xl border border-neutral-100 overflow-hidden flex-row"
-                >
-                  <SafeImage
-                    uri={n.heroImageUrl}
-                    style={{ width: 96, height: 96 }}
-                    resizeMode="cover"
-                  />
-                  <View className="flex-1 p-3 justify-center">
-                    <Text
-                      className="text-sm font-semibold text-neutral-900"
-                      numberOfLines={2}
-                    >
-                      {n.judul}
-                    </Text>
-                    <View className="flex-row items-center gap-1 mt-1">
-                      <Newspaper size={11} color={nc('#737373')} />
-                      <Text className="text-[11px] text-neutral-500">
-                        {formatDate(n.tanggal, i18n.language)}
-                      </Text>
-                    </View>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-          </>
-        ) : null}
-
-        {/* Upcoming events preview */}
-        {upcomingEvents.length > 0 ? (
-          <>
-            <View className="flex-row items-center justify-between mt-5 mb-2">
-              <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
-                {t('home.upcoming_events')}
-              </Text>
-              <Pressable
-                onPress={() => router.push('/(tabs)/event' as never)}
-                className="flex-row items-center gap-0.5"
-              >
-                <Text className="text-xs text-brand-600 font-semibold">
-                  {t('home.see_all')}
-                </Text>
-                <ChevronRight size={12} color="#EA580C" />
-              </Pressable>
-            </View>
-            <View className="gap-2">
-              {upcomingEvents.map((ev) => (
-                <Pressable
-                  key={ev.id}
-                  onPress={() => router.push(`/event/${ev.slug}` as never)}
-                  className="bg-card rounded-2xl border border-neutral-100 overflow-hidden flex-row"
-                >
-                  <SafeImage
-                    uri={ev.heroImageUrl}
-                    style={{ width: 96, height: 96 }}
-                    resizeMode="cover"
-                  />
-                  <View className="flex-1 p-3 justify-center">
-                    <Text
-                      className="text-sm font-semibold text-neutral-900"
-                      numberOfLines={2}
-                    >
-                      {ev.judul}
-                    </Text>
-                    <View className="flex-row items-center gap-1 mt-1">
-                      <CalendarDays size={11} color={nc('#737373')} />
-                      <Text className="text-[11px] text-neutral-500">
-                        {formatDate(ev.tanggalMulai, i18n.language)}
-                      </Text>
-                    </View>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-          </>
-        ) : null}
+            </HomeSection>
+          ) : null}
+        </View>
 
         {/* Links */}
         <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider mt-5 mb-2">
@@ -230,8 +142,8 @@ export function GuestHomeView() {
             onPress={() => router.push('/bible' as never)}
             className="p-4 flex-row items-center gap-3"
           >
-            <View className="w-10 h-10 rounded-xl bg-blue-50 items-center justify-center">
-              <BookOpen size={18} color="#2563EB" />
+            <View {...gx('w-10 h-10 rounded-xl bg-blue-500 items-center justify-center')}>
+              <BookOpen size={18} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-medium text-neutral-900">
@@ -244,8 +156,8 @@ export function GuestHomeView() {
             onPress={() => router.push('/branch-list' as never)}
             className="p-4 flex-row items-center gap-3"
           >
-            <View className="w-10 h-10 rounded-xl bg-emerald-50 items-center justify-center">
-              <MapPin size={18} color="#059669" />
+            <View {...gx('w-10 h-10 rounded-xl bg-emerald-500 items-center justify-center')}>
+              <MapPin size={18} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-medium text-neutral-900">
@@ -260,8 +172,8 @@ export function GuestHomeView() {
             onPress={() => Linking.openURL('https://eccchurch.global')}
             className="p-4 flex-row items-center gap-3"
           >
-            <View className="w-10 h-10 rounded-xl bg-neutral-50 items-center justify-center">
-              <Globe size={18} color={nc('#737373')} />
+            <View {...gx('w-10 h-10 rounded-xl bg-neutral-500 items-center justify-center')}>
+              <Globe size={18} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-medium text-neutral-900">Website</Text>

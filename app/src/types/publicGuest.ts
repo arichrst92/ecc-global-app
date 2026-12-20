@@ -141,6 +141,8 @@ export type PublicRenunganItem = {
   ayatAlkitab: string | null;
   tanggal: string;
   author: { namaLengkap: string } | null;
+  /** Server mengirim gambar renungan (kartu Beranda tamu sama dengan jemaat, 2.5.2). */
+  heroImageUrl?: string | null;
 };
 
 export type PublicRenunganResponse = {

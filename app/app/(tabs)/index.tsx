@@ -4,12 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import type { EventListItem } from '@/types/event';
-import { CalendarDays, CheckCircle2, Church, Clock, MapPin, QrCode, ChevronRight, Video } from 'lucide-react-native';
+import { CheckCircle2, Church, Clock, MapPin, QrCode, ChevronRight, Video } from 'lucide-react-native';
 
 import { MinistryIcon } from '@/components/ministry/MinistryIcon';
 import { Avatar } from '@/components/ui/Avatar';
-import { HeroImage } from '@/components/ui/HeroImage';
 import { BranchChip } from '@/components/branch/BranchChip';
 import { GuestHomeView } from '@/components/GuestHomeView';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -18,6 +16,7 @@ import { ContactHint } from '@/components/profile/ContactHint';
 import { ScannerHeaderButton } from '@/components/home/ScannerHeaderButton';
 import { NowPlayingCard } from '@/components/worship/NowPlayingCard';
 import { HomecellSpotlight } from '@/components/home/HomecellSpotlight';
+import { HomeEventCard, HomeNewsRow, HomeRenunganCard, HomeSection, SkeletonCard } from '@/components/home/HomeContentCards';
 import { BranchSwitcherSheet } from '@/components/branch/BranchSwitcherSheet';
 import { useViewingBranch } from '@/hooks/useViewingBranch';
 import { ViewingBanner } from '@/components/branch/ViewingBanner';
@@ -35,18 +34,14 @@ import { cabangCity, formatScheduleWithZone, venueToLocal, ymdInTz , selfCheckin
 
 import { getStreamLink } from '@/utils/ibadahOnline';
 import { OccupancyBar } from '@/components/ibadah/OccupancyBar';
-import { QuotaBar } from '@/components/ui/QuotaBar';
 import type { MyEventDuty, MyMinistryAssignment } from '@/types/ministrySchedule';
 import { tugasText } from '@/api/ministry';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { useNowTick } from '@/hooks/useNowTick';
-import { eventCount } from '@/utils/eventCount';
 import { HeroStatusBar, useHeroScroll } from '@/components/ui/HeroStatusBar';
 
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
-import { eventPriceLabel, eventPriceTone } from '@/utils/eventPrice';
-import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 
 export default function HomeScreen() {
   // Guard di luar — supaya rules-of-hooks tidak violated. Dengan branching di
@@ -219,44 +214,25 @@ function HomeScreenAuthenticated() {
 
         {/* Renungan hari ini — tidak ada renungan hari ini → section disembunyikan */}
         {renungan || renunganQuery.isPending ? (
-        <Section
+        <HomeSection
           title={t('home.today_devotional')}
           onSeeAll={() => router.push('/content?tab=renungan')}
         >
           {renungan ? (
-            <Pressable
-              className="bg-card rounded-2xl overflow-hidden border border-neutral-100"
-              onPress={() => router.push(`/content/renungan/${renungan.slug || renungan.id}`)}
-            >
-              {/* Fit-to-width: tinggi proporsional sesuai aspect rasio asli image */}
-              <HeroImage
-                url={renungan.heroImageUrl}
-                fallbackEmoji="📖"
-                emojiSize={36}
-                fitToWidth
-              />
-              <View className="p-3.5">
-                <Text className="font-bold text-neutral-900" numberOfLines={1}>
-                  {renungan.judul}
-                </Text>
-                <Text className="text-sm text-neutral-500 mt-1" numberOfLines={2}>
-                  {renungan.ringkasan}
-                </Text>
-              </View>
-            </Pressable>
+            <HomeRenunganCard r={renungan} onPress={() => router.push(`/content/renungan/${renungan.slug || renungan.id}`)} />
           ) : (
             <SkeletonCard height={140} />
           )}
-        </Section>
+        </HomeSection>
         ) : null}
 
         {/* Upcoming Events — hide section entirely kalau ga ada event */}
         {eventsQuery.isPending ? (
-          <Section title={t('home.upcoming_events')}>
+          <HomeSection title={t('home.upcoming_events')}>
             <SkeletonCard height={140} />
-          </Section>
+          </HomeSection>
         ) : (eventsQuery.data?.length ?? 0) === 0 ? null : (
-          <Section
+          <HomeSection
             title={t('home.upcoming_events')}
             onSeeAll={() => router.push('/(tabs)/event')}
           >
@@ -275,11 +251,11 @@ function HomeScreenAuthenticated() {
                 />
               ))}
             </ScrollView>
-          </Section>
+          </HomeSection>
         )}
 
         {/* Latest News */}
-        <Section
+        <HomeSection
           title={t('home.latest_news')}
           onSeeAll={() => router.push('/content?tab=news')}
         >
@@ -293,40 +269,18 @@ function HomeScreenAuthenticated() {
           ) : (
             <View className="gap-2.5">
               {news.map((n) => (
-                <Pressable
-                  key={n.id}
-                  className="bg-card rounded-2xl p-3 flex-row items-center gap-3 border border-neutral-100"
-                  onPress={() => router.push(`/content/news/${n.slug || n.id}`)}
-                >
-                  {/* Ikuti rasio asli gambar (lebar tetap, tinggi menyesuaikan; poster potret dibatasi). */}
-                  <HeroImage
-                    url={n.heroImageUrl}
-                    fallbackEmoji="📰"
-                    emojiSize={22}
-                    fitToWidth
-                    minAspect={3 / 4}
-                    className="w-24 rounded-xl overflow-hidden"
-                  />
-                  <View className="flex-1">
-                    <Text className="font-semibold text-sm text-neutral-900" numberOfLines={1}>
-                      {n.judul}
-                    </Text>
-                    <Text className="text-xs text-neutral-500 mt-0.5" numberOfLines={2}>
-                      {n.ringkasan}
-                    </Text>
-                  </View>
-                </Pressable>
+                <HomeNewsRow key={n.id} n={n} onPress={() => router.push(`/content/news/${n.slug || n.id}`)} />
               ))}
             </View>
           )}
-        </Section>
+        </HomeSection>
 
         {/* Pelayanan Saya — "Ministry Schedule/Roster" widget, per
             docs/backend-request-ministry-schedule-roster.md. BE endpoint
             belum di-deploy; myScheduleQuery gracefully resolve ke [] kalau
             404, jadi widget hide entirely (silent) sampai BE ready. */}
         {myUpcomingSchedule.length > 0 ? (
-          <Section title={t('ministry.my_schedule_title')}>
+          <HomeSection title={t('ministry.my_schedule_title')}>
             <View className="bg-card rounded-2xl border border-neutral-100 overflow-hidden">
               <View className="px-3.5 pt-3 pb-1 flex-row items-center justify-between">
                 <Text className="text-xs text-neutral-500">
@@ -349,7 +303,7 @@ function HomeScreenAuthenticated() {
                 />
               ))}
             </View>
-          </Section>
+          </HomeSection>
         ) : null}
       </ScrollView>
       <HeroStatusBar scrolled={hero.scrolled} />
@@ -359,40 +313,7 @@ function HomeScreenAuthenticated() {
   );
 }
 
-function Section({
-  title,
-  onSeeAll,
-  children,
-}: {
-  title: string;
-  onSeeAll?: () => void;
-  children: React.ReactNode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View className="px-5 mt-5">
-      <View className="flex-row items-center justify-between mb-2.5">
-        <Text className="font-bold text-neutral-900">{title}</Text>
-        {onSeeAll ? (
-          <Pressable onPress={onSeeAll} className="flex-row items-center gap-0.5">
-            <Text className="text-xs text-brand-600 font-semibold">{t('home.see_all')}</Text>
-            <ChevronRight size={14} color="#EA580C" />
-          </Pressable>
-        ) : null}
-      </View>
-      {children}
-    </View>
-  );
-}
 
-function SkeletonCard({ height }: { height: number }) {
-  return (
-    <View
-      className="bg-neutral-100 rounded-2xl"
-      style={{ height }}
-    />
-  );
-}
 
 /**
  * Card untuk satu ibadah occurrence di "Ibadah Hari Ini". Each card own
@@ -608,99 +529,4 @@ function MyScheduleRow({
 }
 
 
-/**
- * Status saya di kartu event Beranda (server ≥ 2026-11 mengirim `myStatus`).
- * Menempel di bawah kartu (mt-auto) — 1 baris. Event sukarela tanpa partisipasi → ajakan memberi.
- */
-/**
- * Kartu event di Beranda (geser horizontal). Tata letak tetap supaya rapi &
- * tidak ada teks bertumpuk di HP mana pun:
- *  - gambar mengikuti rasio asli (tidak terpotong); poster potret dibatasi 4:5, tampil utuh di atas latar buram;
- *  - judul selalu memakan 2 baris (kartu sejajar);
- *  - baris info ber-ikon (tanggal, lokasi) dengan tinggi baris eksplisit;
- *  - flag harga di pojok kanan atas gambar; kuota satu baris + bar; batas pendaftaran singkat.
- */
-function HomeEventCard({ e, now, lang, onPress }: { e: EventListItem; now: number; lang: string; onPress: () => void }) {
-  const { t } = useTranslation();
-  // Warna & label sama dengan daftar/detail event (utils/eventPrice).
-  const priceText = eventPriceLabel(e, t);
-  const tone = eventPriceTone(e.tipeBayar);
-  const jadwal = formatScheduleWithZone({
-    ymd: ymdInTz(e.tanggalMulai, e.cabang?.timezone),
-    endYmd: ymdInTz(e.tanggalSelesai, e.cabang?.timezone),
-    start: e.jamMulai,
-    end: e.jamSelesai,
-    tz: e.cabang?.timezone,
-    city: cabangCity(e.cabang?.nama),
-    lang,
-  });
-  const lokasi = e.lokasi?.trim() && e.lokasi.trim() !== '-' ? e.lokasi.trim() : null;
-  const shown = e.quotaPeserta ? eventCount(e, now) : null;
-  return (
-    <Pressable
-      onPress={onPress}
-      className="w-60 bg-card rounded-2xl overflow-hidden border border-neutral-100 active:opacity-80"
-      accessibilityRole="button"
-      accessibilityLabel={e.judul}
-    >
-      <View>
-        {/* Rasio asli gambar (tidak terpotong); poster potret dibatasi 4:5 dan tampil utuh. */}
-        <HeroImage url={e.heroImageUrl} fallbackEmoji="🎉" emojiSize={40} fitToWidth minAspect={4 / 5} style={{ width: '100%' }} />
-        {/* Flag harga Gratis / Sukarela / Rp… di pojok kanan atas gambar */}
-        <View
-          className={`absolute top-2 right-2 px-2.5 py-1 rounded-full ${tone.soft}`}
-          style={{ shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2, maxWidth: '70%' }}
-        >
-          <Text className={`text-[11px] leading-4 font-bold ${tone.text}`} numberOfLines={1}>
-            {priceText}
-          </Text>
-        </View>
-      </View>
-      <View className="p-3 flex-1">
-        {/* Judul — selalu setinggi 2 baris supaya semua kartu sejajar */}
-        <Text className="font-semibold text-sm leading-5 text-neutral-900" numberOfLines={2} style={{ minHeight: 40 }}>
-          {e.judul}
-        </Text>
-
-        <View className="mt-2 gap-1">
-          <View className="flex-row items-start gap-1.5">
-            <CalendarDays size={12} color={nc('#A3A3A3')} style={{ marginTop: 2 }} />
-            <Text className="flex-1 text-[11px] leading-4 text-neutral-600" numberOfLines={2}>
-              {jadwal}
-            </Text>
-          </View>
-          {lokasi ? (
-            <View className="flex-row items-start gap-1.5">
-              <MapPin size={12} color={nc('#A3A3A3')} style={{ marginTop: 2 }} />
-              <Text className="flex-1 text-[11px] leading-4 text-neutral-600" numberOfLines={1}>
-                {lokasi}
-              </Text>
-            </View>
-          ) : null}
-          {/* Event sukarela: ringkasan singkat (kartu tidak kosong). */}
-          {e.tipeBayar === 'NOMINAL_BEBAS' && e.ringkasan?.trim() ? (
-            <Text className="text-[11px] leading-4 text-neutral-500" numberOfLines={2}>
-              {e.ringkasan.trim()}
-            </Text>
-          ) : null}
-        </View>
-
-        {shown && e.quotaPeserta ? (
-          // Sebelum check-in dibuka → terdaftar; sesudahnya → hadir. Angka sejajar bar.
-          <QuotaBar
-            className="mt-2"
-            count={shown.count}
-            total={e.quotaPeserta}
-            attending={shown.attending}
-            label={t(shown.attending ? 'event.quota_attending' : 'event.quota_registered', { count: shown.count, quota: e.quotaPeserta })}
-            barClass={shown.count >= e.quotaPeserta ? 'bg-red-500' : 'bg-brand-500'}
-          />
-        ) : null}
-        {e.tipeBayar === 'NOMINAL_BEBAS' ? null : (
-          <DeadlineCountdown closesAt={e.registrationClosesAt} kind="event" compact short className="mt-2" />
-        )}
-      </View>
-    </Pressable>
-  );
-}
 
