@@ -3883,6 +3883,10 @@
     "group_CHAT_sub": "Room & conversation messages"
   },
   "chat": {
+    "file_open": "tap to open",
+    "file": "Document",
+    "limit_file": "PDF, Word, Excel, PowerPoint, text, ZIP · max {{max}} MB",
+    "attach_file": "File / document",
     "clear": "Delete chat",
     "clear_title": "Delete this chat?",
     "clear_body": "The conversation history with {{name}} is removed for you only — the other side still sees it. It reappears when there is a new message.",

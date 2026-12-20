@@ -9,7 +9,7 @@ import { env } from '@/config/env';
 const B = '/admin/me/chat';
 
 export type ChatJenis = 'HOMECELL' | 'PELAYANAN' | 'PELAYANAN_GLOBAL' | 'GROUP' | 'ADMIN' | 'KELUARGA' | 'DM' | 'KONSELING' | 'DOA' | 'KABAR' | 'TANYA_PIC' | 'FEEDBACK';
-export type ChatConfig = { enabled: boolean; maxImageMb: number; maxVoiceMb: number; unread: number };
+export type ChatConfig = { enabled: boolean; maxImageMb: number; maxVoiceMb: number; maxFileMb?: number; unread: number };
 export type ChatRoomRow = {
   id: string;
   jenis: ChatJenis;
@@ -30,13 +30,14 @@ export type ChatRoomRow = {
 export type ChatMessage = {
   id: string;
   roomId: string;
-  jenis: 'TEKS' | 'GAMBAR' | 'VOICE' | 'SISTEM';
+  jenis: 'TEKS' | 'GAMBAR' | 'VOICE' | 'FILE' | 'SISTEM';
   isi: string | null;
   deleted: boolean;
   self: boolean;
   viaPortal: boolean;
   sender: { id: string | null; nama: string; fotoUrl: string | null; cabang: string | null; peran: string | null; anonim: boolean } | null;
-  file: { url: string; thumbUrl: string | null; mime: string | null; size: number | null; durasi: number | null; width: number | null; height: number | null } | null;
+  /** `nama` = nama asli dokumen (jenis FILE, 2.5.2). */
+  file: { url: string; thumbUrl: string | null; nama?: string | null; mime: string | null; size: number | null; durasi: number | null; width: number | null; height: number | null } | null;
   mentions: string[];
   replyTo: { id: string; nama: string; cuplikan: string } | null;
   pinned: boolean;
@@ -76,7 +77,7 @@ export const getChatMessages = (id: string, before?: string | null) =>
     meta: { hasMore: boolean };
   }>;
 export const sendChatText = (id: string, body: { isi: string; replyToId?: string | null; mentions?: string[] }) => api.post<ChatMessage>(`${B}/rooms/${id}/messages`, body);
-export function sendChatFile(id: string, jenis: 'GAMBAR' | 'VOICE', file: { uri: string; name: string; type: string; blob?: Blob }, extra?: { isi?: string; replyToId?: string | null }) {
+export function sendChatFile(id: string, jenis: 'GAMBAR' | 'VOICE' | 'FILE', file: { uri: string; name: string; type: string; blob?: Blob }, extra?: { isi?: string; replyToId?: string | null }) {
   const fd = new FormData();
   fd.append('jenis', jenis);
   if (extra?.isi) fd.append('isi', extra.isi);

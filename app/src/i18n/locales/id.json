@@ -3877,6 +3877,10 @@
     "group_CHAT_sub": "Pesan ruang & percakapan"
   },
   "chat": {
+    "file_open": "ketuk untuk membuka",
+    "file": "Dokumen",
+    "limit_file": "PDF, Word, Excel, PowerPoint, teks, ZIP · maks {{max}} MB",
+    "attach_file": "File / dokumen",
     "clear": "Hapus chat",
     "clear_title": "Hapus chat ini?",
     "clear_body": "Riwayat percakapan dengan {{name}} dihapus dari HP Anda saja — pihak lain tetap melihatnya. Percakapan muncul lagi bila ada pesan baru.",

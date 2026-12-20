@@ -10,10 +10,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import { ArrowLeft, BellOff, Camera, Check, Copy, Flag, Image as ImageIcon, Lock, Mic, Pencil, Pin, Play, Reply, Send, Trash2, Users, X } from 'lucide-react-native';
+import { ArrowLeft, BellOff, Camera, Check, Copy, FileText, Flag, Image as ImageIcon, Lock, Mic, Paperclip, Pencil, Pin, Play, Reply, Send, Trash2, Users, X } from 'lucide-react-native';
 
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { Avatar } from '@/components/ui/Avatar';
@@ -63,6 +64,23 @@ function editedLabel(iso: string, lang: string) {
   if (d.toDateString() === new Date().toDateString()) return time;
   return `${d.toLocaleDateString(loc(lang), { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })} ${time}`;
 }
+/** Jenis dokumen yang boleh dilampirkan (sama dengan server). */
+const DOC_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.oasis.opendocument.text',
+  'application/vnd.oasis.opendocument.spreadsheet',
+  'application/vnd.oasis.opendocument.presentation',
+  'application/rtf',
+  'text/plain',
+  'text/csv',
+  'application/zip',
+];
 const mbLabel = (bytes: number) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`;
 
 export default function ChatRoomScreen() {
@@ -227,6 +245,28 @@ export default function ChatRoomScreen() {
     }
   };
 
+  // ---------------- dokumen (2.5.2): PDF, Office, teks, CSV, ZIP — maks 20 MB
+  const maxFile = (cfg.data?.maxFileMb ?? 20) * 1048576;
+  const pickDoc = async () => {
+    setAttach(false);
+    const r = await DocumentPicker.getDocumentAsync({ type: DOC_TYPES, copyToCacheDirectory: true, multiple: false }).catch(() => null);
+    if (!r || r.canceled || !r.assets?.[0]) return;
+    const a = r.assets[0];
+    if (a.size && a.size > maxFile) return show(t('chat.too_big', { name: a.name, size: mbLabel(a.size), max: cfg.data?.maxFileMb ?? 20 }), 'error');
+    const replyToId = reply?.id ?? null;
+    setReply(null);
+    setUploading((n) => n + 1);
+    try {
+      const type = a.mimeType ?? 'application/octet-stream';
+      const file = Platform.OS === 'web' && a.file ? { uri: a.uri, name: a.name, type, blob: a.file as Blob } : { uri: a.uri, name: a.name, type };
+      upsert(await sendChatFile(id, 'FILE', file, { replyToId }));
+    } catch (e) {
+      show(errText(e), 'error');
+    } finally {
+      setUploading((n) => Math.max(0, n - 1));
+    }
+  };
+
   // ---------------- voice note (tanpa batas durasi; hanya ukuran file)
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64000 });
   const rs = useAudioRecorderState(recorder, 500);
@@ -358,7 +398,7 @@ export default function ChatRoomScreen() {
                 <Pin size={12} color="#C2410C" />
                 <Text className="flex-1 text-[11.5px] text-neutral-800" numberOfLines={1}>
                   <Text className="font-bold">{p.sender?.nama}: </Text>
-                  {p.isi ?? (p.jenis === 'GAMBAR' ? t('chat.image') : t('chat.voice_note'))}
+                  {p.isi ?? (p.jenis === 'GAMBAR' ? t('chat.image') : p.jenis === 'FILE' ? (p.file?.nama ?? t('chat.file')) : t('chat.voice_note'))}
                 </Text>
               </View>
             ))}
@@ -466,7 +506,7 @@ export default function ChatRoomScreen() {
                 <Reply size={13} color={nc('#525252')} />
                 <Text className="flex-1 text-[11.5px] text-neutral-700" numberOfLines={1}>
                   <Text className="font-bold">{reply.sender?.nama}: </Text>
-                  {reply.isi ?? (reply.jenis === 'GAMBAR' ? t('chat.image') : t('chat.voice_note'))}
+                  {reply.isi ?? (reply.jenis === 'GAMBAR' ? t('chat.image') : reply.jenis === 'FILE' ? (reply.file?.nama ?? t('chat.file')) : t('chat.voice_note'))}
                 </Text>
                 <Pressable onPress={() => setReply(null)} hitSlop={8}>
                   <X size={14} color={nc('#737373')} />
@@ -526,6 +566,7 @@ export default function ChatRoomScreen() {
         <Sheet onClose={() => setAttach(false)} title={t('chat.attach')}>
           <SheetRow icon={<ImageIcon size={18} color="#fff" />} title={t('chat.from_gallery')} sub={t('chat.limit_image', { max: cfg.data?.maxImageMb ?? 10 })} onPress={() => void pickImage(false)} />
           {Platform.OS !== 'web' ? <SheetRow icon={<Camera size={18} color="#fff" />} title={t('chat.take_photo')} sub={t('chat.limit_image_one', { max: cfg.data?.maxImageMb ?? 10 })} onPress={() => void pickImage(true)} /> : null}
+          <SheetRow icon={<Paperclip size={18} color="#fff" />} title={t('chat.attach_file')} sub={t('chat.limit_file', { max: cfg.data?.maxFileMb ?? 20 })} onPress={() => void pickDoc()} />
           <SheetRow
             icon={<Mic size={18} color="#fff" />}
             title={t('chat.voice')}
@@ -720,6 +761,28 @@ function Bubble({
                   </Pressable>
                 )}
               </View>
+            ) : null}
+            {m.file && m.jenis === 'FILE' ? (
+              <Pressable
+                onPress={() => void WebBrowser.openBrowserAsync(chatFileUrl(m.file!.url)).catch(() => {})}
+                onLongPress={onLong}
+                accessibilityRole="link"
+                accessibilityLabel={m.file.nama ?? t('chat.file')}
+                className={`flex-row items-center gap-2.5 rounded-xl px-2.5 py-2 ${m.isi ? 'mb-1' : ''} ${me ? 'bg-white/15' : 'bg-neutral-50 border border-neutral-100'}`}
+                style={{ width: 230, maxWidth: '100%' }}
+              >
+                <View {...gx(`w-9 h-9 rounded-lg items-center justify-center ${me ? 'bg-white/25' : 'bg-brand-500'}`)}>
+                  <FileText size={17} color="#fff" />
+                </View>
+                <View className="flex-1 min-w-0">
+                  <Text className={`text-[13px] font-semibold ${me ? 'text-white' : 'text-neutral-900'}`} numberOfLines={2}>
+                    {m.file.nama ?? t('chat.file')}
+                  </Text>
+                  <Text className={`text-[10.5px] ${me ? 'text-white/80' : 'text-neutral-500'}`} numberOfLines={1}>
+                    {[m.file.size ? mbLabel(m.file.size) : null, t('chat.file_open')].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+              </Pressable>
             ) : null}
             {m.isi ? <Text className={`text-[13.5px] leading-5 ${me ? 'text-white' : 'text-neutral-900'}`}>{m.isi}</Text> : null}
           </>
