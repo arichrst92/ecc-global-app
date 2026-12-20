@@ -490,7 +490,7 @@ export default function ChatRoomScreen() {
               </View>
             ) : (
               <View className="flex-row items-end gap-1.5">
-                <Pressable onPress={() => setAttach(true)} className="w-10 h-10 rounded-full items-center justify-center" accessibilityLabel={t('chat.attach')}>
+                <Pressable onPress={() => setAttach(true)} className="w-10 h-10 rounded-full items-center justify-center" style={{ marginBottom: 1 }} accessibilityLabel={t('chat.attach')}>
                   <ImageIcon size={20} color={nc('#525252')} />
                 </Pressable>
                 <TextInput
@@ -500,15 +500,18 @@ export default function ChatRoomScreen() {
                   maxLength={4000}
                   placeholder={t('chat.placeholder')}
                   placeholderTextColor={nc('#A3A3A3')}
-                  className="flex-1 bg-neutral-100 rounded-2xl px-3.5 py-2.5 text-sm text-neutral-900"
-                  style={{ maxHeight: 120, textAlignVertical: 'top' }}
+                  className="flex-1 bg-neutral-100 rounded-[21px] text-sm text-neutral-900"
+                  // Satu baris saat kosong (tinggi 42 = sejajar tombol 40 px), tumbuh sampai 120 px.
+                  // Web: textarea bawaan 2 baris → rows 1. Padding eksplisit supaya teks di tengah di Android & iOS.
+                  style={{ minHeight: 42, maxHeight: 120, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 14, lineHeight: 20, textAlignVertical: 'center' }}
+                  {...(Platform.OS === 'web' ? ({ rows: 1 } as object) : null)}
                 />
                 {text.trim() || editing ? (
-                  <Pressable onPress={() => void sendText()} disabled={sending || !text.trim()} accessibilityLabel={editing ? t('chat.edit_save') : t('chat.send')} {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}>
+                  <Pressable onPress={() => void sendText()} disabled={sending || !text.trim()} accessibilityLabel={editing ? t('chat.edit_save') : t('chat.send')} {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center', { marginBottom: 1 })}>
                     {sending ? <ActivityIndicator size="small" color="#fff" /> : editing ? <Check size={18} color="#fff" /> : <Send size={17} color="#fff" />}
                   </Pressable>
                 ) : (
-                  <Pressable onPress={() => void startRec()} className="w-10 h-10 rounded-full items-center justify-center" accessibilityLabel={t('chat.voice')}>
+                  <Pressable onPress={() => void startRec()} className="w-10 h-10 rounded-full items-center justify-center" style={{ marginBottom: 1 }} accessibilityLabel={t('chat.voice')}>
                     <Mic size={20} color={nc('#525252')} />
                   </Pressable>
                 )}

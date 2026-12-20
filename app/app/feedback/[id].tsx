@@ -1,6 +1,6 @@
 /** Detail Kritik & Saran — percakapan dengan tim gereja + tanggapan lanjutan. */
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, Platform } from 'react-native';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -106,8 +106,9 @@ export default function FeedbackDetailScreen() {
                 maxLength={3000}
                 placeholder={t('feedback.reply_ph')}
                 placeholderTextColor={nc('#A3A3A3')}
-                className="flex-1 bg-neutral-50 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 border border-neutral-200"
-                style={{ maxHeight: 120 }}
+                className="flex-1 bg-neutral-50 rounded-[21px] text-sm text-neutral-900 border border-neutral-200"
+                style={{ minHeight: 42, maxHeight: 120, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 14, lineHeight: 20, textAlignVertical: 'center' }}
+                {...(Platform.OS === 'web' ? ({ rows: 1 } as object) : null)}
               />
               <Pressable
                 onPress={() => mut.mutate()}
