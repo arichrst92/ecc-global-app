@@ -218,7 +218,7 @@ export default function NotificationsScreen() {
               disabled={markAllRead.isPending}
             >
               <CheckCheck size={14} color="#FFFFFF" />
-              <Text className="text-xs font-semibold text-white" numberOfLines={1}>
+              <Text className="text-xs font-semibold text-white flex-shrink" numberOfLines={1}>
                 {t('notifications.mark_all_read')}
               </Text>
             </Pressable>
