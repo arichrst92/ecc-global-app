@@ -5,7 +5,7 @@
  * - Pemimpin: + atur lokasi Google Maps (untuk "Cari homecell terdekat").
  */
 import { appAlert } from '@/components/ui/AppDialog';
-import { useState, useRef } from 'react';
+import { cloneElement, isValidElement, useState, useRef } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -42,6 +42,7 @@ import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
 import { jamRange } from '@/utils/jamRange';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
+import { gx } from '@/theme/gradient';
 
 export default function HomecellViewScreen() {
   const insets = useSafeAreaInsets();
@@ -215,10 +216,10 @@ export default function HomecellViewScreen() {
             {hasMap ? (
               <Pressable
                 onPress={openMaps}
-                className="mt-4 flex-row items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-50"
+                {...gx('mt-4 flex-row items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-500')}
               >
-                <Navigation size={15} color="#2563EB" />
-                <Text className="text-sm font-semibold text-blue-700">{t('hcj.open_maps')}</Text>
+                <Navigation size={15} color="#FFFFFF" />
+                <Text className="text-sm font-semibold text-white">{t('hcj.open_maps')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -339,7 +340,9 @@ export default function HomecellViewScreen() {
               <View className="gap-3">
                 {hc.upcomingSchedules.map((s) => (
                   <View key={s.id} className="flex-row gap-3">
-                    <CalendarDays size={16} color="#EA580C" />
+                    <View {...gx('w-8 h-8 rounded-lg bg-brand-500 items-center justify-center')}>
+                      <CalendarDays size={15} color="#FFFFFF" />
+                    </View>
                     <View className="flex-1">
                       <Text className="text-sm font-semibold text-neutral-900">
                         {fmtDate(s.tanggal)}
@@ -449,10 +452,15 @@ export default function HomecellViewScreen() {
   );
 }
 
+function whiteIcon(icon: React.ReactNode) {
+  return isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon;
+}
+
 function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <View className="flex-row gap-3">
-      <View className="mt-0.5">{icon}</View>
+      {/* 2.5.2: ikon di kotak gradien oranye, ikon putih */}
+      <View {...gx('w-8 h-8 rounded-lg bg-brand-500 items-center justify-center')}>{whiteIcon(icon)}</View>
       <View className="flex-1">
         <Text className="text-[11px] text-neutral-500">{label}</Text>
         <Text className="text-sm text-neutral-800">{value}</Text>
@@ -471,10 +479,11 @@ function StatusNote({
   tone: 'emerald' | 'amber' | 'brand' | 'neutral';
 }) {
   const bg = { emerald: 'bg-emerald-50', amber: 'bg-amber-50', brand: 'bg-brand-50', neutral: 'bg-neutral-100' }[tone];
+  const solid = { emerald: 'bg-emerald-500', amber: 'bg-amber-500', brand: 'bg-brand-500', neutral: 'bg-neutral-500' }[tone];
   const fg = { emerald: 'text-emerald-800', amber: 'text-amber-900', brand: 'text-brand-800', neutral: 'text-neutral-700' }[tone];
   return (
     <View className={`rounded-2xl p-4 flex-row items-center gap-3 ${bg}`}>
-      {icon}
+      <View {...gx(`w-9 h-9 rounded-xl ${solid} items-center justify-center`)}>{whiteIcon(icon)}</View>
       <Text className={`flex-1 text-sm font-semibold ${fg}`}>{text}</Text>
     </View>
   );

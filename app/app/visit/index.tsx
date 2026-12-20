@@ -20,7 +20,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
-import { ArrowLeft, MapPin, Plus, QrCode, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, MapPin, QrCode, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { useMyVisits } from '@/hooks/useVisit';
@@ -31,6 +31,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 type RoleFilter = 'all' | 'initiator' | 'target';
 
@@ -93,15 +94,7 @@ export default function VisitListScreen() {
           <Text className="flex-1 text-base font-bold text-neutral-900">
             {t('visit.title')}
           </Text>
-          <Pressable
-            onPress={() => router.push('/visit/scan' as never)}
-            {...gx('bg-brand-500 rounded-full px-3 py-2 flex-row items-center gap-1.5')}
-          >
-            <Plus size={14} color="#fff" />
-            <Text className="text-xs font-bold text-white">
-              {t('visit.new_visit_btn')}
-            </Text>
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/visit/scan' as never)} label={t('visit.new_visit_btn')} />
         </View>
         {/* Filter chips */}
         <View className="flex-row px-4 pb-2 gap-2">

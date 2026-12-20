@@ -309,8 +309,8 @@ export default function HomecellDetailScreen() {
         {/* Stat + schedule */}
         <View className="bg-card rounded-2xl p-4 border border-neutral-100 mb-4">
           <View className="flex-row items-center gap-3 mb-3">
-            <View className="w-12 h-12 rounded-xl bg-brand-100 items-center justify-center">
-              <Users size={22} color="#EA580C" />
+            <View {...gx('w-12 h-12 rounded-xl bg-brand-500 items-center justify-center')}>
+              <Users size={22} color="#FFFFFF" />
             </View>
             <View className="flex-1">
               <Text className="text-2xl font-bold text-neutral-900">{activeMembers.length}</Text>
@@ -334,8 +334,10 @@ export default function HomecellDetailScreen() {
           ) : null}
           {homecell.hari ? (
             <View className="flex-row items-center gap-2 pt-3 border-t border-neutral-100">
-              <Clock size={14} color={nc('#737373')} />
-              <Text className="text-sm text-neutral-700">
+              <View {...gx('w-6 h-6 rounded-md bg-brand-500 items-center justify-center')}>
+                <Clock size={13} color="#FFFFFF" />
+              </View>
+              <Text className="text-sm text-neutral-700 flex-1">
                 {hariLabel(homecell.hari)}
                 {homecell.jam ? ` · ${homecell.jam}` : ''}
               </Text>
@@ -343,7 +345,9 @@ export default function HomecellDetailScreen() {
           ) : null}
           {homecell.alamat ? (
             <View className="flex-row items-center gap-2 mt-1">
-              <MapPin size={14} color={nc('#737373')} />
+              <View {...gx('w-6 h-6 rounded-md bg-brand-500 items-center justify-center')}>
+                <MapPin size={13} color="#FFFFFF" />
+              </View>
               <Text className="text-sm text-neutral-700 flex-1" numberOfLines={2}>
                 {homecell.alamat}
               </Text>
@@ -360,7 +364,9 @@ export default function HomecellDetailScreen() {
               }}
               className="flex-row items-center gap-2 mt-1.5"
             >
-              <MapPin size={14} color="#2563EB" />
+              <View {...gx('w-6 h-6 rounded-md bg-blue-500 items-center justify-center')}>
+                <MapPin size={13} color="#FFFFFF" />
+              </View>
               <Text className="text-sm font-semibold text-blue-700">{t('hcj.open_maps')}</Text>
             </Pressable>
           ) : null}
@@ -415,10 +421,10 @@ export default function HomecellDetailScreen() {
                     const num = picMember.jemaat.noHp!.replace(/^\+/, '');
                     Linking.openURL(`https://wa.me/${num}`).catch(() => {});
                   }}
-                  className="w-10 h-10 rounded-full bg-green-50 items-center justify-center"
+                  {...gx('w-10 h-10 rounded-full bg-green-500 items-center justify-center')}
                   accessibilityLabel={t('homecell.member_whatsapp')}
                 >
-                  <MessageCircle size={16} color="#16A34A" />
+                  <MessageCircle size={16} color="#FFFFFF" />
                 </Pressable>
               ) : null}
             </Pressable>
@@ -452,10 +458,10 @@ export default function HomecellDetailScreen() {
               </Text>
               <Pressable
                 onPress={() => router.push(`/homecell/${id}/schedule/new`)}
-                className="flex-row items-center gap-1"
+                {...gx('flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-brand-500')}
               >
-                <CalendarPlus size={14} color="#EA580C" />
-                <Text className="text-xs font-semibold text-brand-600">
+                <CalendarPlus size={14} color="#FFFFFF" />
+                <Text className="text-xs font-semibold text-white">
                   {t('homecell.schedules_create_btn')}
                 </Text>
               </Pressable>
@@ -617,8 +623,8 @@ export default function HomecellDetailScreen() {
         <KeyboardSafeView className="flex-1 bg-black/50 items-center justify-center px-6">
           <View className="bg-card rounded-2xl p-5 w-full max-w-sm" style={{ maxHeight: '85%' }}>
             <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View className="w-12 h-12 rounded-xl bg-red-50 items-center justify-center mb-3 self-start">
-              <AlertTriangle size={24} color="#DC2626" />
+            <View {...gx('w-12 h-12 rounded-xl bg-red-500 items-center justify-center mb-3 self-start')}>
+              <AlertTriangle size={24} color="#FFFFFF" />
             </View>
             <Text className="text-lg font-bold text-neutral-900 mb-1">{t('homecell.remove_confirm_title')}</Text>
             <Text className="text-sm text-neutral-500 mb-3 leading-relaxed">
@@ -788,10 +794,10 @@ function MemberRow({
             e.stopPropagation();
             openWhatsApp();
           }}
-          className="w-9 h-9 rounded-full bg-green-50 items-center justify-center"
+          {...gx('w-9 h-9 rounded-full bg-green-500 items-center justify-center')}
           accessibilityLabel={t('homecell.member_whatsapp')}
         >
-          <MessageCircle size={14} color="#16A34A" />
+          <MessageCircle size={14} color="#FFFFFF" />
         </Pressable>
       ) : null}
       {canRemove && member.isActive ? (
@@ -800,10 +806,10 @@ function MemberRow({
             e.stopPropagation();
             onRemove?.();
           }}
-          className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center"
+          {...gx('w-9 h-9 rounded-full bg-neutral-500 items-center justify-center')}
           accessibilityLabel={t('hcj.member_menu')}
         >
-          <MoreHorizontal size={16} color={nc('#525252')} />
+          <MoreHorizontal size={16} color="#FFFFFF" />
         </Pressable>
       ) : null}
     </Pressable>

@@ -21,6 +21,7 @@ import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { ApiError } from '@/types/api';
 import { KonselorList, KONSELOR_INFO_KEY } from '@/components/konseling/KonselorList';
 import { gx } from '@/theme/gradient';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 type MainTab = 'mine' | 'counselors' | 'assigned';
 
@@ -47,9 +48,7 @@ export default function KonselingScreen() {
             <Text className="text-base font-bold text-neutral-900">{t('konseling.title')}</Text>
             <Text className="text-xs text-neutral-500">{t('konseling.subtitle')}</Text>
           </View>
-          <Pressable onPress={() => router.push('/konseling/new' as never)} {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')} hitSlop={8} accessibilityLabel={t('konseling.new')}>
-            <Plus size={20} color="#FFFFFF" />
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/konseling/new' as never)} label={t('konseling.new')} />
         </View>
         {tabs.length > 1 ? (
           // Tab berbentuk pil bergradien (2.5.2); bergulir ke samping bila sempit.

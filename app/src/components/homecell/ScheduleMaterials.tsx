@@ -20,6 +20,7 @@ import type { PickedFile } from '@/api/homecellSchedule';
 import { nc } from '@/theme/ThemeRoot';
 import { SheetNavSpacer } from '@/components/ui/SheetNavSpacer';
 import { UploadHint } from '@/components/ui/UploadHint';
+import { gx } from '@/theme/gradient';
 
 const fileHref = (u: string) => (u.startsWith('http') ? u : `${env.apiBaseUrl}${u}`);
 const sizeLabel = (b: number | null) =>
@@ -44,8 +45,8 @@ export function MaterialList({
             onPress={() => void WebBrowser.openBrowserAsync(fileHref(f.fileUrl))}
             className="flex-row items-start gap-3 bg-neutral-50 rounded-xl p-3 border border-neutral-100"
           >
-            <View className="w-9 h-9 rounded-lg bg-brand-50 items-center justify-center">
-              {isImage ? <FileImage size={18} color="#EA580C" /> : <FileText size={18} color="#EA580C" />}
+            <View {...gx('w-9 h-9 rounded-lg bg-brand-500 items-center justify-center')}>
+              {isImage ? <FileImage size={18} color="#FFFFFF" /> : <FileText size={18} color="#FFFFFF" />}
             </View>
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-bold text-neutral-900" numberOfLines={2}>

@@ -24,7 +24,7 @@ import { TextInput } from '@/components/ui/ThemedTextInput';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Plus, QrCode, Search } from 'lucide-react-native';
+import { ArrowLeft, QrCode, Search } from 'lucide-react-native';
 
 import { Picker } from '@/components/ui/Picker';
 
@@ -37,6 +37,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 const JENIS_FILTER_OPTIONS: { value: '' | GroupJenis; labelKey: string }[] = [
   { value: '', labelKey: 'group.filter_all' },
@@ -102,13 +103,7 @@ export default function GroupListScreen() {
           >
             <QrCode size={22} color="#EA580C" />
           </Pressable>
-          <Pressable
-            onPress={() => router.push('/group/new' as never)}
-            className="w-10 h-10 items-center justify-center"
-            hitSlop={8}
-          >
-            <Plus size={22} color="#EA580C" />
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/group/new' as never)} label={t('common.add')} />
         </View>
 
         {/* Search + filter row */}

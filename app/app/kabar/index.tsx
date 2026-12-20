@@ -9,7 +9,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Lock, Plus } from 'lucide-react-native';
+import { ArrowLeft, Lock } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
 import { KABAR_KEY, KabarRow } from '@/components/kabar/KabarBits';
@@ -18,6 +18,7 @@ import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 type Tab = 'mine' | 'untuk';
 
@@ -47,9 +48,7 @@ export default function KabarScreen() {
               {t('kabar.subtitle')}
             </Text>
           </View>
-          <Pressable onPress={() => router.push('/kabar/baru' as never)} className="w-10 h-10 items-center justify-center" hitSlop={8}>
-            <Plus size={22} color="#EA580C" />
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/kabar/baru' as never)} label={t('common.add')} />
         </View>
         {showUntuk ? (
           <View className="flex-row">

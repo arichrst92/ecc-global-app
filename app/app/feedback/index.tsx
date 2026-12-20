@@ -4,7 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronRight, Plus } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
 import { listMyFeedback } from '@/api/feedback';
@@ -14,6 +14,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 export default function MyFeedbackScreen() {
   const { t, i18n } = useTranslation();
@@ -33,9 +34,7 @@ export default function MyFeedbackScreen() {
             <Text className="text-base font-bold text-neutral-900">{t('feedback.title')}</Text>
             <Text className="text-xs text-neutral-500">{t('feedback.subtitle')}</Text>
           </View>
-          <Pressable onPress={() => router.push('/feedback/new' as never)} className="w-10 h-10 items-center justify-center" hitSlop={8}>
-            <Plus size={22} color="#EA580C" />
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/feedback/new' as never)} label={t('common.add')} />
         </View>
       </SafeAreaView>
 

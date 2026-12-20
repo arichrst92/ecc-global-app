@@ -9,7 +9,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowLeft, ArrowUp, Eye, EyeOff, Plus } from 'lucide-react-native';
+import { ArrowDown, ArrowLeft, ArrowUp, Eye, EyeOff } from 'lucide-react-native';
 
 import { HeroImage } from '@/components/ui/HeroImage';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
@@ -18,9 +18,9 @@ import { useMyBusinessDetail, useMyItems, useReorderItems, useToggleItem } from 
 import { ApiError } from '@/types/api';
 import { hargaLabel, type LocalItem } from '@/types/localBusiness';
 import { goBack } from '@/utils/nav';
-import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 export default function KatalogOwnerScreen() {
   const insets = useSafeAreaInsets();
@@ -73,13 +73,7 @@ export default function KatalogOwnerScreen() {
               </Text>
             ) : null}
           </View>
-          <Pressable
-            onPress={add}
-            {...gx(`rounded-full px-3 py-2 flex-row items-center gap-1.5 ${full ? 'bg-neutral-300' : 'bg-brand-500'}`)}
-          >
-            <Plus size={14} color="#fff" />
-            <Text className="text-xs font-bold text-white">{t('katalog.add')}</Text>
-          </Pressable>
+          <HeaderAddButton onPress={add} label={t('katalog.add')} disabled={full} />
         </View>
       </SafeAreaView>
 

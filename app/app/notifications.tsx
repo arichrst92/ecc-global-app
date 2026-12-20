@@ -31,6 +31,7 @@ import {
   MapPin,
   MapPinOff,
   Megaphone,
+  Settings,
   Sliders,
   Star,
   Ticket,
@@ -199,7 +200,7 @@ export default function NotificationsScreen() {
   return (
     <View className="flex-1 bg-neutral-50">
       <SafeAreaView edges={['top']} className="bg-card border-b border-neutral-100">
-        <View className="px-4 py-2 flex-row items-center">
+        <View className="px-4 py-2 flex-row items-center gap-2">
           <Pressable
             onPress={() => goBack(router)}
             className="w-10 h-10 items-center justify-center"
@@ -207,13 +208,13 @@ export default function NotificationsScreen() {
           >
             <ArrowLeft size={20} color={nc('#171717')} />
           </Pressable>
-          <Text className="flex-1 text-base font-bold text-neutral-900">
+          <Text className="flex-1 text-base font-bold text-neutral-900" numberOfLines={1}>
             {t('notifications.title')}
           </Text>
           {hasUnread ? (
             <Pressable
               onPress={() => markAllRead.mutate()}
-              {...gx('flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-500')}
+              {...gx('flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-500 flex-shrink')}
               disabled={markAllRead.isPending}
             >
               <CheckCheck size={14} color="#FFFFFF" />
@@ -222,6 +223,16 @@ export default function NotificationsScreen() {
               </Text>
             </Pressable>
           ) : null}
+          {/* Pengaturan notifikasi (2.5.2): jenis push yang diterima, izin HP */}
+          <Pressable
+            onPress={() => router.push('/settings/notifications' as never)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('push.menu')}
+            {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')}
+          >
+            <Settings size={18} color="#FFFFFF" />
+          </Pressable>
         </View>
       </SafeAreaView>
 

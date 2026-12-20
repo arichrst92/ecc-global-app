@@ -30,6 +30,7 @@ import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 type MainTab = 'mine' | 'assigned';
 
@@ -55,9 +56,7 @@ export default function DoaScreen() {
             <Text className="text-base font-bold text-neutral-900">{t('doa.title')}</Text>
             <Text className="text-xs text-neutral-500">{t('doa.subtitle')}</Text>
           </View>
-          <Pressable onPress={() => router.push('/doa/form' as never)} className="w-10 h-10 items-center justify-center" hitSlop={8}>
-            <Plus size={22} color="#EA580C" />
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/doa/form' as never)} label={t('doa.new')} />
         </View>
         {showAssigned ? (
           <View className="flex-row">

@@ -25,6 +25,7 @@ import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { FamilyKeuanganCard } from '@/components/keuangan/FamilyKeuanganCard';
 import { FamilyKabarCard } from '@/components/kabar/KabarBits';
 import { FamilyChatCard } from '@/features/chat/KeluargaBits';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 function roleLabel(role: FamilyRole, t: (k: string) => string): string {
   switch (role) {
@@ -103,12 +104,7 @@ export default function FamilyListScreen() {
               {family.length} {t('family.members_count')}
             </Text>
           </View>
-          <Pressable
-            onPress={() => router.push('/family/add')}
-            {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}
-          >
-            <Plus size={18} color="#fff" />
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/family/add')} label={t('family.add_member')} />
         </View>
       </SafeAreaView>
 

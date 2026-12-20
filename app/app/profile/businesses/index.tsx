@@ -17,6 +17,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 export default function MyBusinessesScreen() {
   const insets = useSafeAreaInsets();
@@ -49,15 +50,7 @@ export default function MyBusinessesScreen() {
           <Text className="flex-1 text-base font-bold text-neutral-900">
             {t('my_business.title')}
           </Text>
-          <Pressable
-            onPress={() => router.push('/profile/businesses/new' as never)}
-            {...gx('bg-brand-500 rounded-full px-3 py-2 flex-row items-center gap-1.5')}
-          >
-            <Plus size={14} color="#fff" />
-            <Text className="text-xs font-bold text-white">
-              {t('my_business.add_btn')}
-            </Text>
-          </Pressable>
+          <HeaderAddButton onPress={() => router.push('/profile/businesses/new' as never)} label={t('my_business.add_btn')} />
         </View>
       </SafeAreaView>
 

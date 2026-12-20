@@ -50,6 +50,7 @@ import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { cekTeks, pertamaGagal } from '@/utils/inputRules';
 import { SheetNavSpacer } from '@/components/ui/SheetNavSpacer';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
 
 type Sheet = { mode: 'add' } | { mode: 'edit'; item: Resolusi } | null;
 
@@ -117,9 +118,7 @@ export function ResolusiScreen({ asTab = false }: { asTab?: boolean }) {
             <Text className="text-base font-bold text-neutral-900">{t('resolusi.title')}</Text>
             <Text className="text-xs text-neutral-500">{t('resolusi.subtitle')}</Text>
           </View>
-          <Pressable onPress={() => setSheet({ mode: 'add' })} className="w-10 h-10 items-center justify-center" hitSlop={8}>
-            <Plus size={22} color="#EA580C" />
-          </Pressable>
+          <HeaderAddButton onPress={() => setSheet({ mode: 'add' })} label={t('common.add')} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 10, gap: 8 }}>
           {years.map((y) => (

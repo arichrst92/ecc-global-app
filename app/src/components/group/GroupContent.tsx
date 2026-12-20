@@ -106,10 +106,10 @@ export function ContentBoard({
             <Pressable
               key={key}
               onPress={() => setTab(key)}
-              className={`flex-1 flex-row items-center justify-center gap-1.5 py-2 rounded-lg ${active ? 'bg-card' : ''}`}
+              {...gx(`flex-1 flex-row items-center justify-center gap-1.5 py-2 rounded-lg ${active ? 'bg-brand-500' : ''}`)}
             >
-              <Icon size={14} color={active ? '#EA580C' : nc('#737373')} />
-              <Text className={`text-xs font-bold ${active ? 'text-brand-600' : 'text-neutral-500'}`}>{label}</Text>
+              <Icon size={14} color={active ? '#FFFFFF' : nc('#737373')} />
+              <Text className={`text-xs font-bold ${active ? 'text-white' : 'text-neutral-500'}`} numberOfLines={1}>{label}</Text>
             </Pressable>
           );
         })}
@@ -128,9 +128,9 @@ function useErr() {
 
 function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} className="flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-brand-300 bg-brand-50 mb-3">
-      <Plus size={14} color="#EA580C" />
-      <Text className="text-sm font-semibold text-brand-600">{label}</Text>
+    <Pressable onPress={onPress} {...gx('flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand-500 mb-3')}>
+      <Plus size={14} color="#FFFFFF" />
+      <Text className="text-sm font-semibold text-white">{label}</Text>
     </Pressable>
   );
 }

@@ -15,8 +15,8 @@ import { AddTamuModal } from '@/components/tamu/AddTamuModal';
 import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/types/api';
 import { formatDateWithDay } from '@/utils/date';
-import { nc } from '@/theme/ThemeRoot';
 import { tamuKategoriLabel } from '@/components/tamu/TamuKategoriPicker';
+import { gx } from '@/theme/gradient';
 
 const STATUS_STYLE: Record<string, [string, string]> = {
   DIUNDANG: ['bg-neutral-100', 'text-neutral-600'],
@@ -52,10 +52,10 @@ export function HomecellTamuSection({
         // Di dalam tab: judul sudah ada di tab → tombol tambah lebar penuh.
         <Pressable
           onPress={() => setAdding(true)}
-          className="flex-row items-center justify-center gap-1.5 py-3 mb-3 rounded-2xl border border-dashed border-violet-300 bg-violet-50"
+          {...gx('flex-row items-center justify-center gap-1.5 py-3 mb-3 rounded-2xl bg-violet-500')}
         >
-          <UserPlus size={15} color="#7C3AED" />
-          <Text className="text-sm font-bold text-violet-700">{t('hcj.tamu_add')}</Text>
+          <UserPlus size={15} color="#FFFFFF" />
+          <Text className="text-sm font-bold text-white">{t('hcj.tamu_add')}</Text>
         </Pressable>
       ) : (
         <View className="flex-row items-center justify-between mb-2">
@@ -64,10 +64,10 @@ export function HomecellTamuSection({
           </Text>
           <Pressable
             onPress={() => setAdding(true)}
-            className="flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-violet-100"
+            {...gx('flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-violet-500')}
           >
-            <UserPlus size={13} color="#7C3AED" />
-            <Text className="text-[11px] font-bold text-violet-700">{t('hcj.tamu_add')}</Text>
+            <UserPlus size={13} color="#FFFFFF" />
+            <Text className="text-[11px] font-bold text-white">{t('hcj.tamu_add')}</Text>
           </Pressable>
         </View>
       )}
@@ -136,10 +136,10 @@ export function HomecellTamuSection({
                           () => {},
                         )
                       }
-                      className="w-9 h-9 rounded-full bg-green-50 items-center justify-center"
+                      {...gx('w-9 h-9 rounded-full bg-green-500 items-center justify-center')}
                       accessibilityLabel="WhatsApp"
                     >
-                      <MessageCircle size={14} color="#16A34A" />
+                      <MessageCircle size={14} color="#FFFFFF" />
                     </Pressable>
                   ) : null}
                   <Pressable
@@ -157,10 +157,10 @@ export function HomecellTamuSection({
                         ],
                       )
                     }
-                    className="w-9 h-9 rounded-full items-center justify-center"
+                    {...gx('w-9 h-9 rounded-full bg-red-500 items-center justify-center')}
                     accessibilityLabel={t('common.delete')}
                   >
-                    <Trash2 size={14} color={nc('#DC2626')} />
+                    <Trash2 size={14} color="#FFFFFF" />
                   </Pressable>
                 </View>
               </View>
