@@ -470,8 +470,8 @@ function ProfileTabAuthenticated() {
           <View
             className="bg-card rounded-2xl p-5 w-full max-w-sm" style={{ maxHeight: '85%' }}>
             <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View className="w-12 h-12 rounded-xl bg-red-50 items-center justify-center mb-3 self-start">
-              <AlertTriangle size={24} color="#DC2626" />
+            <View className="mb-3 self-start">
+              <GradTile bg="bg-red-50" size="w-12 h-12" icon={<AlertTriangle size={24} color="#DC2626" />} />
             </View>
             <Text className="text-lg font-bold text-neutral-900 mb-1">
               {t('auth.logout_confirm_title')}
@@ -556,9 +556,7 @@ function BranchCard({ onPress }: { onPress: () => void }) {
         className="bg-card rounded-2xl border border-neutral-100 overflow-hidden"
       >
         <View className="flex-row items-center gap-3 p-4">
-          <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-            <Building2 size={18} color="#EA580C" />
-          </View>
+          <GradTile bg="bg-brand-50" size="w-10 h-10" icon={<Building2 size={18} color="#EA580C" />} />
           <View className="flex-1 min-w-0">
             <Text className="text-xs text-neutral-500 mb-0.5">
               {t('profile.branch_home_label')}
@@ -604,13 +602,7 @@ function FamilyCard({ onPress }: { onPress: () => void }) {
         className="bg-card rounded-2xl border border-neutral-100 overflow-hidden"
       >
         <View className="flex-row items-center gap-3 p-4">
-          <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-            {family.length > 0 ? (
-              <Users size={18} color="#EA580C" />
-            ) : (
-              <UserPlus size={18} color="#EA580C" />
-            )}
-          </View>
+          <GradTile bg="bg-brand-50" size="w-10 h-10" icon={family.length > 0 ? <Users size={18} color="#EA580C" /> : <UserPlus size={18} color="#EA580C" />} />
           <View className="flex-1 min-w-0">
             {family.length > 0 ? (
               <>
@@ -678,9 +670,7 @@ function SertifikatCard() {
           onPress={() => q.isError && void q.refetch()}
           className="bg-card rounded-2xl p-4 border border-neutral-100 flex-row items-center gap-3"
         >
-          <View className="w-10 h-10 rounded-xl bg-emerald-50 items-center justify-center">
-            <Award size={18} color="#059669" />
-          </View>
+          <GradTile bg="bg-emerald-50" size="w-10 h-10" icon={<Award size={18} color="#059669" />} />
           <Text className="flex-1 text-sm text-neutral-600">
             {q.isLoading
               ? t('common.loading')
@@ -704,9 +694,7 @@ function SertifikatCard() {
               onPress={() => s.fileUrl && void WebBrowser.openBrowserAsync(sertifikatFileUrl(s.fileUrl))}
               className={`flex-row items-center gap-3 p-4 ${idx > 0 ? 'border-t border-neutral-100' : ''}`}
             >
-              <View className="w-10 h-10 rounded-xl bg-emerald-50 items-center justify-center">
-                {isPdf ? <FileText size={18} color="#059669" /> : <Award size={18} color="#059669" />}
-              </View>
+              <GradTile bg="bg-emerald-50" size="w-10 h-10" icon={isPdf ? <FileText size={18} color="#059669" /> : <Award size={18} color="#059669" />} />
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-semibold text-neutral-900" numberOfLines={1}>
                   {s.nama}
@@ -745,9 +733,7 @@ function HomecellProfileCard() {
               onPress={() => router.push('/area' as never)}
               className={`flex-row items-center gap-3 p-4 ${idx > 0 ? 'border-t border-neutral-100' : ''}`}
             >
-              <View className="w-10 h-10 rounded-xl bg-orange-50 items-center justify-center">
-                <MapPinned size={18} color="#EA580C" />
-              </View>
+              <GradTile bg="bg-orange-50" size="w-10 h-10" icon={<MapPinned size={18} color="#EA580C" />} />
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-semibold text-neutral-900" numberOfLines={1}>
                   {z.nama}
@@ -767,9 +753,7 @@ function HomecellProfileCard() {
           onPress={() => router.push('/homecell')}
           className="bg-card rounded-2xl p-4 border border-neutral-100 flex-row items-center gap-3"
         >
-          <View className="w-10 h-10 rounded-xl bg-violet-50 items-center justify-center">
-            <Users size={18} color="#7C3AED" />
-          </View>
+          <GradTile bg="bg-violet-50" size="w-10 h-10" icon={<Users size={18} color="#7C3AED" />} />
           <View className="flex-1">
             <Text className="text-sm font-semibold text-neutral-900">
               {q.isLoading ? t('common.loading') : t('hcj.profile_none')}
@@ -788,9 +772,7 @@ function HomecellProfileCard() {
               }
               className={`flex-row items-center gap-3 p-4 ${idx > 0 ? 'border-t border-neutral-100' : ''}`}
             >
-              <View className="w-10 h-10 rounded-xl bg-violet-50 items-center justify-center">
-                <Users size={18} color="#7C3AED" />
-              </View>
+              <GradTile bg="bg-violet-50" size="w-10 h-10" icon={<Users size={18} color="#7C3AED" />} />
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-semibold text-neutral-900" numberOfLines={1}>
                   {h.nama}
@@ -827,9 +809,7 @@ function MinistryCard() {
           onPress={() => router.push('/ministry' as never)}
           className="bg-card rounded-2xl p-4 border border-neutral-100 flex-row items-center gap-3"
         >
-          <View className="w-10 h-10 rounded-xl bg-pink-50 items-center justify-center">
-            <Sparkles size={18} color="#DB2777" />
-          </View>
+          <GradTile bg="bg-pink-50" size="w-10 h-10" icon={<Sparkles size={18} color="#DB2777" />} />
           <View className="flex-1">
             <Text className="text-sm font-semibold text-neutral-900">
               {t('profile.ministry_empty')}
@@ -850,7 +830,7 @@ function MinistryCard() {
                 idx > 0 ? 'border-t border-neutral-100' : ''
               }`}
             >
-              <MinistryIcon ikon={m.ikon} warna={m.warna} size={40} />
+              <MinistryIcon ikon={m.ikon} warna={m.warna} size={40} solid />
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-semibold text-neutral-900" numberOfLines={1}>
                   {m.nama}
@@ -880,7 +860,8 @@ function MinistryCard() {
 function GradTile({ bg, size, icon }: { bg: string; size: string; icon: React.ReactNode }) {
   const m = /bg-([a-z]+)-(?:50|100)/.exec(bg);
   const color = m?.[1] ?? 'neutral';
-  const solid = `bg-${color === 'brand' ? 'brand' : color}-500`;
+  // orange = oranye brand (gx hanya mengenal bg-brand-500 untuk oranye).
+  const solid = `bg-${color === 'orange' ? 'brand' : color}-500`;
   const white = isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon;
   return <View {...gx(`${size} rounded-xl items-center justify-center ${solid}`)}>{white}</View>;
 }

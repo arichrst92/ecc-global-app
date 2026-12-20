@@ -317,9 +317,9 @@ export default function MinistryDetailScreen() {
                 </Text>
               ) : null}
               {ministry.myMembership ? (
-                <View className="self-start mt-1.5 bg-white px-2 py-0.5 rounded-full flex-row items-center gap-1">
+                <View className="self-start mt-1.5 bg-white px-2 py-0.5 rounded-full flex-row items-center gap-1" style={{ maxWidth: '100%' }}>
                   <CheckCircle2 size={11} color="#C2410C" />
-                  <Text className="text-[10px] font-bold text-brand-700">
+                  <Text className="text-[10px] font-bold text-brand-700 flex-shrink" numberOfLines={1}>
                     {t('ministry.serving_as', { posisi: ministry.myMembership.posisi || '—' })}
                   </Text>
                 </View>
@@ -559,7 +559,7 @@ export default function MinistryDetailScreen() {
                   <View key={group.posisi}>
                     <View className="flex-row items-center gap-2 mb-1.5">
                       {gi === 0 && group.posisiLevel > 0 && group.posisiLevel >= topLevel ? <Crown size={12} color="#D97706" /> : null}
-                      <Text className="text-[11px] font-bold uppercase tracking-wider" style={{ color: w.fg }}>
+                      <Text className="text-[11px] font-bold uppercase tracking-wider flex-shrink" style={{ color: w.fg }} numberOfLines={2}>
                         {group.posisi}
                       </Text>
                       <View className="px-1.5 py-0.5 rounded" style={{ backgroundColor: w.bg }}>

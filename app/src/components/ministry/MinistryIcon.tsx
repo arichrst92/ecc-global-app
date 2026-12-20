@@ -5,6 +5,7 @@
  */
 import { Text, View } from 'react-native';
 import { isDark } from '@/theme/ThemeRoot';
+import { hexGradient } from '@/theme/gradient';
 import {
   Baby,
   BookOpen,
@@ -134,26 +135,31 @@ export function MinistryIcon({
   warna,
   size = 40,
   onHero = false,
+  solid = false,
 }: {
   ikon?: string | null;
   warna?: string | null;
   size?: number;
   onHero?: boolean;
+  /** 2.5.2 (Profil): kotak gradien warna pelayanan + ikon putih, seperti menu Profil lain. */
+  solid?: boolean;
 }) {
   const Icon = ministryIconComponent(ikon);
   const w = ministryWarna(warna);
+  const grad = solid && !onHero;
   return (
     <View
       style={{
         width: size,
         height: size,
         borderRadius: Math.round(size * 0.3),
-        backgroundColor: onHero ? 'rgba(255,255,255,0.22)' : w.bg,
+        backgroundColor: onHero ? 'rgba(255,255,255,0.22)' : grad ? w.solid : w.bg,
         alignItems: 'center',
         justifyContent: 'center',
+        ...(grad ? hexGradient(w.solid) : null),
       }}
     >
-      <Icon size={Math.round(size * 0.5)} color={onHero ? '#FFFFFF' : w.fg} />
+      <Icon size={Math.round(size * 0.5)} color={onHero || grad ? '#FFFFFF' : w.fg} />
     </View>
   );
 }

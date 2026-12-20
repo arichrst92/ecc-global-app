@@ -21,7 +21,7 @@ import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { appAlert } from '@/components/ui/AppDialog';
-import { VoicePlayer, fmtDur, voiceFileOf } from '@/components/doa/VoiceNote';
+import { VoicePlayer, fmtDur, pauseWorship, useKeepAwakeWhile, voiceFileOf } from '@/components/doa/VoiceNote';
 import {
   chatFileUrl,
   deleteChat,
@@ -157,6 +157,8 @@ export default function ChatRoomScreen() {
       const r = await getChatMessages(id, msgs[0]!.createdAt);
       setMsgs((o) => [...r.data, ...o]);
       setHasMore(r.meta?.hasMore ?? false);
+    } catch {
+      /* sinyal lemah — dicoba lagi saat digulir ke atas */
     } finally {
       setLoadingOld(false);
     }
@@ -228,11 +230,13 @@ export default function ChatRoomScreen() {
   // ---------------- voice note (tanpa batas durasi; hanya ukuran file)
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64000 });
   const rs = useAudioRecorderState(recorder, 500);
+  useKeepAwakeWhile(rs.isRecording, 'chat-voice-rec');
   const stopping = useRef(false);
   const startRec = async () => {
     setPlayingId(null); // hentikan voice note yang sedang diputar
     const p = await requestRecordingPermissionsAsync();
     if (!p.granted) return show(t('chat.mic_denied'), 'error');
+    pauseWorship(); // lagu Worship tidak ikut terekam
     try {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
@@ -647,8 +651,11 @@ function Bubble({
   const { t } = useTranslation();
   if (m.jenis === 'SISTEM')
     return (
+      // Pesan sistem bisa panjang (nama-nama anggota) → kotak membulat, teks di tengah, tidak selebar layar.
       <View className="items-center">
-        <Text className="text-[10.5px] text-neutral-600 bg-card border border-neutral-200 rounded-full px-2.5 py-0.5">{m.isi}</Text>
+        <View className="bg-card border border-neutral-200 rounded-xl px-2.5 py-1" style={{ maxWidth: '88%' }}>
+          <Text className="text-[10.5px] leading-4 text-neutral-600 text-center">{m.isi}</Text>
+        </View>
       </View>
     );
   const me = m.self;

@@ -13,6 +13,7 @@ import { getMyProfile } from '@/api/me';
 import { getMyPrivacy, type PrivacyAudience, type PrivacyField } from '@/api/privacy';
 import { formatDate } from '@/utils/date';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 type Row = {
   key: string;
@@ -56,7 +57,7 @@ export function PersonalDataCard() {
     : null;
 
   // Warna ikon seragam abu-abu, sama dengan section Pengaturan.
-  const ICON = nc('#525252');
+  const ICON = '#FFFFFF'; // ikon putih di kotak gradien oranye (2.5.2)
   const rows: Row[] = [
     { key: 'email', icon: <Mail size={15} color={ICON} />, label: t('edit_profile.email'), value: me?.email ?? null, privacy: 'email' },
     { key: 'gender', icon: <User size={15} color={ICON} />, label: t('signup.gender'), value: gender },
@@ -88,7 +89,7 @@ export function PersonalDataCard() {
         const aud = r.privacy ? audience(r.privacy) : null;
         return (
           <View key={r.key} className="flex-row gap-3 px-4 py-2.5 border-t border-neutral-50">
-            <View className="w-7 h-7 rounded-lg bg-neutral-100 items-center justify-center mt-0.5">{r.icon}</View>
+            <View {...gx('w-7 h-7 rounded-lg bg-brand-500 items-center justify-center mt-0.5')}>{r.icon}</View>
             <View className="flex-1 min-w-0">
               <Text className="text-[11px] text-neutral-500">{r.label}</Text>
               <Text className={`text-sm ${r.value ? 'text-neutral-900' : 'text-neutral-400 italic'}`}>

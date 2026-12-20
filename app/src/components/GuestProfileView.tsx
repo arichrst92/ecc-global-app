@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -122,12 +123,15 @@ export function GuestProfileView() {
   );
 }
 
+/** Kotak ikon bergradien oranye + ikon putih (2.5.2, sama dengan menu Profil). */
+function whiteIcon(icon: React.ReactNode) {
+  return isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon;
+}
+
 function Feature({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <View className="p-4 flex-row items-center gap-3">
-      <View className="w-10 h-10 rounded-xl bg-neutral-50 items-center justify-center">
-        {icon}
-      </View>
+      <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>{whiteIcon(icon)}</View>
       <Text className="text-sm text-neutral-800 flex-1">{label}</Text>
     </View>
   );
@@ -146,9 +150,7 @@ function NavRow({
 }) {
   return (
     <Pressable onPress={onPress} className="p-4 flex-row items-center gap-3">
-      <View className="w-10 h-10 rounded-xl bg-neutral-50 items-center justify-center">
-        {icon}
-      </View>
+      <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>{whiteIcon(icon)}</View>
       <View className="flex-1">
         <Text className="text-sm font-semibold text-neutral-900">{label}</Text>
         <Text className="text-xs text-neutral-500 mt-0.5">{sub}</Text>

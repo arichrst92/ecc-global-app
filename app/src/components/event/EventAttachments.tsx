@@ -42,7 +42,7 @@ export function EventAttachments({ files, terkunci }: { files: EventLampiran[]; 
           <Pressable
             key={f.id}
             accessibilityRole="link"
-            onPress={() => void WebBrowser.openBrowserAsync(fileHref(f.fileUrl))}
+            onPress={() => void WebBrowser.openBrowserAsync(fileHref(f.fileUrl)).catch(() => {})}
             className="flex-row items-center gap-3 rounded-xl p-2.5 bg-neutral-50 border border-neutral-100 active:opacity-70"
           >
             <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>

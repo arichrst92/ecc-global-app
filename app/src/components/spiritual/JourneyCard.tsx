@@ -11,6 +11,7 @@ import { ChevronRight, Footprints } from 'lucide-react-native';
 
 import { getMyJourney } from '@/api/spiritualJourney';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export const MY_JOURNEY_KEY = ['me', 'spiritual-journey'] as const;
 
@@ -40,8 +41,8 @@ export function JourneyCard() {
         className="bg-card rounded-2xl border border-neutral-100 p-4 active:opacity-80"
       >
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-xl bg-emerald-50 items-center justify-center">
-            <Footprints size={18} color="#059669" />
+          <View {...gx('w-10 h-10 rounded-xl bg-emerald-500 items-center justify-center')}>
+            <Footprints size={18} color="#FFFFFF" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-semibold text-neutral-900">

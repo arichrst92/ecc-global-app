@@ -18,6 +18,7 @@ import {
   type RecordingOptions,
 } from 'expo-audio';
 import { Mic, Pause, Play, RotateCcw, Square, Trash2 } from 'lucide-react-native';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { appAlert } from '@/components/ui/AppDialog';
 import { useWorshipPlayer } from '@/stores/worship-player.store';
@@ -40,10 +41,24 @@ export function fmtDur(sec: number | null | undefined): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** Hentikan ECC Worship yang sedang diputar supaya suara tidak bertumpuk. */
-function pauseWorship() {
+/** Hentikan ECC Worship yang sedang diputar supaya suara tidak bertumpuk / tidak ikut terekam. */
+export function pauseWorship() {
   const w = useWorshipPlayer.getState();
   if (w.playing) w.toggle();
+}
+
+/**
+ * Layar tetap menyala selama merekam. Android: layar terkunci → app ke latar → mikrofon dihentikan
+ * sistem (rekaman tanpa batas durasi bisa terpotong diam-diam). expo-keep-awake sudah dipakai Worship.
+ */
+export function useKeepAwakeWhile(on: boolean, tag: string) {
+  useEffect(() => {
+    if (!on || Platform.OS === 'web') return;
+    void activateKeepAwakeAsync(tag).catch(() => {});
+    return () => {
+      void Promise.resolve(deactivateKeepAwake(tag)).catch(() => {});
+    };
+  }, [on, tag]);
 }
 
 export type LocalVoice = { uri: string; durasi: number };
@@ -142,6 +157,7 @@ export function VoiceRecorder({
   const [starting, setStarting] = useState(false);
   const stopping = useRef(false);
   const elapsed = Math.floor((rs.durationMillis ?? 0) / 1000);
+  useKeepAwakeWhile(rs.isRecording, 'voice-note-rec');
 
   const stop = async () => {
     if (stopping.current) return;
