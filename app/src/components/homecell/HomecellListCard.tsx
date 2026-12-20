@@ -8,6 +8,7 @@ import type { HomecellListItem } from '@/types/homecell';
 import { nc } from '@/theme/ThemeRoot';
 import { homecellKategoriLabel, homecellUsiaLabel } from '@/utils/homecellSegmen';
 import { hariLabel as hariDay } from '@/utils/hari';
+import { gx } from '@/theme/gradient';
 
 /** "SENIN" → "Senin" */
 export function hariLabel(hari: string | null): string | null {
@@ -79,8 +80,8 @@ export function HomecellListCard({ item, onPress }: { item: HomecellListItem; on
       onPress={onPress}
       className="bg-card rounded-2xl p-4 flex-row items-center gap-3 border border-neutral-100"
     >
-      <View className="w-12 h-12 rounded-xl bg-brand-100 items-center justify-center">
-        <Users size={20} color="#EA580C" />
+      <View {...gx('w-12 h-12 rounded-xl bg-brand-500 items-center justify-center')}>
+        <Users size={20} color="#FFFFFF" />
       </View>
       <View className="flex-1 min-w-0">
         <View className="flex-row items-center gap-2">

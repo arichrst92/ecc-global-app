@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement } from 'react';
 /**
  * Popup rekomendasi "Cari homecell terdekat" — kartu detail + aksi
  * Lihat detail / Minta bergabung.
@@ -74,9 +75,9 @@ export function NearestHomecellModal({ visible, data, joiningId, hasPending, onC
                       <SegmenBadges kategori={h.kategori} usiaMin={h.usiaMin} usiaMax={h.usiaMax} />
                     </View>
                     {h.distanceKm != null ? (
-                      <View className="flex-row items-center gap-1 bg-blue-50 px-2 py-1 rounded-lg">
-                        <Navigation size={12} color="#2563EB" />
-                        <Text className="text-xs font-bold text-blue-700">
+                      <View {...gx('flex-row items-center gap-1 bg-blue-500 px-2 py-1 rounded-lg')}>
+                        <Navigation size={12} color="#FFFFFF" />
+                        <Text className="text-xs font-bold text-white">
                           {t('hcj.km', { km: h.distanceKm.toLocaleString('id-ID') })}
                         </Text>
                       </View>
@@ -137,10 +138,14 @@ export function NearestHomecellModal({ visible, data, joiningId, hasPending, onC
   );
 }
 
+function whiteIcon(icon: React.ReactNode) {
+  return isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon;
+}
+
 function Row({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <View className="flex-row items-start gap-2">
-      <View className="mt-0.5">{icon}</View>
+    <View className="flex-row items-center gap-2">
+      <View {...gx('w-6 h-6 rounded-md bg-brand-500 items-center justify-center')}>{whiteIcon(icon)}</View>
       <Text className="text-sm text-neutral-700 flex-1">{text}</Text>
     </View>
   );

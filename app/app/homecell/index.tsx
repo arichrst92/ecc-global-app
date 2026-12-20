@@ -222,10 +222,10 @@ export default function HomecellHubScreen() {
                       <HomecellListCard item={h} onPress={() => router.push(`/homecell/${h.id}`)} />
                       <Pressable
                         onPress={() => router.push(`/homecell/view/${h.id}` as never)}
-                        className="flex-row items-center gap-1 self-end mt-1 px-2 py-1"
+                        {...gx('flex-row items-center gap-1 self-end mt-1.5 px-2.5 py-1 rounded-full bg-brand-500')}
                       >
-                        <Settings2 size={12} color="#EA580C" />
-                        <Text className="text-xs font-semibold text-brand-600">{t('hcj.info_location')}</Text>
+                        <Settings2 size={12} color="#FFFFFF" />
+                        <Text className="text-xs font-semibold text-white">{t('hcj.info_location')}</Text>
                       </Pressable>
                     </View>
                   ))}
@@ -258,8 +258,8 @@ export default function HomecellHubScreen() {
                 onPress={() => router.push('/homecell/explore' as never)}
                 className="mb-6 flex-row items-center gap-3 rounded-2xl border border-neutral-100 bg-card p-4 active:bg-neutral-50"
               >
-                <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-                  <MapPinned size={20} color="#EA580C" />
+                <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>
+                  <MapPinned size={20} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-neutral-900">{t('hcj.explore_btn')}</Text>

@@ -259,8 +259,8 @@ function MyZonaSection({
             onPress={() => onHomecellPress(h.id)}
             className={`bg-card rounded-2xl p-3 flex-row items-center gap-3 border ${h.isMine ? 'border-brand-300' : 'border-neutral-100'}`}
           >
-            <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-              <Users size={18} color="#EA580C" />
+            <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>
+              <Users size={18} color="#FFFFFF" />
             </View>
             <View className="flex-1 min-w-0">
               <View className="flex-row items-center gap-2">
@@ -431,8 +431,8 @@ function HomecellRow({
       onPress={onPress}
       className="bg-card rounded-2xl p-3 flex-row items-center gap-3 border border-neutral-100"
     >
-      <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-        <Users size={18} color="#EA580C" />
+      <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>
+        <Users size={18} color="#FFFFFF" />
       </View>
       <View className="flex-1 min-w-0">
         <View className="flex-row items-center gap-2">
