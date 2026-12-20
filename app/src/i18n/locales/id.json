@@ -3228,6 +3228,7 @@
     "field_hint": "Email terverifikasi bisa dipakai untuk masuk saat WhatsApp gangguan."
   },
   "crop": {
+    "ratio_original": "Asli",
     "title": "Atur gambar",
     "hint": "Geser untuk mengatur posisi, cubit dengan dua jari atau ketuk − / + untuk zoom.",
     "cancel": "Batal",

@@ -48,6 +48,7 @@ import { goBack } from '@/utils/nav';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { gx } from '@/theme/gradient';
 import { nc, useThemeMode } from '@/theme/ThemeRoot';
+import { launchCameraCropped } from '@/components/ui/ImageCropHost';
 
 const loc = (lang: string) => (lang.startsWith('en') ? 'en-GB' : 'id-ID');
 const jam = (iso: string, lang: string) => new Date(iso).toLocaleTimeString(loc(lang), { hour: '2-digit', minute: '2-digit' });
@@ -219,7 +220,10 @@ export default function ChatRoomScreen() {
     setAttach(false);
     const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return show(t('chat.perm_denied'), 'error');
-    const r = camera ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 }) : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9, allowsMultipleSelection: true, selectionLimit: 10 });
+    // Kamera (2.5.2): setelah memotret → layar Atur gambar (crop, rasio bebas). Galeri: pilih hingga 10 tanpa crop.
+    const r = camera
+      ? await launchCameraCropped({ quality: 0.9, maxWidth: 2048 })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9, allowsMultipleSelection: true, selectionLimit: 10 });
     if (r.canceled) return;
     const ok = r.assets.filter((a) => {
       if (a.fileSize && a.fileSize > maxImg) {

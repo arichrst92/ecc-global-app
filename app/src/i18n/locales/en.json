@@ -3234,6 +3234,7 @@
     "field_hint": "A verified email can be used to sign in when WhatsApp has issues."
   },
   "crop": {
+    "ratio_original": "Original",
     "title": "Adjust image",
     "hint": "Drag to reposition, pinch with two fingers or tap − / + to zoom.",
     "cancel": "Cancel",

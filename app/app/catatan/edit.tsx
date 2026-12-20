@@ -73,6 +73,7 @@ import { goBack } from '@/utils/nav';
 import { ApiError } from '@/types/api';
 import { nc } from '@/theme/ThemeRoot';
 import { gx } from '@/theme/gradient';
+import { launchCameraCropped, launchImageLibraryFreeCrop } from '@/components/ui/ImageCropHost';
 
 const ymdLocal = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -224,8 +225,8 @@ export default function CatatanEditScreen() {
     const perm =
       source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return showToast(t('catatan.img_permission'), 'error');
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8, allowsEditing: false };
-    const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    // 2.5.2: setelah memotret / memilih foto → layar Atur gambar (crop, rasio bebas; "Asli" = seluruh foto).
+    const r = source === 'camera' ? await launchCameraCropped({ quality: 0.8, maxWidth: 2048 }) : await launchImageLibraryFreeCrop({ quality: 0.8, maxWidth: 2048 });
     const a = r.canceled ? null : r.assets[0];
     if (!a) return;
     setUploading(true);

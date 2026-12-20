@@ -21,9 +21,11 @@ import { create } from 'zustand';
 import * as ImagePicker from 'expo-image-picker';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { Minus, Plus } from 'lucide-react-native';
+import { gx } from '@/theme/gradient';
 
 type Rect = { originX: number; originY: number; width: number; height: number };
-type CropRequest = { uri: string; width: number; height: number; aspect: [number, number]; resolve: (r: Rect | null) => void };
+/** `free` = jemaat boleh memilih rasio (Asli / 1:1 / 4:3 / 3:4 / 16:9) — foto chat & catatan. */
+type CropRequest = { uri: string; width: number; height: number; aspect: [number, number]; free?: boolean; resolve: (r: Rect | null) => void };
 
 const useCropStore = create<{ req: CropRequest | null; open: (r: CropRequest) => void; close: () => void }>((set) => ({
   req: null,
@@ -46,6 +48,34 @@ export async function launchImageLibraryCropped(opts: {
     return ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: opts.aspect, quality });
   }
   const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 1 });
+  return cropPicked(picked, { aspect: opts.aspect, quality, maxWidth: opts.maxWidth });
+}
+
+/**
+ * Ambil foto dari kamera lalu crop di dalam app (2.5.2) — Android & iPhone (layar edit bawaan
+ * iPhone hanya persegi). `aspect` kosong = rasio bebas dipilih jemaat (bawaan: rasio asli foto).
+ * Web: tanpa crop. Izin kamera diminta oleh pemanggil.
+ */
+export async function launchCameraCropped(opts: { aspect?: [number, number] | null; quality?: number; maxWidth?: number } = {}): Promise<ImagePicker.ImagePickerResult> {
+  const quality = opts.quality ?? 0.85;
+  const picked = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], allowsEditing: false, quality: Platform.OS === 'web' ? quality : 1 });
+  if (Platform.OS === 'web') return picked;
+  return cropPicked(picked, { aspect: opts.aspect ?? null, quality, maxWidth: opts.maxWidth });
+}
+
+/** Satu foto dari galeri + crop rasio bebas di dalam app (semua platform native). */
+export async function launchImageLibraryFreeCrop(opts: { quality?: number; maxWidth?: number } = {}): Promise<ImagePicker.ImagePickerResult> {
+  const quality = opts.quality ?? 0.85;
+  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: Platform.OS === 'web' ? quality : 1 });
+  if (Platform.OS === 'web') return picked;
+  return cropPicked(picked, { aspect: null, quality, maxWidth: opts.maxWidth });
+}
+
+async function cropPicked(
+  picked: ImagePicker.ImagePickerResult,
+  opts: { aspect: [number, number] | null; quality: number; maxWidth?: number },
+): Promise<ImagePicker.ImagePickerResult> {
+  const quality = opts.quality;
   const a = picked.canceled ? null : picked.assets[0];
   if (!a) return { canceled: true, assets: null };
 
@@ -59,7 +89,7 @@ export async function launchImageLibraryCropped(opts: {
     );
 
     const rect = await new Promise<Rect | null>((resolve) =>
-      useCropStore.getState().open({ uri: work.uri, width: work.width, height: work.height, aspect: opts.aspect, resolve }),
+      useCropStore.getState().open({ uri: work.uri, width: work.width, height: work.height, aspect: opts.aspect ?? [work.width, work.height], free: !opts.aspect, resolve }),
     );
     if (!rect) return { canceled: true, assets: null };
 
@@ -109,8 +139,10 @@ function CropScreen({ req }: { req: CropRequest }) {
 
   // Area kerja di antara bar atas (56) & bar bawah (~150).
   const areaTop = insets.top + 56;
-  const areaH = Math.max(160, H - areaTop - (insets.bottom + 150));
-  const [aw, ah] = req.aspect;
+  const areaH = Math.max(160, H - areaTop - (insets.bottom + (req.free ? 196 : 150)));
+  // Rasio bingkai: tetap (foto profil dsb.) atau dipilih jemaat (mode bebas, bawaan = rasio asli foto).
+  const [asp, setAsp] = useState<[number, number]>(req.aspect);
+  const [aw, ah] = asp;
   let fw = W - 32;
   let fh = (fw * ah) / aw;
   if (fh > areaH - 24) {
@@ -234,6 +266,35 @@ function CropScreen({ req }: { req: CropRequest }) {
 
         {/* Bar bawah: petunjuk, zoom, Batal / Gunakan */}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: insets.bottom + 12, paddingHorizontal: 16, paddingTop: 10, backgroundColor: '#000' }}>
+          {req.free ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+              {(
+                [
+                  ['orig', t('crop.ratio_original'), [req.width, req.height]],
+                  ['1:1', '1:1', [1, 1]],
+                  ['4:3', '4:3', [4, 3]],
+                  ['3:4', '3:4', [3, 4]],
+                  ['16:9', '16:9', [16, 9]],
+                ] as [string, string, [number, number]][]
+              ).map(([k, label, r]) => {
+                const on = asp[0] * r[1] === asp[1] * r[0];
+                return (
+                  <Pressable
+                    key={k}
+                    onPress={() => {
+                      setAsp(r);
+                      setView({ z: 1, tx: 0, ty: 0 });
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    {...gx(on ? 'bg-brand-500' : '', { paddingHorizontal: 14, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? '#F97316' : 'rgba(255,255,255,0.15)' })}
+                  >
+                    <Text style={{ color: '#fff', fontSize: 13, fontWeight: on ? '700' : '500' }}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
           <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, textAlign: 'center' }}>{t('crop.hint')}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 24, marginTop: 10 }}>
             <Pressable onPress={() => zoomBy(1 / 1.25)} hitSlop={10} accessibilityLabel={t('crop.zoom_out')} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' }}>
@@ -254,7 +315,7 @@ function CropScreen({ req }: { req: CropRequest }) {
             <Pressable
               onPress={confirm}
               disabled={busy}
-              style={{ flex: 1, height: 48, borderRadius: 12, backgroundColor: '#F97316', alignItems: 'center', justifyContent: 'center' }}
+              {...gx('bg-brand-500', { flex: 1, height: 48, borderRadius: 12, backgroundColor: '#F97316', alignItems: 'center', justifyContent: 'center' })}
             >
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>{t('crop.use')}</Text>}
             </Pressable>
