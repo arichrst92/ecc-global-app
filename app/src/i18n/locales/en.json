@@ -544,6 +544,18 @@
     "ios_open_web": "Open in Browser"
   },
   "event": {
+    "online_title": "Online event",
+    "online_title_hybrid": "Join online",
+    "online_join": "Join online",
+    "online_not_yet": "Link opens {{time}}.",
+    "online_not_yet_checkin": "Link opens {{time}} after you self check-in.",
+    "online_need_checkin": "Self check-in first (self check-in button or swipe on your ticket), then the online link will appear here.",
+    "online_locked": "The online link is for registered participants only. Register for this event to get it.",
+    "online_ended": "The online event has ended.",
+    "online_open": "Link available until {{time}}.",
+    "online_copied": "Info copied",
+    "online_open_failed": "Could not open the link",
+    "online_checked_in": "You are checked in",
     "att_peserta": "Participants",
     "att_locked": "{{count}} file(s) for participants only — register for this event to open them.",
     "title": "Events & Movements",

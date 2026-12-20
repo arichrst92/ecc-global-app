@@ -544,6 +544,18 @@
     "ios_open_web": "Buka di Browser"
   },
   "event": {
+    "online_title": "Acara online",
+    "online_title_hybrid": "Bisa diikuti online",
+    "online_join": "Gabung online",
+    "online_not_yet": "Link dibuka {{time}}.",
+    "online_not_yet_checkin": "Link dibuka {{time}} setelah Anda self check-in.",
+    "online_need_checkin": "Lakukan self check-in dulu (tombol self check-in atau geser di tiket), lalu link acara online muncul di sini.",
+    "online_locked": "Link acara online khusus peserta terdaftar. Daftar event ini untuk mendapatkannya.",
+    "online_ended": "Acara online sudah selesai.",
+    "online_open": "Link tersedia sampai {{time}}.",
+    "online_copied": "Info disalin",
+    "online_open_failed": "Link tidak bisa dibuka",
+    "online_checked_in": "Anda sudah check-in",
     "att_peserta": "Khusus peserta",
     "att_locked": "{{count}} lampiran khusus peserta — daftar event ini untuk membukanya.",
     "title": "Event & Movement",

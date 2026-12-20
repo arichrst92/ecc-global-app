@@ -7,6 +7,8 @@ import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, Text, 
 import { Modal } from '@/components/ui/Modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
+import { useScreenInterval } from '@/hooks/useScreenInterval';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ShieldAlert, AlertTriangle, ArrowLeft, ArrowRight, Calendar, Check, CheckCircle2, ChevronRight, Clock, FileText, HandHeart, MapPin, Receipt, Share2, Upload, User, UserCheck, Users, X } from 'lucide-react-native';
@@ -22,6 +24,7 @@ import { EventTicketCard } from '@/components/tiket/EventTicketCard';
 import { listMyEventTickets } from '@/api/tiket';
 import { useEventDetail, useMyEventParticipations } from '@/hooks/useEvents';
 import { EventAttachments } from '@/components/event/EventAttachments';
+import { EventOnlineCard } from '@/components/event/EventOnlineCard';
 import { useEventFlowStore } from '@/stores/event-flow.store';
 import { useNotificationsStore } from '@/stores/notifications.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -61,6 +64,21 @@ export default function EventDetailScreen() {
 
   const query = useEventDetail(id);
   const event = query.data;
+  // Acara online (2.5.2): link muncul setelah waktunya / self check-in (mis. geser di tiket) →
+  // muat ulang saat layar kembali dilihat & tiap 30 dtk selama menunggu.
+  const screenFocused = useIsFocused();
+  const onlineWaiting = !!event?.online && (event.online.status === 'NOT_YET' || event.online.status === 'NEED_CHECKIN');
+  const onlinePoll = useScreenInterval(onlineWaiting ? 30_000 : false);
+  useEffect(() => {
+    if (screenFocused && event?.online) void query.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenFocused]);
+  useEffect(() => {
+    if (!onlinePoll) return;
+    const h = setInterval(() => void query.refetch(), onlinePoll);
+    return () => clearInterval(h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onlinePoll]);
   // Jam event = jam dinding cabang event → tampil di zona waktu HP.
   const branchTz = useVenueTz(event?.cabang?.id);
   const branchCity = useVenueCity(event?.cabang?.id, event?.cabang?.nama);
@@ -597,6 +615,13 @@ export default function EventDetailScreen() {
                           />
                         ) : null}
                   </View>
+                </View>
+              ) : null}
+
+              {/* Acara online / hybrid (2.5.2) — link muncul setelah waktunya & self check-in */}
+              {event.online ? (
+                <View className="mx-4 mt-3">
+                  <EventOnlineCard online={event.online} />
                 </View>
               ) : null}
 

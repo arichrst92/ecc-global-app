@@ -99,6 +99,23 @@ export type EventDetail = EventListItem & {
   lampiran?: EventLampiran[];
   /** Jumlah lampiran khusus peserta yang disembunyikan (belum terdaftar). */
   lampiranTerkunci?: number;
+  /** Jenis event (BE 2026-12): OFFLINE | ONLINE | HYBRID. Server lama: absen. */
+  modeEvent?: 'OFFLINE' | 'ONLINE' | 'HYBRID';
+  /** Acara online (2.5.2): null = event di lokasi / link belum diisi. */
+  online?: EventOnline | null;
+};
+
+export type EventOnline = {
+  mode: 'OFFLINE' | 'ONLINE' | 'HYBRID';
+  /** OPEN = url terisi; lainnya url null. */
+  status: 'OPEN' | 'NOT_YET' | 'ENDED' | 'NEED_CHECKIN' | 'LOCKED';
+  url: string | null;
+  info: string | null;
+  visibilitas: 'SEMUA' | 'PESERTA';
+  opensAt: string;
+  closesAt: string;
+  needCheckin: boolean;
+  message: string;
 };
 
 export type EventLampiran = {
