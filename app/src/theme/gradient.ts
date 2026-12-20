@@ -53,6 +53,9 @@ const COLOR_STOPS: Record<string, { light: [string, string]; dark: [string, stri
   red: { light: ['#EF4444', '#B91C1C'], dark: ['#DC2626', '#991B1B'] },
   blue: { light: ['#3B82F6', '#1D4ED8'], dark: ['#2563EB', '#1E40AF'] },
   sky: { light: ['#0EA5E9', '#0369A1'], dark: ['#0284C7', '#075985'] },
+  // 2.5.2: kotak ikon menu Profil (Keluarga/rohani = pink, Pengaturan = abu-abu).
+  pink: { light: ['#EC4899', '#BE185D'], dark: ['#DB2777', '#9D174D'] },
+  neutral: { light: ['#737373', '#404040'], dark: ['#525252', '#262626'] },
 };
 
 const alphaHex = (opacity?: number) =>
@@ -89,7 +92,7 @@ export function hexGradient(hex: string, factor = 0.75): ViewStyle {
 }
 
 const HAS_BRAND_BG = /(^|\s)bg-brand-(500|600)(\s|$)/;
-const HAS_COLOR_BG = /(?:^|\s)bg-(emerald|green|amber|violet|red|blue|sky)-(500|600)(?:\/(\d+))?(?=\s|$)/;
+const HAS_COLOR_BG = /(?:^|\s)bg-(emerald|green|amber|violet|red|blue|sky|pink|neutral)-(500|600)(?:\/(\d+))?(?=\s|$)/;
 
 /**
  * className + style dengan gradient bila className memuat bg-brand-500/600

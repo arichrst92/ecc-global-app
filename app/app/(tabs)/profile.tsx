@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { cloneElement, isValidElement, useState } from 'react';
 import { Linking, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Modal } from '@/components/ui/Modal';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -525,13 +525,7 @@ function MenuRow({
 }) {
   return (
     <Pressable onPress={onPress} className="p-4 flex-row items-center gap-3">
-      {icon ? (
-        <View
-          className={`w-10 h-10 rounded-xl items-center justify-center ${iconBg ?? 'bg-neutral-100'}`}
-        >
-          {icon}
-        </View>
-      ) : null}
+      {icon ? <GradTile bg={iconBg ?? 'bg-neutral-100'} size="w-10 h-10" icon={icon} /> : null}
       <View className="flex-1">
         <Text className="text-sm font-semibold text-neutral-900">{label}</Text>
         {sub ? <Text className="text-xs text-neutral-500 mt-0.5">{sub}</Text> : null}
@@ -879,10 +873,22 @@ function MinistryCard() {
 /* ==============================================================
  * Cluster — pengelompokan menu Profil (judul ber-ikon + isi)
  * ============================================================== */
+/**
+ * Kotak ikon bergradien (2.5.2, persona): warna pastel lama (bg-amber-50, bg-sky-50, …) →
+ * gradien warna yang sama (500 → 700) + ikon putih. bg-brand-50 → oranye, bg-neutral-100 → abu-abu.
+ */
+function GradTile({ bg, size, icon }: { bg: string; size: string; icon: React.ReactNode }) {
+  const m = /bg-([a-z]+)-(?:50|100)/.exec(bg);
+  const color = m?.[1] ?? 'neutral';
+  const solid = `bg-${color === 'brand' ? 'brand' : color}-500`;
+  const white = isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon;
+  return <View {...gx(`${size} rounded-xl items-center justify-center ${solid}`)}>{white}</View>;
+}
+
 function ClusterTitle({ icon, title, sub, bg }: { icon: React.ReactNode; title: string; sub?: string; bg: string }) {
   return (
     <View className="flex-row items-center gap-2.5 mb-3 mt-2">
-      <View className={`w-9 h-9 rounded-xl items-center justify-center ${bg}`}>{icon}</View>
+      <GradTile bg={bg} size="w-9 h-9" icon={icon} />
       <View className="flex-1">
         <Text className="text-sm font-bold text-neutral-900">{title}</Text>
         {sub ? <Text className="text-[11px] text-neutral-500">{sub}</Text> : null}
