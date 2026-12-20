@@ -341,7 +341,16 @@ export function notifIconKey(type: InAppNotifType): NotifIconKey {
       return 'group-remove';
     case 'IBADAH_REMINDER':
     case 'EVENT_REMINDER':
+    case 'EVENT_ONLINE_OPEN':
       return 'ticket-qr';
+    case 'IBADAH_CANCELLED':
+      return 'group-remove';
+    case 'EVENT_UPDATED':
+      return 'map-check';
+    case 'MINISTRY_DUTY_REMINDER':
+    case 'HOMECELL_MEETING_REMINDER':
+    case 'KONSELING_REMINDER':
+      return 'home-check';
     case 'BIRTHDAY_GREETING':
       return 'gift';
     default:

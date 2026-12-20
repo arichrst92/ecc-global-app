@@ -56,6 +56,13 @@ export type InAppNotifType =
   | 'KEUANGAN_INFO'
   | 'KABAR_JEMAAT'
   | 'CHAT_PERINGATAN'
+  // Audit push (2.5.2): kejadian & pengingat baru
+  | 'IBADAH_CANCELLED'
+  | 'EVENT_UPDATED'
+  | 'EVENT_ONLINE_OPEN'
+  | 'MINISTRY_DUTY_REMINDER'
+  | 'HOMECELL_MEETING_REMINDER'
+  | 'KONSELING_REMINDER'
   /** Push chat (2.5.2) — tidak masuk lonceng, hanya untuk membuka ruang dari push. */
   | 'CHAT'
   // Pengingat & ucapan di feed (saluran notifikasi per jenis, BE 2026-12)
