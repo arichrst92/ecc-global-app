@@ -3,7 +3,7 @@
  * Penutup memakai tanda tangan yang sama dengan pesan OTP WhatsApp
  * (packages/auth WA_SIGNATURE): "Powered by IDEA".
  */
-import { Platform, Share } from 'react-native';
+import { Linking, Platform, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import i18n from '@/i18n';
 
@@ -12,6 +12,26 @@ export const ELS_APP_LINKS = {
   ios: 'https://apps.apple.com/id/app/els-app/id6804400672',
   web: 'https://elsapp.eccchurch.global',
 };
+
+const ANDROID_PACKAGE = 'idea.eccchurch.global';
+const IOS_APP_ID = '6804400672';
+
+/**
+ * "Beri rating Els App" (2.5.2): buka halaman ulasan di Google Play (Android) / App Store (iOS).
+ * Tanpa modul native baru — lewat tautan toko; gagal membuka app toko → halaman web toko.
+ * Tidak dipakai di versi web (menunya disembunyikan).
+ */
+export async function openStoreRating(): Promise<void> {
+  const [app, web] =
+    Platform.OS === 'ios'
+      ? [`itms-apps://apps.apple.com/app/id${IOS_APP_ID}?action=write-review`, `https://apps.apple.com/app/id${IOS_APP_ID}?action=write-review`]
+      : [`market://details?id=${ANDROID_PACKAGE}&showAllReviews=true`, `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}&showAllReviews=true`];
+  try {
+    await Linking.openURL(app);
+  } catch {
+    await Linking.openURL(web);
+  }
+}
 
 /** Sama persis dengan WA_SIGNATURE di pesan OTP. */
 export const IDEA_SIGNATURE =

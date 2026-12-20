@@ -27,6 +27,7 @@ import {
   Sun,
   Pencil,
   Share2,
+  Star,
   ScanLine,
   ShieldCheck,
   Sparkles,
@@ -59,7 +60,7 @@ import { GuestProfileView } from '@/components/GuestProfileView';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToast } from '@/components/ui/Toast';
-import { buildShareAppMessage, shareElsApp } from '@/utils/shareApp';
+import { buildShareAppMessage, openStoreRating, shareElsApp } from '@/utils/shareApp';
 import { openShareCard } from '@/features/share/shareStore';
 import { usePreferencesStore } from '@/stores/preferences.store';
 import { useLogout } from '@/hooks/useLogout';
@@ -343,8 +344,19 @@ function ProfileTabAuthenticated() {
                 }
                 openShareCard({ kind: 'app', caption: buildShareAppMessage(user?.namaLengkap) });
               }}
-              isLast
+              isLast={Platform.OS === 'web'}
             />
+            {/* Beri rating (2.5.2): Android → Google Play, iOS → App Store; tidak di versi web */}
+            {Platform.OS !== 'web' ? (
+              <MenuRow
+                icon={<Star size={18} color="#CA8A04" />}
+                iconBg="bg-amber-50"
+                label={t('profile.rate_app')}
+                sub={Platform.OS === 'ios' ? t('profile.rate_app_sub_ios') : t('profile.rate_app_sub_android')}
+                onPress={() => void openStoreRating().catch(() => showToast(t('error.generic'), 'error'))}
+                isLast
+              />
+            ) : null}
           </MenuBox>
         </Cluster>
 

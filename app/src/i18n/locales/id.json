@@ -310,6 +310,9 @@
     "no_devotional": "Belum ada renungan"
   },
   "profile": {
+    "rate_app": "Beri rating Els App",
+    "rate_app_sub_ios": "Bantu kami dengan rating & ulasan di App Store",
+    "rate_app_sub_android": "Bantu kami dengan rating & ulasan di Google Play",
     "title": "Profil Saya",
     "quick_access": "Akses Cepat",
     "family": "Keluarga",

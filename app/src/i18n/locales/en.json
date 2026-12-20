@@ -310,6 +310,9 @@
     "no_devotional": "No devotional yet"
   },
   "profile": {
+    "rate_app": "Rate Els App",
+    "rate_app_sub_ios": "Help us with a rating & review on the App Store",
+    "rate_app_sub_android": "Help us with a rating & review on Google Play",
     "title": "My Profile",
     "quick_access": "Quick Access",
     "family": "Family",
