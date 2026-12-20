@@ -241,8 +241,8 @@ export function VoiceRecorder({
       disabled={starting}
       className="flex-row items-center gap-3 bg-card border border-dashed border-neutral-300 rounded-2xl px-4 py-3"
     >
-      <View className="w-9 h-9 rounded-full bg-orange-50 items-center justify-center">
-        {starting ? <ActivityIndicator color="#F97316" size="small" /> : <Mic size={18} color="#F97316" />}
+      <View {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')}>
+        {starting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Mic size={18} color="#FFFFFF" />}
       </View>
       <View className="flex-1">
         <Text className="text-sm font-semibold text-neutral-800">{t('doa.voice_add')}</Text>

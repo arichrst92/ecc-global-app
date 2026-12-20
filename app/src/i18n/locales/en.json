@@ -547,6 +547,8 @@
     "ios_open_web": "Open in Browser"
   },
   "event": {
+    "online_need_register": "Register for this event first, then self check-in — the online link will appear here.",
+    "online_need_login": "Sign in to Els App, register, then self check-in to get the online link.",
     "online_title": "Online event",
     "online_title_hybrid": "Join online",
     "online_join": "Join online",

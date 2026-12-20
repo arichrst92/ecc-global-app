@@ -547,6 +547,8 @@
     "ios_open_web": "Buka di Browser"
   },
   "event": {
+    "online_need_register": "Daftar event ini dulu, lalu lakukan self check-in — link acara online muncul di sini.",
+    "online_need_login": "Masuk ke Els App, daftar, lalu self check-in untuk mendapatkan link acara online.",
     "online_title": "Acara online",
     "online_title_hybrid": "Bisa diikuti online",
     "online_join": "Gabung online",

@@ -621,7 +621,7 @@ export default function EventDetailScreen() {
               {/* Acara online / hybrid (2.5.2) — link muncul setelah waktunya & self check-in */}
               {event.online ? (
                 <View className="mx-4 mt-3">
-                  <EventOnlineCard online={event.online} />
+                  <EventOnlineCard online={event.online} guest={isGuest} />
                 </View>
               ) : null}
 

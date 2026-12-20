@@ -115,6 +115,8 @@ export type EventOnline = {
   opensAt: string;
   closesAt: string;
   needCheckin: boolean;
+  /** Belum terdaftar → daftar dulu (server 2026-12; lama: absen). */
+  needRegister?: boolean;
   message: string;
 };
 

@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/Toast';
 import { formatInstantDate, localTime } from '@/utils/time';
 import type { EventOnline } from '@/types/event';
 
-export function EventOnlineCard({ online }: { online: EventOnline }) {
+export function EventOnlineCard({ online, guest }: { online: EventOnline; guest?: boolean }) {
   const { t, i18n } = useTranslation();
   const showToast = useToast((s) => s.show);
   const lang = i18n.language?.startsWith('en') ? 'en' : 'id';
@@ -25,7 +25,11 @@ export function EventOnlineCard({ online }: { online: EventOnline }) {
       : online.status === 'ENDED'
         ? t('event.online_ended')
         : online.status === 'NEED_CHECKIN'
-          ? t('event.online_need_checkin')
+          ? guest
+            ? t('event.online_need_login')
+            : online.needRegister
+              ? t('event.online_need_register')
+              : t('event.online_need_checkin')
           : online.status === 'LOCKED'
             ? t('event.online_locked')
             : t('event.online_open', { time: at(online.closesAt) });
