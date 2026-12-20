@@ -42,7 +42,9 @@ export function GuestModeBanner({ compact = false }: Props) {
         onPress={handleSignup}
         className="flex-row items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-xl mb-3"
       >
-        <Eye size={14} color="#D97706" />
+        <View {...gx('w-6 h-6 rounded-md bg-amber-500 items-center justify-center')}>
+          <Eye size={13} color="#FFFFFF" />
+        </View>
         <Text className="flex-1 text-xs text-amber-800 font-medium">
           {t('guest.banner_compact')}
         </Text>
@@ -56,7 +58,9 @@ export function GuestModeBanner({ compact = false }: Props) {
   return (
     <View className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-3">
       <View className="flex-row items-center gap-2 mb-2">
-        <Eye size={16} color="#D97706" />
+        <View {...gx('w-7 h-7 rounded-lg bg-amber-500 items-center justify-center')}>
+          <Eye size={15} color="#FFFFFF" />
+        </View>
         <Text className="text-sm font-bold text-amber-900">
           {t('guest.banner_title')}
         </Text>

@@ -6,7 +6,7 @@ import { MessageCircle } from 'lucide-react-native';
 
 import { getCommPrefs, updateCommPrefs, type CommPrefs } from '@/api/myData';
 import { useToast } from '@/components/ui/Toast';
-import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 const ROWS: { key: keyof CommPrefs; label: string; sub: string }[] = [
   { key: 'waReminders', label: 'privacy.wa_reminders', sub: 'privacy.wa_reminders_sub' },
@@ -36,8 +36,8 @@ export function CommPrefsCard() {
   return (
     <View className="bg-card rounded-2xl border border-neutral-100 p-4 mb-4">
       <View className="flex-row gap-3 items-start mb-2">
-        <View className="w-9 h-9 rounded-xl bg-neutral-100 items-center justify-center">
-          <MessageCircle size={18} color={nc('#525252')} />
+        <View {...gx('w-9 h-9 rounded-xl bg-emerald-500 items-center justify-center')}>
+          <MessageCircle size={18} color="#FFFFFF" />
         </View>
         <View className="flex-1">
           <Text className="text-sm font-bold text-neutral-900">{t('privacy.wa_title')}</Text>

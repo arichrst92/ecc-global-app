@@ -64,9 +64,9 @@ export default function ContentListScreen() {
           <Pressable
             onPress={() => router.push('/content/bookmarks')}
             accessibilityLabel={t('content.bookmarks_tab')}
-            className="w-10 h-10 items-center justify-center"
+            {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')}
           >
-            <Bookmark size={20} color={nc('#171717')} />
+            <Bookmark size={18} color="#FFFFFF" />
           </Pressable>
         </View>
 

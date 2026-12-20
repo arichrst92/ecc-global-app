@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -61,8 +62,8 @@ export function GuestPlaceholderView({ icon, title, description, readOnlyHint }:
           alignItems: 'center',
         }}
       >
-        <View className="w-24 h-24 rounded-full bg-brand-50 items-center justify-center mb-6">
-          {icon}
+        <View {...gx('w-24 h-24 rounded-full bg-brand-500 items-center justify-center mb-6')}>
+          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<{ color?: string }>, { color: '#FFFFFF' }) : icon}
         </View>
 
         <Text className="text-xl font-bold text-neutral-900 text-center mb-3">

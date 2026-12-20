@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { BarChart3 } from 'lucide-react-native';
 
 import { isAnalyticsEnabled, setAnalyticsEnabled } from './tracker';
-import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export function AnalyticsToggle() {
   const { t } = useTranslation();
@@ -15,8 +15,8 @@ export function AnalyticsToggle() {
   }, []);
   return (
     <View className="bg-card rounded-2xl border border-neutral-100 p-4 mb-4 flex-row gap-3 items-start">
-      <View className="w-9 h-9 rounded-xl bg-neutral-100 items-center justify-center">
-        <BarChart3 size={18} color={nc('#525252')} />
+      <View {...gx('w-9 h-9 rounded-xl bg-sky-500 items-center justify-center')}>
+        <BarChart3 size={18} color="#FFFFFF" />
       </View>
       <View className="flex-1">
         <Text className="text-sm font-bold text-neutral-900">{t('privacy.analytics_title')}</Text>

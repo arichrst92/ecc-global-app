@@ -327,7 +327,9 @@ function RequestCard({
     return (
       <View className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
         <View className="flex-row items-center gap-3">
-          <Hourglass size={18} color={nc('#B45309')} />
+          <View {...gx('w-9 h-9 rounded-xl bg-amber-500 items-center justify-center')}>
+            <Hourglass size={17} color="#FFFFFF" />
+          </View>
           <View className="flex-1">
             <Text className="text-sm font-semibold text-amber-900">{t('hcg.pending', { name: h.nama })}</Text>
             <Text className="text-xs text-amber-800 mt-0.5">{t('hcg.pending_sub')}</Text>
@@ -344,7 +346,9 @@ function RequestCard({
     return (
       <View className="bg-card border border-neutral-200 rounded-2xl p-4">
         <View className="flex-row items-start gap-3">
-          <XCircle size={18} color={nc('#737373')} />
+          <View {...gx('w-9 h-9 rounded-xl bg-neutral-500 items-center justify-center')}>
+            <XCircle size={17} color="#FFFFFF" />
+          </View>
           <View className="flex-1">
             <Text className="text-sm font-semibold text-neutral-800">{t('hcg.rejected', { name: h.nama })}</Text>
             {req.rejectReason ? <Text className="text-xs text-neutral-600 mt-1">“{req.rejectReason}”</Text> : null}
@@ -364,7 +368,9 @@ function RequestCard({
   return (
     <View className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
       <View className="flex-row items-center gap-3">
-        <CheckCircle2 size={20} color="#059669" />
+        <View {...gx('w-9 h-9 rounded-xl bg-emerald-500 items-center justify-center')}>
+          <CheckCircle2 size={18} color="#FFFFFF" />
+        </View>
         <View className="flex-1">
           <Text className="text-sm font-bold text-emerald-900">{t('hcg.approved', { name: h.nama })}</Text>
           <Text className="text-xs text-emerald-800 mt-0.5">
@@ -391,10 +397,10 @@ function RequestCard({
         {mapsLink ? (
           <Pressable
             onPress={() => Linking.openURL(mapsLink).catch(() => {})}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl bg-card border border-emerald-200"
+            {...gx('flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500')}
           >
-            <Navigation size={14} color="#047857" />
-            <Text className="text-xs font-bold text-emerald-800">{t('hcg.open_maps')}</Text>
+            <Navigation size={14} color="#FFFFFF" />
+            <Text className="text-xs font-bold text-white">{t('hcg.open_maps')}</Text>
           </Pressable>
         ) : null}
         {h.pic?.noHp ? (

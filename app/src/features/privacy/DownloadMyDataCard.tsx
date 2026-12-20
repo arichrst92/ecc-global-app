@@ -13,7 +13,7 @@ import { FileText } from 'lucide-react-native';
 import { createMyDataLink } from '@/api/myData';
 import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/types/api';
-import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 export function DownloadMyDataCard() {
   const { t } = useTranslation();
@@ -42,8 +42,8 @@ export function DownloadMyDataCard() {
 
   return (
     <Pressable onPress={busy ? undefined : run} className="bg-card rounded-2xl border border-neutral-100 p-4 mb-4 flex-row gap-3 items-start">
-      <View className="w-9 h-9 rounded-xl bg-neutral-100 items-center justify-center">
-        <FileText size={18} color={nc('#525252')} />
+      <View {...gx('w-9 h-9 rounded-xl bg-violet-500 items-center justify-center')}>
+        <FileText size={18} color="#FFFFFF" />
       </View>
       <View className="flex-1">
         <Text className="text-sm font-bold text-neutral-900">{t('privacy.export_title')}</Text>

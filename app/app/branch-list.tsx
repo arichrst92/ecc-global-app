@@ -7,6 +7,7 @@ import { ArrowLeft, Building2, MapPin } from 'lucide-react-native';
 import { useBranches } from '@/hooks/useBranches';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 
 /**
  * Branch list screen — public, accessible untuk guest mode.
@@ -67,8 +68,8 @@ export default function BranchListScreen() {
           {(branchesQuery.data ?? []).map((b) => (
             <View key={b.id} className="bg-card rounded-2xl p-4 border border-neutral-100">
               <View className="flex-row items-start gap-3 mb-2">
-                <View className="w-10 h-10 rounded-xl bg-brand-50 items-center justify-center">
-                  <Building2 size={20} color="#EA580C" />
+                <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>
+                  <Building2 size={20} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base font-bold text-neutral-900">{b.nama}</Text>

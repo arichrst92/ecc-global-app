@@ -136,8 +136,8 @@ export function GuestIbadahView() {
                 return (
                 <View key={it.id} className="p-4" style={ended ? { opacity: 0.5 } : undefined}>
                   <View className="flex-row items-start gap-3">
-                    <View className="w-12 h-12 rounded-xl bg-brand-50 items-center justify-center">
-                      <Church size={20} color="#EA580C" />
+                    <View {...gx('w-12 h-12 rounded-xl bg-brand-500 items-center justify-center')}>
+                      <Church size={20} color="#FFFFFF" />
                     </View>
                     <View className="flex-1">
                       <View className="flex-row items-center gap-1.5">
