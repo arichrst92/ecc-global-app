@@ -73,3 +73,24 @@ export function getChildRedeemHistory(jemaatId: string, limit = 20) {
   }).toString();
   return api.get<HadiahRedeem[]>(`/admin/me/children-redeem-history?${search}`);
 }
+
+/** Riwayat point satu anak (2.5.2): didapat, ditukar, dikembalikan, penyesuaian — + saldo sesudahnya. */
+export type PointHistoryItem = {
+  id: string;
+  jenis: 'MASUK' | 'KELUAR';
+  sumber: 'KEHADIRAN_KIDS' | 'REDEEM' | 'REDEEM_CANCEL' | 'MANUAL_ADJUST' | string;
+  judul: string;
+  keterangan: string | null;
+  amount: number;
+  saldo: number;
+  cabang: { id: string; nama: string };
+  createdAt: string;
+};
+export function getChildPointHistory(jemaatId: string, cabangId?: string | null, limit = 50) {
+  const q = new URLSearchParams({ jemaatId, limit: String(limit) });
+  if (cabangId) q.set('cabangId', cabangId);
+  return api.get<PointHistoryItem[]>(`/admin/me/children-point-history?${q.toString()}`, { withMeta: true }) as unknown as Promise<{
+    data: PointHistoryItem[];
+    meta: { hasMore: boolean };
+  }>;
+}

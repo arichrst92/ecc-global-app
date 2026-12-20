@@ -13,6 +13,7 @@ import {
   getMyChildrenPoints,
   listHadiah,
   getChildRedeemHistory,
+  getChildPointHistory,
 } from '@/api/ckids';
 import { listFamily } from '@/api/family';
 import { isCkidsAge } from '@/utils/ckidsAge';
@@ -208,5 +209,18 @@ export function useChildRedeemHistory(jemaatId: string | undefined, limit = 50) 
     queryFn: () => getChildRedeemHistory(jemaatId!, limit),
     enabled: !!jemaatId,
     staleTime: 10_000,
+  });
+}
+
+/** Riwayat point anak di cabang yang ditampilkan (2.5.2) — ikut dimuat ulang saat layar CKids dilihat. */
+export function useChildPointHistory(jemaatId: string | undefined, cabangId: string | null | undefined, limit: number) {
+  const interval = useScreenInterval(30_000);
+  return useQuery({
+    queryKey: [...CKIDS_KEYS.all, 'point-history', jemaatId ?? '', cabangId ?? '', limit] as const,
+    queryFn: () => getChildPointHistory(jemaatId!, cabangId, limit),
+    enabled: !!jemaatId,
+    staleTime: 10_000,
+    refetchInterval: interval,
+    placeholderData: (prev) => prev,
   });
 }

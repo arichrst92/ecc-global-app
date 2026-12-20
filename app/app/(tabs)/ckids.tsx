@@ -38,6 +38,8 @@ import {
   ChevronDown,
   Church,
   Gift,
+  ArrowDownLeft,
+  Coins,
   History,
   Info,
   QrCode,
@@ -53,9 +55,11 @@ import {
   CKIDS_KEYS,
   useMyChildrenGroupedBalances,
   useChildRedeemHistory,
+  useChildPointHistory,
 } from '@/hooks/useCKids';
 import { useCKidsSelectionStore } from '@/stores/ckids-selection.store';
 import type { ChildGroupedBalance, HadiahKatalog, HadiahRedeem } from '@/types/ckids';
+import type { PointHistoryItem } from '@/api/ckids';
 import { env } from '@/config/env';
 import { ageInYears, ckidsMaxAge } from '@/utils/ckidsAge';
 import { gx } from '@/theme/gradient';
@@ -91,7 +95,8 @@ export default function CKidsTabScreen() {
   const [selectedCabangId, setSelectedCabangId] = useState<string | null>(null);
   const [hadiahDetail, setHadiahDetail] = useState<HadiahKatalog | null>(null);
   /** Katalog & riwayat dalam tab — tidak perlu scroll panjang. */
-  const [listTab, setListTab] = useState<'katalog' | 'history'>('katalog');
+  const [listTab, setListTab] = useState<'katalog' | 'point' | 'history'>('katalog');
+  const [pointLimit, setPointLimit] = useState(50);
   // Cabang aktif app (pemilih cabang di Beranda) → default cabang CKids.
   const { branch: activeBranch } = useViewingBranch();
 
@@ -205,6 +210,8 @@ export default function CKidsTabScreen() {
   // Post BE response 2026-08-03: dedicated endpoint scope by JemaatRelasi
   // (cabangId tidak dipakai — BE filter by jemaatId + parent guard)
   const historyQuery = useChildRedeemHistory(selectedEntry?.anak.id, 50);
+  // Riwayat point (2.5.2): kapan point didapat & ditukar, di cabang yang ditampilkan.
+  const pointQuery = useChildPointHistory(selectedEntry?.anak.id, cabangId, pointLimit);
   // Riwayat di cabang yang ditampilkan (data lama tanpa cabang tetap tampil).
   const historyItems = (historyQuery.data ?? []).filter((r) => !r.cabang || !cabangId || r.cabang.id === cabangId);
 
@@ -212,7 +219,7 @@ export default function CKidsTabScreen() {
   // Tarik untuk segarkan: saldo point ikut dimuat ulang (dulu hanya katalog & riwayat).
   const qc = useQueryClient();
   const { refreshing: isRefreshing, onRefresh: refresh } = usePullToRefresh(() =>
-    Promise.all([qc.invalidateQueries({ queryKey: CKIDS_KEYS.childrenPoints() }), katalogQuery.refetch(), historyQuery.refetch()]),
+    Promise.all([qc.invalidateQueries({ queryKey: CKIDS_KEYS.childrenPoints() }), katalogQuery.refetch(), historyQuery.refetch(), pointQuery.refetch()]),
   );
   // Tab tetap ter-mount di belakang → saat tab CKids dibuka lagi, point & riwayat dimuat ulang.
   const focused = useIsFocused();
@@ -402,8 +409,9 @@ export default function CKidsTabScreen() {
         <View className="mx-4 mt-3 flex-row bg-neutral-100 rounded-xl p-1">
           {(
             [
-              ['katalog', t('ckids.katalog_title'), katalogQuery.data?.length ?? 0],
-              ['history', t('ckids.history_title'), historyItems.length],
+              ['katalog', t('ckids.tab_katalog'), katalogQuery.data?.length ?? 0],
+              ['point', t('ckids.tab_point'), 0],
+              ['history', t('ckids.tab_redeem'), historyItems.length],
             ] as const
           ).map(([k, label, n]) => (
             <Pressable
@@ -413,6 +421,8 @@ export default function CKidsTabScreen() {
             >
               {k === 'katalog' ? (
                 <ShoppingBag size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
+              ) : k === 'point' ? (
+                <Coins size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
               ) : (
                 <History size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
               )}
@@ -468,6 +478,28 @@ export default function CKidsTabScreen() {
             </View>
           )}
         </View>
+        ) : null}
+
+        {/* Riwayat point (2.5.2) */}
+        {listTab === 'point' ? (
+          <View className="bg-card mt-3 p-4">
+            {pointQuery.isPending ? (
+              <ActivityIndicator color="#F97316" style={{ marginVertical: 16 }} />
+            ) : (pointQuery.data?.data.length ?? 0) > 0 ? (
+              <View>
+                {pointQuery.data!.data.map((p, i) => (
+                  <PointRow key={p.id} item={p} lang={lang} first={i === 0} />
+                ))}
+                {pointQuery.data!.meta?.hasMore ? (
+                  <Pressable onPress={() => setPointLimit((n) => n + 50)} className="mt-2 py-2.5 items-center rounded-xl border border-brand-200 bg-brand-50">
+                    <Text className="text-xs font-bold text-brand-700">{t('ckids.point_more')}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : (
+              <Text className="text-xs text-neutral-500 text-center py-4">{t('ckids.point_empty')}</Text>
+            )}
+          </View>
         ) : null}
 
         {/* History redeem */}
@@ -873,6 +905,46 @@ function RedeemRow({ item, lang }: { item: HadiahRedeem; lang: string }) {
         </Text>
       </View>
       <Text className="text-sm font-bold text-red-600">-{item.pointDeducted}</Text>
+    </View>
+  );
+}
+
+/** Satu baris riwayat point: masuk (hijau) / keluar (oranye), keterangan, waktu, saldo sesudahnya. */
+function PointRow({ item, lang, first }: { item: PointHistoryItem; lang: string; first: boolean }) {
+  const { t } = useTranslation();
+  const masuk = item.amount >= 0;
+  const when = new Date(item.createdAt).toLocaleString(lang.startsWith('en') ? 'en-GB' : 'id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return (
+    <View className={`flex-row items-start gap-3 py-2.5 ${first ? '' : 'border-t border-neutral-100'}`}>
+      <View {...gx(`w-9 h-9 rounded-xl items-center justify-center ${masuk ? 'bg-emerald-500' : 'bg-brand-500'}`, { flexShrink: 0 })}>
+        {masuk ? <ArrowDownLeft size={17} color="#fff" /> : <Gift size={16} color="#fff" />}
+      </View>
+      <View className="flex-1 min-w-0">
+        <Text className="text-[13px] font-bold text-neutral-900" numberOfLines={1}>
+          {t(`ckids.point_src_${item.sumber}`, { defaultValue: item.judul })}
+        </Text>
+        {item.keterangan ? (
+          <Text className="text-[11px] text-neutral-600 leading-4" numberOfLines={2}>
+            {item.keterangan}
+          </Text>
+        ) : null}
+        <Text className="text-[10.5px] text-neutral-400 mt-0.5" numberOfLines={1}>
+          {when} · {item.cabang.nama}
+        </Text>
+      </View>
+      <View className="items-end" style={{ flexShrink: 0 }}>
+        <Text className={`text-[14px] font-extrabold ${masuk ? 'text-emerald-700' : 'text-red-600'}`}>
+          {masuk ? '+' : '−'}
+          {Math.abs(item.amount)}
+        </Text>
+        <Text className="text-[10.5px] text-neutral-500">{t('ckids.point_saldo', { n: item.saldo })}</Text>
+      </View>
     </View>
   );
 }
