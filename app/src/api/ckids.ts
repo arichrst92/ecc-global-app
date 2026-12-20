@@ -94,3 +94,30 @@ export function getChildPointHistory(jemaatId: string, cabangId?: string | null,
     meta: { hasMore: boolean };
   }>;
 }
+
+/** Buku Hadir CKids (2.5.2): satu cap per pertemuan ibadah anak / event anak yang dihadiri, per tahun. */
+export type AttendanceStamp = {
+  id: string;
+  jenis: 'IBADAH' | 'EVENT';
+  judul: string;
+  cabang: string | null;
+  tanggal: string; // YYYY-MM-DD
+  jam: string | null; // HH.mm
+};
+export type AttendanceBook = {
+  anak: { id: string; nama: string; cabang: string | null; terdaftarAt: string };
+  tahun: number;
+  tahunList: number[];
+  total: number;
+  ibadahCount: number;
+  eventCount: number;
+  stamps: AttendanceStamp[];
+};
+export function getChildAttendanceBook(jemaatId: string, tahun?: number) {
+  const q = new URLSearchParams({ jemaatId });
+  if (tahun) q.set('tahun', String(tahun));
+  return api.get<AttendanceBook>(`/admin/me/children-attendance-book?${q.toString()}`);
+}
+export function createAttendanceBookLink(jemaatId: string, tahun: number, lang: 'id' | 'en') {
+  return api.post<{ url: string; expiresInSec: number }>('/admin/me/children-attendance-book/link', { jemaatId, tahun, lang });
+}

@@ -44,7 +44,9 @@ import {
   Info,
   QrCode,
   ShoppingBag,
+  Stamp,
 } from 'lucide-react-native';
+import { AttendanceBook } from '@/components/ckids/AttendanceBook';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -95,7 +97,7 @@ export default function CKidsTabScreen() {
   const [selectedCabangId, setSelectedCabangId] = useState<string | null>(null);
   const [hadiahDetail, setHadiahDetail] = useState<HadiahKatalog | null>(null);
   /** Katalog & riwayat dalam tab — tidak perlu scroll panjang. */
-  const [listTab, setListTab] = useState<'katalog' | 'point' | 'history'>('katalog');
+  const [listTab, setListTab] = useState<'katalog' | 'point' | 'history' | 'hadir'>('katalog');
   const [pointLimit, setPointLimit] = useState(50);
   // Cabang aktif app (pemilih cabang di Beranda) → default cabang CKids.
   const { branch: activeBranch } = useViewingBranch();
@@ -412,6 +414,7 @@ export default function CKidsTabScreen() {
               ['katalog', t('ckids.tab_katalog'), katalogQuery.data?.length ?? 0],
               ['point', t('ckids.tab_point'), 0],
               ['history', t('ckids.tab_redeem'), historyItems.length],
+              ['hadir', t('ckids.tab_book'), 0],
             ] as const
           ).map(([k, label, n]) => (
             <Pressable
@@ -423,6 +426,8 @@ export default function CKidsTabScreen() {
                 <ShoppingBag size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
               ) : k === 'point' ? (
                 <Coins size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
+              ) : k === 'hadir' ? (
+                <Stamp size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
               ) : (
                 <History size={14} color={listTab === k ? '#F97316' : nc('#737373')} />
               )}
@@ -499,6 +504,13 @@ export default function CKidsTabScreen() {
             ) : (
               <Text className="text-xs text-neutral-500 text-center py-4">{t('ckids.point_empty')}</Text>
             )}
+          </View>
+        ) : null}
+
+        {/* Buku Hadir CKids (2.5.2): cap per pertemuan */}
+        {listTab === 'hadir' && selectedEntry ? (
+          <View className="bg-card mt-3 p-4">
+            <AttendanceBook anakId={selectedEntry.anak.id} />
           </View>
         ) : null}
 
