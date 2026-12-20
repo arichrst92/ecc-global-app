@@ -105,7 +105,7 @@ export type AttendanceStamp = {
   jam: string | null; // HH.mm
 };
 export type AttendanceBook = {
-  anak: { id: string; nama: string; cabang: string | null; terdaftarAt: string };
+  anak: { id: string; nama: string; cabang: string | null; terdaftarAt: string; fotoUrl?: string | null; usia?: number | null };
   tahun: number;
   tahunList: number[];
   total: number;

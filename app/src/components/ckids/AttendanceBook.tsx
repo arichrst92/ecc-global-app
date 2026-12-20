@@ -1,7 +1,8 @@
 /**
- * Buku Hadir CKids (2.5.2) — tab "Hadir" di CKids.
+ * Buku Hadir CKids (2.5.2) — tab "Hadir" di CKids, gaya buku anak-anak.
  * Satu cap "HADIR" berlogo CKids untuk setiap pertemuan ibadah anak / event anak yang dihadiri
  * (dari check-in, tanpa isian guru). Satu buku = satu tahun (Jan–Des), mulai tahun anak terdaftar.
+ * Sampul: foto & usia anak. Halaman per bulan berwarna, cap berganti warna (tintColor).
  * Unduh → print view server (Simpan sebagai PDF), link 10 menit.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -9,15 +10,26 @@ import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, View }
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import * as WebBrowser from 'expo-web-browser';
-import { Download } from 'lucide-react-native';
+import { Download, Sparkles, Star } from 'lucide-react-native';
 import { createAttendanceBookLink, getChildAttendanceBook, type AttendanceStamp } from '@/api/ckids';
 import { ApiError } from '@/types/api';
 import { useToast } from '@/components/ui/Toast';
+import { Avatar } from '@/components/ui/Avatar';
 import { useScreenInterval } from '@/hooks/useScreenInterval';
 import { gx } from '@/theme/gradient';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const STAMP = require('../../../assets/images/ckids-stamp.png');
+
+/** Warna cap & halaman bulan bergantian — sama dengan PDF (`lib/ckids-book.ts` KID_COLORS). */
+export const KID_COLORS = [
+  { ink: '#F97316', page: '#FFF7ED', edge: '#FDBA74', title: '#C2410C' },
+  { ink: '#EC4899', page: '#FDF2F8', edge: '#F9A8D4', title: '#BE185D' },
+  { ink: '#0EA5E9', page: '#F0F9FF', edge: '#7DD3FC', title: '#0369A1' },
+  { ink: '#22C55E', page: '#F0FDF4', edge: '#86EFAC', title: '#15803D' },
+  { ink: '#8B5CF6', page: '#F5F3FF', edge: '#C4B5FD', title: '#6D28D9' },
+  { ink: '#EAB308', page: '#FEFCE8', edge: '#FDE047', title: '#A16207' },
+] as const;
 
 /** Kemiringan cap tetap per id — sama dengan PDF server (`stampAngle`). */
 function stampAngle(id: string): number {
@@ -26,7 +38,28 @@ function stampAngle(id: string): number {
   return (Math.abs(h) % 17) - 8;
 }
 
-export function AttendanceBook({ anakId }: { anakId: string }) {
+/** Titik-titik warna (konfeti) di sampul. */
+const CONFETTI = [
+  { l: '6%', t: 14, s: 10, c: '#FDE047' },
+  { l: '22%', t: 6, s: 6, c: '#F9A8D4' },
+  { l: '78%', t: 10, s: 8, c: '#7DD3FC' },
+  { l: '90%', t: 40, s: 12, c: '#FDE047' },
+  { l: '64%', t: 4, s: 5, c: '#86EFAC' },
+  { l: '84%', t: 96, s: 7, c: '#F9A8D4' },
+  { l: '3%', t: 90, s: 7, c: '#86EFAC' },
+] as const;
+
+export function AttendanceBook({
+  anakId,
+  nama,
+  fotoUrl,
+  usia,
+}: {
+  anakId: string;
+  nama: string;
+  fotoUrl?: string | null;
+  usia?: string | null;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith('en') ? 'en' : 'id';
   const showToast = useToast((s) => s.show);
@@ -83,79 +116,137 @@ export function AttendanceBook({ anakId }: { anakId: string }) {
       </View>
     );
 
+  let stampNo = 0;
   return (
     <View>
+      {/* ================= Sampul buku ================= */}
+      <View {...gx('rounded-[28px] bg-brand-500 overflow-hidden')}>
+        {CONFETTI.map((c, i) => (
+          <View
+            key={i}
+            pointerEvents="none"
+            style={{ position: 'absolute', left: c.l, top: c.t, width: c.s, height: c.s, borderRadius: c.s / 2, backgroundColor: c.c, opacity: 0.9 }}
+          />
+        ))}
+        <View pointerEvents="none" style={{ position: 'absolute', right: -30, bottom: -40, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+        <View className="p-5">
+          <View className="flex-row items-center gap-1.5 self-start rounded-full bg-white/20 px-3 py-1">
+            <Star size={12} color="#FDE047" fill="#FDE047" />
+            <Text className="text-[11px] font-extrabold text-white tracking-wider">{t('ckids.book_cover', { year: b.tahun })}</Text>
+          </View>
+          <View className="flex-row items-center mt-4">
+            <View className="rounded-full bg-white p-1" style={{ transform: [{ rotate: '-4deg' }] }}>
+              <Avatar name={nama} fotoUrl={fotoUrl ?? undefined} size={72} gradient />
+              <View className="absolute -right-1 -bottom-1 w-7 h-7 rounded-full bg-yellow-300 items-center justify-center border-2 border-white">
+                <Star size={14} color="#A16207" fill="#A16207" />
+              </View>
+            </View>
+            <View className="flex-1 ml-4 min-w-0">
+              <Text className="text-xl font-extrabold text-white" numberOfLines={2}>
+                {nama}
+              </Text>
+              {usia ? (
+                <View className="self-start mt-1.5 rounded-full bg-yellow-300 px-3 py-0.5">
+                  <Text className="text-xs font-extrabold text-yellow-900">{usia}</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+
+          {/* Jumlah cap */}
+          <View className="flex-row items-center gap-3 mt-5">
+            <View className="rounded-2xl bg-white px-4 py-2.5 items-center" style={{ transform: [{ rotate: '-2deg' }] }}>
+              <Text className="text-3xl font-extrabold text-brand-600">{b.total}</Text>
+              <Text className="text-[10px] font-extrabold text-brand-700 uppercase tracking-wider">{t('ckids.book_stamps')}</Text>
+            </View>
+            <View className="flex-1 gap-1.5">
+              <View className="self-start rounded-full bg-white/20 px-3 py-1">
+                <Text className="text-xs font-bold text-white">{t('ckids.book_ibadah_n', { count: b.ibadahCount })}</Text>
+              </View>
+              <View className="self-start rounded-full bg-white/20 px-3 py-1">
+                <Text className="text-xs font-bold text-white">{t('ckids.book_event_n', { count: b.eventCount })}</Text>
+              </View>
+            </View>
+          </View>
+
+          <Pressable
+            onPress={unduh}
+            disabled={busy}
+            className="mt-4 flex-row items-center justify-center gap-2 rounded-full bg-white py-3 active:opacity-80"
+          >
+            {busy ? <ActivityIndicator size="small" color="#C2410C" /> : <Download size={16} color="#C2410C" />}
+            <Text className="text-sm font-extrabold text-brand-700">{t('ckids.book_download')}</Text>
+          </Pressable>
+        </View>
+      </View>
+
       {/* Pilih tahun (buku per tahun, mulai tahun anak terdaftar) */}
       {b.tahunList.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 14 }}>
           {b.tahunList.map((y) => {
             const on = y === b.tahun;
             return (
-              <Pressable
-                key={y}
-                onPress={() => setTahun(y)}
-                {...gx(`px-4 py-1.5 rounded-full ${on ? 'bg-brand-500' : 'bg-neutral-100'}`)}
-              >
-                <Text className={`text-xs font-bold ${on ? 'text-white' : 'text-neutral-600'}`}>{y}</Text>
+              <Pressable key={y} onPress={() => setTahun(y)} {...gx(`px-4 py-2 rounded-full ${on ? 'bg-brand-500' : 'bg-neutral-100'}`)}>
+                <Text className={`text-xs font-extrabold ${on ? 'text-white' : 'text-neutral-600'}`}>
+                  {t('ckids.book_year_chip', { year: y })}
+                </Text>
               </Pressable>
             );
           })}
         </ScrollView>
       ) : null}
 
-      {/* Ringkasan + unduh */}
-      <View {...gx('rounded-2xl bg-brand-500 p-4')}>
-        <Text className="text-[11px] font-bold text-white/80 uppercase tracking-wider">{t('ckids.book_title', { year: b.tahun })}</Text>
-        <View className="flex-row items-end mt-1">
-          <Text className="text-3xl font-extrabold text-white">{b.total}</Text>
-          <Text className="text-sm font-semibold text-white/85 ml-1.5 mb-1">{t('ckids.book_stamps')}</Text>
-        </View>
-        <Text className="text-xs text-white/85 mt-0.5">
-          {t('ckids.book_split', { ibadah: b.ibadahCount, event: b.eventCount })}
-        </Text>
-        <Pressable
-          onPress={unduh}
-          disabled={busy}
-          className="mt-3 self-start flex-row items-center gap-1.5 rounded-full bg-white px-3.5 py-2 active:opacity-80"
-        >
-          {busy ? <ActivityIndicator size="small" color="#C2410C" /> : <Download size={14} color="#C2410C" />}
-          <Text className="text-xs font-bold text-brand-700">{t('ckids.book_download')}</Text>
-        </Pressable>
-      </View>
-
       {months.length === 0 ? (
-        <View className="items-center py-8 px-4">
-          <Image source={STAMP} style={{ width: 84, height: 84, opacity: 0.25 }} />
-          <Text className="text-xs text-neutral-500 text-center mt-3 leading-5">{t('ckids.book_empty')}</Text>
+        <View className="items-center mt-4 rounded-[24px] border-2 border-dashed border-brand-200 bg-brand-50 py-8 px-6">
+          <Image source={STAMP} style={{ width: 92, height: 92, opacity: 0.3, transform: [{ rotate: '-8deg' }] }} />
+          <Text className="text-sm font-extrabold text-brand-700 mt-3 text-center">{t('ckids.book_empty_title')}</Text>
+          <Text className="text-xs text-brand-800 text-center mt-1 leading-5">{t('ckids.book_empty')}</Text>
         </View>
       ) : (
-        months.map(([m, list]) => (
-          <View key={m} className="mt-4">
-            <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-sm font-bold text-neutral-900">
-                {monthName(m)} {b.tahun}
-              </Text>
-              <Text className="text-xs font-bold text-brand-700">{t('ckids.book_month_count', { count: list.length })}</Text>
-            </View>
-            <View className="flex-row flex-wrap rounded-2xl border border-neutral-100 bg-neutral-50 py-2">
-              {list.map((s) => (
-                <View key={s.id} style={{ width: '33.333%' }} className="items-center px-1.5 py-2">
-                  <Image source={STAMP} style={{ width: 76, height: 76, transform: [{ rotate: `${stampAngle(s.id)}deg` }] }} />
-                  <Text className="text-[11px] font-bold text-neutral-900 mt-1 text-center" numberOfLines={1}>
-                    {dayLabel(s.tanggal)}
-                    {s.jam ? ` · ${s.jam}` : ''}
-                  </Text>
-                  <Text className="text-[10px] text-neutral-500 text-center leading-[13px]" numberOfLines={2}>
-                    {s.jenis === 'EVENT' ? `${t('ckids.book_event')} · ` : ''}
-                    {s.judul}
+        months.map(([m, list]) => {
+          const col = KID_COLORS[m % KID_COLORS.length]!;
+          return (
+            <View
+              key={m}
+              className="mt-4 rounded-[24px] px-2 pt-3 pb-2"
+              style={{ backgroundColor: col.page, borderWidth: 2, borderStyle: 'dashed', borderColor: col.edge }}
+            >
+              <View className="flex-row items-center justify-between px-2 mb-1">
+                <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+                  <Sparkles size={16} color={col.ink} />
+                  <Text className="text-base font-extrabold" style={{ color: col.title }} numberOfLines={1}>
+                    {monthName(m)}
                   </Text>
                 </View>
-              ))}
+                <View className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: col.ink }}>
+                  <Text className="text-[11px] font-extrabold text-white">{t('ckids.book_month_count', { count: list.length })}</Text>
+                </View>
+              </View>
+              <View className="flex-row flex-wrap">
+                {list.map((s) => {
+                  const ink = KID_COLORS[stampNo++ % KID_COLORS.length]!.ink;
+                  return (
+                    <View key={s.id} style={{ width: '33.333%' }} className="items-center px-1 py-2">
+                      <Image
+                        source={STAMP}
+                        style={{ width: 78, height: 78, tintColor: ink, transform: [{ rotate: `${stampAngle(s.id)}deg` }] }}
+                      />
+                      <Text className="text-[11px] font-extrabold text-neutral-800 mt-1 text-center" numberOfLines={1}>
+                        {dayLabel(s.tanggal)}
+                      </Text>
+                      <Text className="text-[10px] text-neutral-500 text-center leading-[13px]" numberOfLines={2}>
+                        {s.jenis === 'EVENT' ? `${t('ckids.book_event')} · ` : ''}
+                        {s.judul}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
             </View>
-          </View>
-        ))
+          );
+        })
       )}
-      <Text className="text-[10px] text-neutral-400 text-center mt-4">{t('ckids.book_note')}</Text>
+      <Text className="text-[11px] text-neutral-400 text-center mt-4">{t('ckids.book_note')}</Text>
     </View>
   );
 }

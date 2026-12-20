@@ -510,7 +510,12 @@ export default function CKidsTabScreen() {
         {/* Buku Hadir CKids (2.5.2): cap per pertemuan */}
         {listTab === 'hadir' && selectedEntry ? (
           <View className="bg-card mt-3 p-4">
-            <AttendanceBook anakId={selectedEntry.anak.id} />
+            <AttendanceBook
+              anakId={selectedEntry.anak.id}
+              nama={selectedEntry.anak.namaLengkap}
+              fotoUrl={selectedEntry.anak.fotoUrl}
+              usia={ageText(selectedEntry.anak.tanggalLahir)}
+            />
           </View>
         ) : null}
 
