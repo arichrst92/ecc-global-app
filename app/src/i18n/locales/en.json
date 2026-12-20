@@ -3872,6 +3872,12 @@
     "group_CHAT_sub": "Room & conversation messages"
   },
   "chat": {
+    "clear": "Delete chat",
+    "clear_title": "Delete this chat?",
+    "clear_body": "The conversation history with {{name}} is removed for you only — the other side still sees it. It reappears when there is a new message.",
+    "clear_sub": "Remove the history for you only",
+    "clear_hint": "Long-press a conversation to delete the chat",
+    "cleared": "Chat deleted",
     "title": "Chat",
     "image": "Image",
     "uploading_one": "Sending {{count}} file…",

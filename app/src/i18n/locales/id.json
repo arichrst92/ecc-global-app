@@ -3866,6 +3866,12 @@
     "group_CHAT_sub": "Pesan ruang & percakapan"
   },
   "chat": {
+    "clear": "Hapus chat",
+    "clear_title": "Hapus chat ini?",
+    "clear_body": "Riwayat percakapan dengan {{name}} dihapus dari HP Anda saja — pihak lain tetap melihatnya. Percakapan muncul lagi bila ada pesan baru.",
+    "clear_sub": "Hapus riwayat untuk Anda saja",
+    "clear_hint": "Tekan lama percakapan untuk menghapus chat",
+    "cleared": "Chat dihapus",
     "title": "Chat",
     "image": "Gambar",
     "uploading_one": "Mengirim {{count}} file…",

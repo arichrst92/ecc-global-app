@@ -32,6 +32,7 @@ import {
   getChatRoom,
   markChatRead,
   muteChat,
+  clearChat,
   pinChat,
   reportChat,
   sendChatFile,
@@ -591,6 +592,33 @@ export default function ChatRoomScreen() {
           <SheetRow icon={<BellOff size={18} color="#fff" />} title={t('chat.mute_8j')} onPress={() => mute.mutate('8j')} />
           <SheetRow icon={<BellOff size={18} color="#fff" />} title={t('chat.mute_1m')} onPress={() => mute.mutate('1m')} />
           <SheetRow icon={<BellOff size={18} color="#fff" />} title={t('chat.mute_selalu')} onPress={() => mute.mutate('selalu')} />
+          {/* Hapus chat (2.5.2) — hanya percakapan pribadi, untuk saya saja */}
+          {d && !d.ruang && !d.viaPortal ? (
+            <SheetRow
+              icon={<Trash2 size={18} color="#fff" />}
+              title={t('chat.clear')}
+              sub={t('chat.clear_sub')}
+              danger
+              onPress={() => {
+                setMuteOpen(false);
+                appAlert(t('chat.clear_title'), t('chat.clear_body', { name: d.title }), [
+                  { text: t('common.cancel'), style: 'cancel' },
+                  {
+                    text: t('chat.clear'),
+                    style: 'destructive',
+                    onPress: () =>
+                      void clearChat(id)
+                        .then(() => {
+                          show(t('chat.cleared'), 'success');
+                          void qc.invalidateQueries({ queryKey: CHAT_KEY });
+                          goBack(router);
+                        })
+                        .catch((e) => show(errText(e), 'error')),
+                  },
+                ]);
+              }}
+            />
+          ) : null}
         </Sheet>
       ) : null}
     </View>

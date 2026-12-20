@@ -7,11 +7,14 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, BellOff, Hand, Heart, Home, Lock, MessageSquare, Users } from 'lucide-react-native';
 
-import { listChatRooms, type ChatRoomRow } from '@/api/chat';
+import { clearChat, listChatRooms, type ChatRoomRow } from '@/api/chat';
+import { Avatar } from '@/components/ui/Avatar';
+import { appAlert } from '@/components/ui/AppDialog';
+import { useToast } from '@/components/ui/Toast';
 import { CHAT_KEY } from '@/features/chat/ChatBits';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
@@ -37,6 +40,22 @@ export default function ChatInbox() {
   const [scope, setScope] = useState<Scope>('semua');
   const q = useQuery({ queryKey: [...CHAT_KEY, 'rooms', scope], queryFn: () => listChatRooms(scope), refetchInterval: 60_000 });
   const rows = q.data ?? [];
+  const qc = useQueryClient();
+  const show = useToast((s) => s.show);
+  // Hapus chat pribadi (untuk saya saja) — tekan lama baris percakapan.
+  const clear = useMutation({
+    mutationFn: (id: string) => clearChat(id),
+    onSuccess: () => {
+      show(t('chat.cleared'), 'success');
+      void qc.invalidateQueries({ queryKey: CHAT_KEY });
+    },
+    onError: (e) => show(e instanceof ApiError ? e.message : t('error.generic'), 'error'),
+  });
+  const askClear = (r: ChatRoomRow) =>
+    appAlert(t('chat.clear_title'), t('chat.clear_body', { name: r.title }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('chat.clear'), style: 'destructive', onPress: () => clear.mutate(r.id) },
+    ]);
 
   return (
     <View className="flex-1 bg-neutral-50">
@@ -72,24 +91,39 @@ export default function ChatInbox() {
               <Text className="text-xs text-neutral-500 mt-1 text-center leading-5">{t('chat.empty_body')}</Text>
             </View>
           }
-          renderItem={({ item }) => <Row r={item} lang={i18n.language} onPress={() => router.push(`/chat/${item.id}` as never)} />}
+          ListHeaderComponent={
+            scope === 'pribadi' && rows.some((r) => r.bisaHapus) ? (
+              <Text className="text-[11px] text-neutral-500 text-center mb-0.5">{t('chat.clear_hint')}</Text>
+            ) : null
+          }
+          renderItem={({ item }) => (
+            <Row
+              r={item}
+              lang={i18n.language}
+              onPress={() => router.push(`/chat/${item.id}` as never)}
+              onLongPress={item.bisaHapus ? () => askClear(item) : undefined}
+            />
+          )}
         />
       )}
     </View>
   );
 }
 
-function Row({ r, lang, onPress }: { r: ChatRoomRow; lang: string; onPress: () => void }) {
+function Row({ r, lang, onPress, onLongPress }: { r: ChatRoomRow; lang: string; onPress: () => void; onLongPress?: () => void }) {
   const Icon = r.jenis === 'KELUARGA' ? Heart : r.jenis === 'HOMECELL' ? Home : r.jenis.startsWith('PELAYANAN') ? Hand : r.ruang ? Users : MessageSquare;
   return (
-    <Pressable onPress={onPress} className="bg-card border border-neutral-100 rounded-2xl px-3 py-2.5 flex-row items-center gap-3 active:bg-neutral-50">
+    <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={350} className="bg-card border border-neutral-100 rounded-2xl px-3 py-2.5 flex-row items-center gap-3 active:bg-neutral-50">
       {r.ruang ? (
         <View {...gx('w-10 h-10 rounded-xl bg-brand-500 items-center justify-center')}>
           <Icon size={18} color="#fff" />
         </View>
+      ) : r.avatar ? (
+        // Percakapan pribadi: foto profil lawan chat (inisial bila tanpa foto).
+        <Avatar name={r.avatar.nama} fotoUrl={r.avatar.fotoUrl} size={40} />
       ) : (
-        <View className="w-10 h-10 rounded-full bg-brand-50 items-center justify-center">
-          <Icon size={18} color="#C2410C" />
+        <View {...gx('w-10 h-10 rounded-full bg-brand-500 items-center justify-center')}>
+          <Icon size={18} color="#fff" />
         </View>
       )}
       <View className="flex-1 min-w-0">

@@ -22,6 +22,10 @@ export type ChatRoomRow = {
   ditutup: boolean;
   viaPortal: boolean;
   lastAt: string;
+  /** Foto lawan chat (percakapan pribadi dengan 1 pihak, tidak anonim) — server 2026-12. */
+  avatar?: { nama: string; fotoUrl: string | null } | null;
+  /** Boleh "Hapus chat" (percakapan pribadi saya). */
+  bisaHapus?: boolean;
 };
 export type ChatMessage = {
   id: string;
@@ -83,6 +87,8 @@ export function sendChatFile(id: string, jenis: 'GAMBAR' | 'VOICE', file: { uri:
 }
 export const markChatRead = (id: string) => api.post<unknown>(`${B}/rooms/${id}/read`);
 export const muteChat = (id: string, sampai: '8j' | '1m' | 'selalu' | null) => api.post<{ mutedUntil: string | null }>(`${B}/rooms/${id}/mute`, { sampai });
+/** Hapus chat untuk diri sendiri (percakapan pribadi) — muncul lagi bila ada pesan baru. */
+export const clearChat = (id: string) => api.post<{ ok: boolean }>(`${B}/rooms/${id}/clear`);
 export const pinChat = (msgId: string, pin: boolean) => api.post<unknown>(`${B}/messages/${msgId}/${pin ? 'pin' : 'unpin'}`);
 export const editChat = (msgId: string, isi: string) => api.patch<ChatMessage>(`${B}/messages/${msgId}`, { isi });
 export const deleteChat = (msgId: string) => api.delete<unknown>(`${B}/messages/${msgId}`);
