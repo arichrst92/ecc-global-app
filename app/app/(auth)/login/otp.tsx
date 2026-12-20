@@ -43,6 +43,8 @@ export default function LoginOtpScreen() {
   const [cooldown, setCooldown] = useState(adminMode ? 0 : RESEND_COOLDOWN_SEC);
   const [error, setError] = useState<string | null>(null);
   const [otpKey, setOtpKey] = useState(0);
+  /** Naik tiap kirim ulang → SpamHint mulai memantau status pengiriman email lagi. */
+  const [sendNonce, setSendNonce] = useState(0);
 
   // Cooldown timer
   useEffect(() => {
@@ -74,6 +76,7 @@ export default function LoginOtpScreen() {
       byEmail ? requestEmailOtp({ email, purpose: 'LOGIN_EMAIL' }) : requestOtp({ noHp, purpose: 'LOGIN' }),
     onSuccess: (data) => {
       setCooldown(RESEND_COOLDOWN_SEC);
+      setSendNonce((n) => n + 1);
       if (data?.channel === 'admin') {
         setAdminMode(true);
         showToast(t('auth.otp_admin_note'), 'success');
@@ -86,7 +89,9 @@ export default function LoginOtpScreen() {
     },
     onError: (err) => {
       const msg = err instanceof ApiError ? err.message : t('error.network');
-      showToast(msg, 'error');
+      // Email ditolak (kotak masuk penuh, alamat tidak ada) → pesan panjang, tampilkan di layar.
+      if (err instanceof ApiError && (err.code as string) === 'EMAIL_UNDELIVERABLE') setError(msg);
+      else showToast(msg, 'error');
     },
   });
 
@@ -120,7 +125,7 @@ export default function LoginOtpScreen() {
         />
 
         {error ? <Text className="text-sm text-red-600 mt-3 text-center">{error}</Text> : null}
-        {!adminMode && byEmail ? <SpamHint className="mt-5" /> : null}
+        {!adminMode && byEmail ? <SpamHint className="mt-5" email={email} nonce={sendNonce} /> : null}
         {!adminMode && !byEmail && viaEmail ? (
           <View className="flex-row gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 mt-5">
             <Mail size={18} color="#B45309" style={{ marginTop: 1 }} />

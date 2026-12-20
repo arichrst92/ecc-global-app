@@ -60,6 +60,8 @@ export default function LoginEmailScreen() {
   const [mode, setMode] = useState<'link' | 'code'>(IS_WEB ? 'code' : 'link');
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  /** Naik tiap kirim / kirim ulang → SpamHint memantau status pengiriman email lagi. */
+  const [sendNonce, setSendNonce] = useState(0);
   const [cooldown, setCooldown] = useState(0);
 
   // Countdown untuk tombol Kirim Ulang
@@ -87,6 +89,7 @@ export default function LoginEmailScreen() {
         return;
       }
       setSent(true);
+      setSendNonce((n) => n + 1);
       setCooldown(RESEND_COOLDOWN_SECONDS);
     },
     onError: (err) => {
@@ -110,6 +113,8 @@ export default function LoginEmailScreen() {
   const resendMutation = useMutation({
     mutationFn: (emailInput: string) => resendMagicLink({ email: emailInput }),
     onSuccess: () => {
+      setError(null);
+      setSendNonce((n) => n + 1);
       setCooldown(RESEND_COOLDOWN_SECONDS);
     },
     onError: (err) => {
@@ -119,6 +124,9 @@ export default function LoginEmailScreen() {
         setError(t('auth.email.error_rate_limited'));
       } else if (err instanceof ApiError && (err.code as string) === 'EMAIL_UNAVAILABLE') {
         setEmailDown(true);
+        setError(err.message);
+      } else if (err instanceof ApiError) {
+        // mis. EMAIL_UNDELIVERABLE (kotak masuk penuh / alamat tidak ada) — pesan dari server.
         setError(err.message);
       } else {
         setError(t('error.network'));
@@ -218,7 +226,7 @@ export default function LoginEmailScreen() {
               <Text className="text-neutral-500 text-sm mb-4">
                 {t('auth.email.sent_body_suffix')}
               </Text>
-              <SpamHint className="mb-5" />
+              <SpamHint className="mb-5" email={email} nonce={sendNonce} />
 
               {/* Instruction card */}
               <View className="p-4 bg-brand-50 border border-brand-100 rounded-xl mb-5">

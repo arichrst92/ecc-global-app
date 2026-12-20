@@ -171,6 +171,7 @@
       "phone_skip_sub": "Nomor WhatsApp bisa ditambahkan kapan saja di Profil → Edit."
     },
     "spam_hint": "Tidak ada di Inbox? Cek folder Spam / Promosi, lalu tandai \"Bukan spam\" agar email berikutnya masuk ke Inbox.",
+    "email_undelivered_title": "Email tidak sampai",
     "otp_admin_note": "Masukkan kode masuk sementara dari admin cabang.",
     "admin_code_link": "Sudah diberi kode masuk oleh admin cabang?",
     "admin_code_help": "Hanya untuk keadaan darurat: bila WhatsApp dan email sedang gangguan, admin cabang bisa memberi kode masuk sementara (berlaku 10 menit). Kalau Anda sudah menerimanya, ketik kode itu di kolom di atas. Biasanya cukup memakai kode yang dikirim ke WhatsApp / email Anda.",

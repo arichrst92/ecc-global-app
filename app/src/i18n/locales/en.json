@@ -171,6 +171,7 @@
       "phone_skip_sub": "You can add your WhatsApp number any time in Profile → Edit."
     },
     "spam_hint": "Not in your Inbox? Check the Spam / Promotions folder, then mark it \"Not spam\" so future emails land in your Inbox.",
+    "email_undelivered_title": "Email not delivered",
     "otp_admin_note": "Enter the temporary sign-in code from your branch admin.",
     "admin_code_link": "Already given a sign-in code by your branch admin?",
     "admin_code_help": "For emergencies only: if WhatsApp and email both have issues, your branch admin can give you a temporary sign-in code (valid for 10 minutes). If you already have one, type it in the field above. Normally you just use the code sent to your WhatsApp / email.",

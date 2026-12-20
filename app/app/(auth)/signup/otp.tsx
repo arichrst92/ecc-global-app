@@ -39,6 +39,7 @@ export default function SignupOtpScreen() {
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SEC);
   const [error, setError] = useState<string | null>(null);
   const [otpKey, setOtpKey] = useState(0);
+  const [sendNonce, setSendNonce] = useState(0);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -73,6 +74,7 @@ export default function SignupOtpScreen() {
         ? requestEmailOtp({ email: signupEmail, purpose: 'ENROLLMENT_EMAIL' })
         : requestOtp({ noHp, purpose: 'ENROLLMENT', email: signupEmail || undefined }),
     onSuccess: (data) => {
+      setSendNonce((n) => n + 1);
       const toEmail = viaEmailChannel || !!data?.channel?.includes('email');
       if (!viaEmailChannel && toEmail) setSignupField('otpViaEmail', true);
       setCooldown(RESEND_COOLDOWN_SEC);
@@ -80,7 +82,8 @@ export default function SignupOtpScreen() {
     },
     onError: (err) => {
       const msg = err instanceof ApiError ? err.message : t('error.network');
-      showToast(msg, 'error');
+      if (err instanceof ApiError && (err.code as string) === 'EMAIL_UNDELIVERABLE') setError(msg);
+      else showToast(msg, 'error');
     },
   });
 
@@ -115,7 +118,7 @@ export default function SignupOtpScreen() {
 
         {error ? <Text className="text-sm text-red-600 mt-3 text-center">{error}</Text> : null}
         {viaEmailChannel ? (
-          <SpamHint className="mt-5" />
+          <SpamHint className="mt-5" email={signupEmail} nonce={sendNonce} />
         ) : otpViaEmail ? (
           <View className="flex-row gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 mt-5">
             <Mail size={18} color="#B45309" style={{ marginTop: 1 }} />

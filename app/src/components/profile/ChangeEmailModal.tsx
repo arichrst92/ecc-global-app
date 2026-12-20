@@ -146,7 +146,7 @@ export function ChangeEmailModal({
                   <OtpInput key={otpKey} onComplete={(c) => verify.mutate(c)} disabled={verify.isPending} />
                   {verify.isPending ? <ActivityIndicator color="#F97316" style={{ marginTop: 12 }} /> : null}
                   {error ? <Text className="text-xs text-red-600 mt-3 text-center">{error}</Text> : null}
-                  <SpamHint className="mt-4" />
+                  <SpamHint className="mt-4" email={target} nonce={otpKey} />
                   <View className="flex-row justify-between mt-5">
                     {!verifyOnly ? (
                       <Pressable
