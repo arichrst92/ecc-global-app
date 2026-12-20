@@ -162,21 +162,25 @@ function HomeScreenAuthenticated() {
               </View>
               <View className="flex-row items-center gap-2">
                 <ScannerHeaderButton />
-                <Pressable
-                  onPress={() => router.push('/qr-card')}
-                  className="bg-white/15 rounded-full p-2"
-                  accessibilityLabel={t('home.show_qr')}
-                >
-                  <QrCode size={20} color="#fff" />
-                </Pressable>
                 <NotificationBell variant="light" badgeBorderColor="#F97316" />
               </View>
             </View>
 
 
             {/* Branch context chip — tap untuk switch view */}
-            <View className="mx-5 mt-2">
-              <BranchChip variant="header" onPress={() => setSwitcherOpen(true)} />
+            {/* + QR saya sejajar (2.5.2) — header atas tidak terlalu padat */}
+            <View className="mx-5 mt-2 flex-row items-stretch gap-2">
+              <View className="flex-1 min-w-0">
+                <BranchChip variant="header" onPress={() => setSwitcherOpen(true)} />
+              </View>
+              <Pressable
+                onPress={() => router.push('/qr-card')}
+                className="bg-white/10 rounded-xl px-3.5 items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t('home.show_qr')}
+              >
+                <QrCode size={22} color="#fff" />
+              </Pressable>
             </View>
           </SafeAreaView>
         </View>
