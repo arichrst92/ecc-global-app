@@ -108,20 +108,20 @@ export function GroupListCard({
 
         <View className="flex-row mt-3 pt-3 border-t border-neutral-100">
           <Stat
-            icon={<Users size={15} color="#7C3AED" />}
-            bg="bg-violet-50"
+            icon={<Users size={15} color="#FFFFFF" />}
+            bg="bg-violet-500"
             value={String(group.memberCount)}
             label={t('group.my_card_members')}
           />
           {joinedAt ? (
             <Stat
-              icon={<CalendarCheck size={15} color="#059669" />}
-              bg="bg-emerald-50"
+              icon={<CalendarCheck size={15} color="#FFFFFF" />}
+              bg="bg-emerald-500"
               value={formatDate(joinedAt, lang)}
               label={t('group.joined_at')}
             />
           ) : jadwal ? (
-            <Stat icon={<Clock size={15} color={nc('#0369A1')} />} bg="bg-sky-50" value={jadwal} label={t('group.my_card_schedule')} />
+            <Stat icon={<Clock size={15} color="#FFFFFF" />} bg="bg-sky-500" value={jadwal} label={t('group.my_card_schedule')} />
           ) : null}
         </View>
       </View>
@@ -143,7 +143,7 @@ function Detail({ icon, text }: { icon: ReactNode; text: string }) {
 function Stat({ icon, bg, value, label }: { icon: ReactNode; bg: string; value: string; label: string }) {
   return (
     <View className="flex-1 flex-row items-center gap-2">
-      <View className={`w-8 h-8 rounded-lg items-center justify-center ${bg}`}>{icon}</View>
+      <View {...gx(`w-8 h-8 rounded-lg items-center justify-center ${bg}`)}>{icon}</View>
       <View className="flex-1 min-w-0">
         <Text className="text-sm font-bold text-neutral-900" numberOfLines={1}>
           {value}

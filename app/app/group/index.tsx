@@ -98,10 +98,10 @@ export default function GroupListScreen() {
           </View>
           <Pressable
             onPress={() => router.push('/group/scan' as never)}
-            className="w-10 h-10 items-center justify-center"
+            {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')}
             hitSlop={8}
           >
-            <QrCode size={22} color="#EA580C" />
+            <QrCode size={17} color="#FFFFFF" />
           </Pressable>
           <HeaderAddButton onPress={() => router.push('/group/new' as never)} label={t('common.add')} />
         </View>

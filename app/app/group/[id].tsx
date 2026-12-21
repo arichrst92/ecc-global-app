@@ -42,6 +42,7 @@ import {
   UserPlus,
   Users,
   X,
+  Building2,
 } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
@@ -67,6 +68,7 @@ import type { GroupMember } from '@/types/group';
 import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { nc } from '@/theme/ThemeRoot';
+import { gx } from '@/theme/gradient';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { hariLabel } from '@/utils/hari';
 
@@ -317,25 +319,25 @@ export default function GroupDetailScreen() {
         {/* Meta info */}
         <View className="bg-card p-4 gap-3">
           <View className="flex-row items-center gap-3">
-            <MapPin size={16} color={nc('#737373')} />
+            <MetaTile bg="bg-brand-500"><Building2 size={15} color="#FFFFFF" /></MetaTile>
             <Text className="text-sm text-neutral-700 flex-1">{group.cabang.nama}</Text>
           </View>
           {group.hari || group.jam ? (
             <View className="flex-row items-center gap-3">
-              <Calendar size={16} color={nc('#737373')} />
+              <MetaTile bg="bg-sky-500"><Calendar size={15} color="#FFFFFF" /></MetaTile>
               <Text className="text-sm text-neutral-700 flex-1">
                 {[hariLabel(group.hari), group.jam].filter(Boolean).join(' · ')}
               </Text>
             </View>
           ) : null}
           {group.alamat ? (
-            <View className="flex-row items-start gap-3">
-              <MapPin size={16} color={nc('#737373')} style={{ marginTop: 2 }} />
+            <View className="flex-row items-center gap-3">
+              <MetaTile bg="bg-emerald-500"><MapPin size={15} color="#FFFFFF" /></MetaTile>
               <Text className="text-sm text-neutral-700 flex-1">{group.alamat}</Text>
             </View>
           ) : null}
           <View className="flex-row items-center gap-3">
-            <Users size={16} color={nc('#737373')} />
+            <MetaTile bg="bg-violet-500"><Users size={15} color="#FFFFFF" /></MetaTile>
             <Text className="text-sm text-neutral-700">
               {t('group.members_count', { count: group.memberCount })}
             </Text>
@@ -447,10 +449,10 @@ export default function GroupDetailScreen() {
               </Text>
               <Pressable
                 onPress={() => router.push(`/group/${id}/qr` as never)}
-                className="flex-row items-center gap-1 px-2.5 py-1 bg-brand-50 rounded-full"
+                {...gx('flex-row items-center gap-1 px-2.5 py-1 bg-brand-500 rounded-full')}
               >
-                <QrCode size={12} color={nc('#C2410C')} />
-                <Text className="text-xs font-bold text-brand-700">
+                <QrCode size={12} color="#FFFFFF" />
+                <Text className="text-xs font-bold text-white">
                   {t('group.show_qr')}
                 </Text>
               </Pressable>
@@ -482,10 +484,10 @@ export default function GroupDetailScreen() {
             {isPIC && !pendingApproval ? (
               <Pressable
                 onPress={() => router.push(`/group/${id}/add-member` as never)}
-                className="flex-row items-center gap-1 px-2.5 py-1 bg-brand-50 rounded-full"
+                {...gx('flex-row items-center gap-1 px-2.5 py-1 bg-brand-500 rounded-full')}
               >
-                <UserPlus size={12} color={nc('#C2410C')} />
-                <Text className="text-xs font-bold text-brand-700">{t('group.add_member')}</Text>
+                <UserPlus size={12} color="#FFFFFF" />
+                <Text className="text-xs font-bold text-white">{t('group.add_member')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -734,12 +736,17 @@ function MemberRow({
         <Pressable
           onPress={handleRemove}
           disabled={removeMutation.isPending}
-          className="w-9 h-9 rounded-full bg-red-50 items-center justify-center"
+          {...gx('w-9 h-9 rounded-full bg-red-500 items-center justify-center')}
           hitSlop={4}
         >
-          <UserMinus size={16} color="#DC2626" />
+          <UserMinus size={16} color="#FFFFFF" />
         </Pressable>
       ) : null}
     </View>
   );
+}
+
+/** Ikon info group dalam tile bergradien (ikon putih). */
+function MetaTile({ bg, children }: { bg: string; children: React.ReactNode }) {
+  return <View {...gx(`w-8 h-8 rounded-lg items-center justify-center ${bg}`)}>{children}</View>;
 }
