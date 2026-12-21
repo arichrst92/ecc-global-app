@@ -2676,7 +2676,16 @@
     "voice_perm_body": "Allow microphone access for Els App in your phone Settings to record a voice note.",
     "voice_error": "Could not start recording. Please try again.",
     "voice_upload_failed": "Prayer saved, but the voice note failed to upload.",
-    "wa_chat": "WhatsApp {{name}}"
+    "wa_chat": "WhatsApp {{name}}",
+    "voice_sending": "Sending the voice note…",
+    "voice_retry": "Try sending again",
+    "voice_sent_replay": "Sent — the member can listen to it. Tap play to listen again, or Re-record to update your prayer (replaces the old one).",
+    "voice_local_label": "Your recording (not sent yet)",
+    "voice_sent_label": "Sent to member · {{when}}",
+    "voice_sent_label_plain": "Sent to member",
+    "voice_unsent_title": "Voice note not sent",
+    "voice_unsent_body": "Your prayer recording has not been sent yet. Leave and discard it?",
+    "voice_unsent_leave": "Leave"
   },
   "resolusi": {
     "title": "Yearly Resolutions",

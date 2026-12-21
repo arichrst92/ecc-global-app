@@ -140,7 +140,15 @@ export function VoiceRecorder({
   existing,
   onLocal,
   onRemoveExisting,
+  localLabel,
+  existingLabel,
+  busy,
 }: {
+  /** Label pemutar untuk rekaman yang belum terkirim / yang sudah tersimpan di server. */
+  localLabel?: string;
+  existingLabel?: string;
+  /** Sedang mengunggah → tombol rekam ulang & hapus dinonaktifkan. */
+  busy?: boolean;
   /** Batas durasi (detik). Kosong = tanpa batas (voice note pendoa). */
   maxDetik?: number;
   /** Keterangan di tombol rekam (tanpa batas durasi). */
@@ -229,17 +237,18 @@ export function VoiceRecorder({
   if (shown) {
     return (
       <View className="gap-2">
-        <VoicePlayer key={shown.uri} uri={shown.uri} durasi={shown.durasi} />
-        <View className="flex-row gap-2">
+        <VoicePlayer key={shown.uri} uri={shown.uri} durasi={shown.durasi} label={local ? localLabel : existingLabel} />
+        <View className="flex-row gap-2" style={busy ? { opacity: 0.5 } : undefined}>
           <Pressable
             onPress={start}
-            disabled={starting}
+            disabled={starting || busy}
             className="flex-row items-center gap-1.5 rounded-full border border-neutral-200 bg-card px-3 py-2"
           >
             <RotateCcw size={14} color={nc('#404040')} />
             <Text className="text-xs font-medium text-neutral-700">{t('doa.voice_rerecord')}</Text>
           </Pressable>
           <Pressable
+            disabled={busy}
             onPress={() => (local ? onLocal(null) : onRemoveExisting())}
             className="flex-row items-center gap-1.5 rounded-full border border-red-100 bg-card px-3 py-2"
           >

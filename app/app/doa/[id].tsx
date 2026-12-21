@@ -1,7 +1,7 @@
 /** Detail prayer request saya — timeline, catatan tim doa, tandai terjawab, ubah, hapus. */
 import { gx } from '@/theme/gradient';
 import { appAlert } from '@/components/ui/AppDialog';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,7 +13,7 @@ import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ChatButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +48,13 @@ export default function DoaDetailScreen() {
   const [kesaksian, setKesaksian] = useState('');
 
   const q = useQuery({ queryKey: ['prayer', 'detail', id], queryFn: () => getMyPrayer(id), enabled: !!id });
+  // Voice note / catatan pendoa bisa datang saat layar ini sudah terbuka (dari notifikasi) → muat ulang saat fokus.
+  useFocusEffect(
+    useCallback(() => {
+      if (id) void q.refetch();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id]),
+  );
   const p = q.data;
   const onErr = (e: unknown) => showToast(e instanceof ApiError ? e.message : t('error.generic'), 'error');
 

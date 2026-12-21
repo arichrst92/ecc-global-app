@@ -1,14 +1,14 @@
 /** Petugas doa — detail prayer request yang ditugaskan + tandai sudah didoakan. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { ChatButton, WhatsAppButton } from '@/features/chat/ChatBits';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CircleCheck, EyeOff, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, CircleCheck, EyeOff, RotateCcw, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -40,7 +40,15 @@ export default function AssignedPrayerScreen() {
 
   const prayed = p?.status === 'SUDAH_DIDOAKAN';
   const mut = useMutation({
-    mutationFn: () => markPrayed(id, catatan.trim() || null),
+    // Rekaman yang belum terkirim ikut dikirim dulu (jangan hilang saat menandai didoakan).
+    mutationFn: async () => {
+      if (voice) {
+        const data = await uploadPendoaVoice(id, await voiceFileOf(voice));
+        setVoice(null);
+        qc.setQueryData(['prayer', 'assigned', 'detail', id], data);
+      }
+      return markPrayed(id, catatan.trim() || null);
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['prayer'] });
       showToast(prayed ? t('doa.saved') : t('doa.prayed_done'), 'success');
@@ -49,16 +57,41 @@ export default function AssignedPrayerScreen() {
     onError: (e) => showToast(e instanceof ApiError ? e.message : t('error.generic'), 'error'),
   });
 
+  /** Rekaman terakhir yang sudah dicoba dikirim otomatis (gagal → tombol Coba lagi, tanpa mengulang terus). */
+  const autoTried = useRef<string | null>(null);
   const sendVoice = useMutation({
-    mutationFn: async () => uploadPendoaVoice(id, await voiceFileOf(voice!)),
-    onSuccess: (data) => {
-      setVoice(null);
+    mutationFn: async (v: LocalVoice) => uploadPendoaVoice(id, await voiceFileOf(v)),
+    onSuccess: (data, v) => {
+      setVoice((cur) => (cur?.uri === v.uri ? null : cur));
       qc.setQueryData(['prayer', 'assigned', 'detail', id], data);
       qc.invalidateQueries({ queryKey: ['prayer'] });
       showToast(t('doa.voice_sent'), 'success');
     },
     onError: (e) => showToast(e instanceof ApiError ? e.message : t('doa.voice_send_failed'), 'error'),
   });
+  // Selesai merekam → langsung dikirim ke jemaat (dulu harus menekan "Kirim" terpisah,
+  // rekaman sering hilang karena pendoa langsung menekan "Tandai sudah didoakan" / kembali).
+  useEffect(() => {
+    if (voice && autoTried.current !== voice.uri && !sendVoice.isPending) {
+      autoTried.current = voice.uri;
+      sendVoice.mutate(voice);
+    }
+  }, [voice]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keluar saat rekaman belum terkirim → konfirmasi.
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (!voice) return;
+    const unsub = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+      appAlert(t('doa.voice_unsent_title'), t('doa.voice_unsent_body'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('doa.voice_unsent_leave'), style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
+      ]);
+    });
+    return unsub;
+  }, [navigation, voice, t]);
+
   const removeVoice = useMutation({
     mutationFn: () => deletePendoaVoice(id),
     onSuccess: (data) => {
@@ -152,6 +185,9 @@ export default function AssignedPrayerScreen() {
                 local={voice}
                 existing={p.voiceNote ? { url: p.voiceNote.url, durasi: p.voiceNote.durasi } : null}
                 onLocal={setVoice}
+                busy={sendVoice.isPending || removeVoice.isPending}
+                localLabel={t('doa.voice_local_label')}
+                existingLabel={p.voiceNoteAt ? t('doa.voice_sent_label', { when: fmtDate(p.voiceNoteAt, i18n.language, true) }) : t('doa.voice_sent_label_plain')}
                 onRemoveExisting={() =>
                   appAlert(t('doa.voice_remove'), t('doa.voice_remove_confirm'), [
                     { text: t('common.cancel'), style: 'cancel' },
@@ -159,15 +195,25 @@ export default function AssignedPrayerScreen() {
                   ])
                 }
               />
-              {voice ? (
-                <Button
-                  label={p.voiceNote ? t('doa.voice_send_replace') : t('doa.voice_send')}
-                  loading={sendVoice.isPending}
-                  onPress={() => sendVoice.mutate()}
-                  fullWidth
-                />
+              {sendVoice.isPending ? (
+                <View className="flex-row items-center gap-2">
+                  <ActivityIndicator size="small" color="#F97316" />
+                  <Text className="text-xs text-neutral-600">{t('doa.voice_sending')}</Text>
+                </View>
+              ) : voice ? (
+                <View className="gap-2">
+                  <Text className="text-xs text-red-600">{t('doa.voice_send_failed')}</Text>
+                  <Button
+                    label={t('doa.voice_retry')}
+                    onPress={() => sendVoice.mutate(voice)}
+                    fullWidth
+                  />
+                </View>
               ) : p.voiceNote ? (
-                <Text className="text-[11px] text-emerald-700">{t('doa.voice_sent_info')}</Text>
+                <View className="flex-row items-start gap-1.5">
+                  <RotateCcw size={12} color="#047857" style={{ marginTop: 2 }} />
+                  <Text className="flex-1 text-[11px] text-emerald-700 leading-4">{t('doa.voice_sent_replay')}</Text>
+                </View>
               ) : null}
             </View>
 
@@ -186,6 +232,7 @@ export default function AssignedPrayerScreen() {
               label={prayed ? t('doa.update_note') : t('doa.mark_prayed')}
               variant={prayed ? 'secondary' : 'primary'}
               loading={mut.isPending}
+              disabled={sendVoice.isPending}
               onPress={() => mut.mutate()}
               fullWidth
               size="lg"
