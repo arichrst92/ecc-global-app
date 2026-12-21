@@ -1883,6 +1883,7 @@
     "badge_short": "{{count}} pts short",
     "badge_enough": "Can redeem",
     "tab_title": "CKids — Kids Points & Rewards",
+    "tab_title_age": "CKids (under {{age}} years)",
     "empty_title": "No children added yet",
     "empty_body": "To use CKids, add a child aged {{max}} or under in Family.",
     "add_child_cta": "Add a child",

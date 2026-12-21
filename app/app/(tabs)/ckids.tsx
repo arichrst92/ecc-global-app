@@ -49,6 +49,7 @@ import {
 import { AttendanceBook } from '@/components/ckids/AttendanceBook';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { MemberQrCard } from '@/components/qr/MemberQrCard';
 import { Button } from '@/components/ui/Button';
 import { NotificationBell } from '@/components/NotificationBell';
 import {
@@ -93,6 +94,7 @@ export default function CKidsTabScreen() {
   const isHydrating = useCKidsSelectionStore((s) => s.isHydrating);
 
   const [selectorOpen, setSelectorOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [cabangPickerOpen, setCabangPickerOpen] = useState(false);
   const [selectedCabangId, setSelectedCabangId] = useState<string | null>(null);
   const [hadiahDetail, setHadiahDetail] = useState<HadiahKatalog | null>(null);
@@ -265,13 +267,19 @@ export default function CKidsTabScreen() {
     );
   }
 
+  const kidAge = ckidsMaxAge() + 1;
+  const pts = primaryBalance?.balance ?? 0;
+  const multiChild = anakSelectorList.length > 1;
+
   return (
     <View className="flex-1 bg-neutral-50">
       <SafeAreaView edges={['top']} className="bg-card border-b border-neutral-100">
-        <View className="px-4 py-3 flex-row items-center gap-2">
-          <Baby size={22} color="#F97316" />
-          <Text className="text-lg font-bold text-neutral-900 flex-1">
-            {t('ckids.tab_title')}
+        <View className="px-4 py-2.5 flex-row items-center gap-2.5">
+          <View {...gx('w-8 h-8 rounded-xl bg-brand-500 items-center justify-center')}>
+            <Baby size={18} color="#FFFFFF" />
+          </View>
+          <Text className="text-base font-extrabold text-neutral-900 flex-1" numberOfLines={1}>
+            {t('ckids.tab_title_age', { age: kidAge })}
           </Text>
           <NotificationBell variant="dark" badgeBorderColor="#FFFFFF" />
         </View>
@@ -284,131 +292,72 @@ export default function CKidsTabScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor="#F97316" />
         }
       >
-        {/* Info batas usia CKids */}
-        <View className="mx-4 mt-3 mb-1 flex-row items-start gap-2 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2.5">
-          <Info size={14} color={nc('#0369A1')} style={{ marginTop: 2 }} />
-          <Text className="flex-1 text-xs text-sky-800 leading-4">{t('ckids.age_rule_info', { max: ckidsMaxAge() })}</Text>
-        </View>
-
-        {/* Anak selector — tampil kalau multi anak. Selector kini source
-            dari useMyChildren (family list), bukan cuma anak yg punya balance. */}
-        {anakSelectorList.length > 1 ? (
-          <View className="bg-card px-4 py-3 border-b border-neutral-100">
-            <Text className="text-xs font-bold text-neutral-500 uppercase mb-2">
-              {t('ckids.selected_anak')}
-            </Text>
-            <Pressable
-              onPress={() => setSelectorOpen(true)}
-              className="flex-row items-center gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200"
-            >
-              {selectedEntry ? (
-                <>
-                  <Avatar
-                    size={40}
-                    name={selectedEntry.anak.namaLengkap}
-                    fotoUrl={selectedEntry.anak.fotoUrl}
-                  />
-                  <View className="flex-1">
-                    <Text className="text-sm font-bold text-neutral-900">
-                      {selectedEntry.anak.namaLengkap}
-                    </Text>
-                    <Text className="text-xs text-neutral-500">
-                      {[ageText(selectedEntry.anak.tanggalLahir), selectedEntry.anak.cabang?.nama].filter(Boolean).join(' · ') || '—'}
+        {/* Kartu anak (compact): pilih anak · point · QR */}
+        {selectedEntry ? (
+          <View className="mx-4 mt-3">
+            <View {...gx('rounded-[24px] bg-brand-500 overflow-hidden')}>
+              {/* konfeti */}
+              <View pointerEvents="none" style={{ position: 'absolute', left: '42%', top: 8, width: 7, height: 7, borderRadius: 4, backgroundColor: '#FDE047' }} />
+              <View pointerEvents="none" style={{ position: 'absolute', left: '58%', bottom: 10, width: 5, height: 5, borderRadius: 3, backgroundColor: '#F9A8D4' }} />
+              <View pointerEvents="none" style={{ position: 'absolute', right: -24, top: -24, width: 90, height: 90, borderRadius: 45, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+              <View className="flex-row items-center px-3.5 py-3 gap-3">
+                <Pressable
+                  onPress={() => (multiChild ? setSelectorOpen(true) : undefined)}
+                  disabled={!multiChild}
+                  className="flex-1 flex-row items-center gap-2.5 min-w-0 active:opacity-80"
+                  accessibilityLabel={t('ckids.selected_anak')}
+                >
+                  <View className="rounded-full bg-white p-0.5">
+                    <Avatar size={42} name={selectedEntry.anak.namaLengkap} fotoUrl={selectedEntry.anak.fotoUrl} gradient />
+                  </View>
+                  <View className="flex-1 min-w-0">
+                    <View className="flex-row items-center gap-1">
+                      <Text className="text-[15px] font-extrabold text-white flex-shrink" numberOfLines={1}>
+                        {selectedEntry.anak.namaLengkap}
+                      </Text>
+                      {multiChild ? <ChevronDown size={16} color="#FFFFFF" /> : null}
+                    </View>
+                    <Text className="text-[11px] text-white/85" numberOfLines={1}>
+                      {[ageText(selectedEntry.anak.tanggalLahir), activeCabangNama ?? selectedEntry.anak.cabang?.nama].filter(Boolean).join(' · ') || '—'}
                     </Text>
                   </View>
-                </>
-              ) : (
-                <Text className="flex-1 text-sm text-neutral-500">
-                  {t('ckids.no_selection')}
-                </Text>
-              )}
-              <ChevronDown size={18} color={nc('#737373')} />
-            </Pressable>
-          </View>
-        ) : null}
-
-        {/* Cabang picker — tampil kalau anak punya balance di 2+ cabang,
-            atau kalau cabang home berbeda dari cabang balance (multi-branch). */}
-        {availableCabangList.length > 1 && activeCabangNama ? (
-          <View className="bg-card px-4 py-3 border-b border-neutral-100">
-            <Text className="text-xs font-bold text-neutral-500 uppercase mb-2">
-              {t('ckids.cabang_label')}
-            </Text>
-            <Pressable
-              onPress={() => setCabangPickerOpen(true)}
-              className="flex-row items-center gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200"
-            >
-              <View className="w-9 h-9 rounded-lg bg-brand-100 items-center justify-center">
-                <Church size={18} color="#EA580C" />
+                </Pressable>
+                {/* Point */}
+                <View className="items-center rounded-2xl bg-white px-2.5 py-1.5" style={{ transform: [{ rotate: '-3deg' }] }}>
+                  <View className="flex-row items-center gap-1">
+                    <Coins size={13} color="#EA580C" />
+                    <Text className="text-lg font-extrabold text-brand-600" style={{ lineHeight: 22 }}>{pts}</Text>
+                  </View>
+                  <Text className="text-[9px] font-extrabold text-brand-700 uppercase tracking-wider">{t('ckids.points_unit')}</Text>
+                </View>
+                {/* QR anak */}
+                <Pressable
+                  onPress={() => setQrOpen(true)}
+                  accessibilityLabel={t('ckids.show_qr_cta')}
+                  className="w-11 h-11 rounded-2xl bg-white/20 border border-white/40 items-center justify-center active:opacity-80"
+                >
+                  <QrCode size={22} color="#FFFFFF" />
+                </Pressable>
               </View>
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-neutral-900">
+            </View>
+            {/* Cabang lain (anak punya point di 2+ cabang) */}
+            {availableCabangList.length > 1 && activeCabangNama ? (
+              <Pressable
+                onPress={() => setCabangPickerOpen(true)}
+                className="self-start mt-2 flex-row items-center gap-1.5 rounded-full bg-card border border-neutral-200 px-3 py-1.5 active:opacity-80"
+              >
+                <Church size={13} color="#EA580C" />
+                <Text className="text-xs font-bold text-neutral-700" numberOfLines={1}>
                   {activeCabangNama}
                 </Text>
-                <Text className="text-xs text-neutral-500">
-                  {t('ckids.cabang_hint', { total: availableCabangList.length })}
-                </Text>
-              </View>
-              <ChevronDown size={18} color={nc('#737373')} />
-            </Pressable>
-          </View>
-        ) : null}
-
-        {/* Point balance card — kalau anak punya balance, tampil pink card.
-            Kalau belum earn point → empty state (anak baru add). */}
-        {selectedEntry ? (
-          <View className="bg-card mt-2 p-5">
-            <View className="rounded-3xl overflow-hidden">
-              <View {...gx('bg-brand-500 p-5')}>
-                <Text className="text-xs font-bold text-white/80 uppercase">
-                  {t('ckids.balance_label')}
-                </Text>
-                <View className="flex-row items-baseline gap-2 mt-1">
-                  <Text className="text-5xl font-bold text-white">
-                    {primaryBalance?.balance ?? 0}
-                  </Text>
-                  <Text className="text-lg font-semibold text-white/80">
-                    {t('ckids.points_unit')}
-                  </Text>
-                </View>
-                <Text className="text-xs text-white/70 mt-1">
-                  {selectedEntry.anak.namaLengkap}
-                  {ageText(selectedEntry.anak.tanggalLahir) ? ` · ${ageText(selectedEntry.anak.tanggalLahir)}` : ''}
-                  {primaryBalance ? ` · ${primaryBalance.cabang.nama}` : ''}
-                </Text>
-                {selected && selected.balances.length > 1 ? (
-                  <Text className="text-[10px] text-white/70 mt-2">
-                    +{selected.balances.length - 1} {t('ckids.other_branches')}
-                  </Text>
-                ) : !primaryBalance ? (
-                  <Text className="text-[10px] text-white/70 mt-2">
-                    {t('ckids.balance_empty_hint')}
-                  </Text>
-                ) : null}
-              </View>
-              <Pressable
-                onPress={() => router.push('/ckids/qr' as never)}
-                className="bg-card flex-row items-center justify-center gap-2 py-4 border-t-2 border-brand-100 active:bg-brand-50"
-              >
-                <QrCode size={20} color="#F97316" />
-                <Text className="text-sm font-bold text-brand-700">
-                  {t('ckids.show_qr_cta')}
-                </Text>
+                <ChevronDown size={13} color={nc('#737373')} />
               </Pressable>
-            </View>
+            ) : null}
           </View>
         ) : null}
-
-        {/* Info card: redeem hanya di stall */}
-        <View className="mx-4 mt-3 p-3 bg-amber-50 border border-amber-100 rounded-xl flex-row gap-2">
-          <Info size={14} color={nc('#92400e')} style={{ marginTop: 1 }} />
-          <Text className="text-xs text-amber-800 flex-1 leading-relaxed">
-            {t('ckids.stall_info')}
-          </Text>
-        </View>
 
         {/* Katalog hadiah / Riwayat tukar — tab supaya halaman tidak terlalu panjang */}
-        <View className="mx-4 mt-3 flex-row bg-neutral-100 rounded-xl p-1">
+        <View className="mx-4 mt-3 flex-row bg-neutral-100 rounded-2xl p-1">
           {(
             [
               ['katalog', t('ckids.tab_katalog'), katalogQuery.data?.length ?? 0],
@@ -443,6 +392,11 @@ export default function CKidsTabScreen() {
             stok hanya di detail modal saat item di-tap. */}
         {listTab === 'katalog' ? (
         <View className="bg-card mt-3 p-4">
+          {/* Tukar hadiah hanya di stall */}
+          <View className="mb-3 flex-row items-start gap-2 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2">
+            <Info size={13} color={nc('#92400e')} style={{ marginTop: 1 }} />
+            <Text className="text-[11px] text-amber-800 flex-1 leading-4">{t('ckids.stall_info')}</Text>
+          </View>
           {katalogQuery.isPending && !!cabangId ? (
             <ActivityIndicator color="#F97316" style={{ marginVertical: 24 }} />
           ) : katalogQuery.isError ? (
@@ -665,6 +619,27 @@ export default function CKidsTabScreen() {
       </Modal>
 
       {/* Hadiah detail modal — tap katalog item → info lengkap */}
+      {/* QR anak (ditunjukkan ke petugas CKids stall) */}
+      <Modal visible={qrOpen} transparent animationType="fade" onRequestClose={() => setQrOpen(false)}>
+        <View className="flex-1 items-center justify-center px-6">
+          <Pressable onPress={() => setQrOpen(false)} className="absolute inset-0 bg-black/60" />
+          {selectedEntry ? (
+            <View {...gx('w-full rounded-[28px] bg-brand-500 px-5 pt-5 pb-4')} style={{ maxWidth: 360 }}>
+              <MemberQrCard
+                namaLengkap={selectedEntry.anak.namaLengkap}
+                fotoUrl={selectedEntry.anak.fotoUrl}
+                kode={selectedEntry.anak.kode}
+                subtitle={`${pts} ${t('ckids.points_unit')}${activeCabangNama ? ` · ${activeCabangNama}` : ''}`}
+              />
+              <Text className="text-white/85 text-xs text-center mt-3 leading-4">{t('ckids.qr_instruction_body')}</Text>
+              <Pressable onPress={() => setQrOpen(false)} className="mt-4 self-center rounded-full bg-white px-6 py-2.5 active:opacity-80">
+                <Text className="text-sm font-extrabold text-brand-700">{t('common.close')}</Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
+      </Modal>
+
       <HadiahDetailModal
         item={hadiahDetail}
         currentBalance={primaryBalance?.balance ?? 0}

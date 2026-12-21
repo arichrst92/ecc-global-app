@@ -1879,6 +1879,7 @@
     "badge_short": "Kurang {{count}} point",
     "badge_enough": "Bisa ditukar",
     "tab_title": "CKids — Point & Hadiah Anak",
+    "tab_title_age": "CKids (di bawah {{age}} tahun)",
     "empty_title": "Belum ada data anak",
     "empty_body": "Untuk melihat menu CKids, tambahkan anak berusia {{max}} tahun ke bawah di menu Keluarga.",
     "add_child_cta": "Tambah anak",
