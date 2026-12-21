@@ -57,7 +57,6 @@ import { ContactHint } from '@/components/profile/ContactHint';
 import { useMyFamily } from '@/hooks/useFamily';
 import { Button } from '@/components/ui/Button';
 import { GuestProfileView } from '@/components/GuestProfileView';
-import { NotificationBell } from '@/components/NotificationBell';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToast } from '@/components/ui/Toast';
 import { buildShareAppMessage, openStoreRating, shareElsApp } from '@/utils/shareApp';
@@ -162,7 +161,6 @@ function ProfileTabAuthenticated() {
                 >
                   <Calendar size={20} color="#fff" />
                 </Pressable>
-                <NotificationBell variant="light" badgeBorderColor="#F97316" />
               </View>
             </View>
             <View className="flex-row items-center gap-4">

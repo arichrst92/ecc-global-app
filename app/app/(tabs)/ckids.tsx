@@ -51,7 +51,6 @@ import { AttendanceBook } from '@/components/ckids/AttendanceBook';
 import { Avatar } from '@/components/ui/Avatar';
 import { MemberQrCard } from '@/components/qr/MemberQrCard';
 import { Button } from '@/components/ui/Button';
-import { NotificationBell } from '@/components/NotificationBell';
 import {
   useHadiahKatalog,
   useMyChildren,
@@ -281,7 +280,6 @@ export default function CKidsTabScreen() {
           <Text className="text-base font-extrabold text-neutral-900 flex-1" numberOfLines={1}>
             {t('ckids.tab_title_age', { age: kidAge })}
           </Text>
-          <NotificationBell variant="dark" badgeBorderColor="#FFFFFF" />
         </View>
       </SafeAreaView>
 

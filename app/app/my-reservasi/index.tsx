@@ -22,7 +22,6 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { listMyEventTickets, type TicketScope } from '@/api/tiket';
 import { IbadahTicketCard } from '@/components/tiket/IbadahTicketCard';
 import { EventTicketCard } from '@/components/tiket/EventTicketCard';
-import { NotificationBell } from '@/components/NotificationBell';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
@@ -96,7 +95,6 @@ export function MyReservasiView({ inTab = false }: { inTab?: boolean }) {
             <Text className={`${inTab ? 'text-lg' : 'text-base'} font-bold text-neutral-900`}>{t('my_reservasi.title')}</Text>
             <Text className="text-xs text-neutral-500">{t('my_reservasi.subtitle')}</Text>
           </View>
-          {inTab ? <NotificationBell variant="dark" badgeBorderColor="#FFFFFF" /> : null}
         </View>
         {/* Segmen Ibadah | Event */}
         <View className="mx-4 flex-row bg-neutral-100 rounded-xl p-1">
