@@ -89,7 +89,7 @@ export function KoordinatorCard({ target, className = '' }: { target: Target; cl
           const busy = loadingId === it.pelayanan.id;
           return (
             <View key={it.pelayanan.id} className="flex-row items-center gap-2.5 bg-card rounded-xl px-2.5 py-2">
-              <MinistryIcon ikon={it.pelayanan.ikon} warna={it.pelayanan.warna} size={32} />
+              <MinistryIcon ikon={it.pelayanan.ikon} warna={it.pelayanan.warna} size={32} solid />
               <View className="flex-1 min-w-0">
                 <Text className="text-[13px] font-extrabold text-neutral-900" numberOfLines={1}>
                   {it.pelayanan.nama}

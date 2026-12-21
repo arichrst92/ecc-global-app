@@ -317,9 +317,9 @@ export default function MinistryDetailScreen() {
                 </Text>
               ) : null}
               {ministry.myMembership ? (
-                <View className="self-start mt-1.5 bg-white px-2 py-0.5 rounded-full flex-row items-center gap-1" style={{ maxWidth: '100%' }}>
-                  <CheckCircle2 size={11} color="#C2410C" />
-                  <Text className="text-[10px] font-bold text-brand-700 flex-shrink" numberOfLines={1}>
+                <View className="self-start mt-1.5 bg-white/20 border border-white/40 px-2 py-0.5 rounded-full flex-row items-center gap-1" style={{ maxWidth: '100%' }}>
+                  <CheckCircle2 size={11} color="#FFFFFF" />
+                  <Text className="text-[10px] font-bold text-white flex-shrink" numberOfLines={1}>
                     {t('ministry.serving_as', { posisi: ministry.myMembership.posisi || '—' })}
                   </Text>
                 </View>
@@ -357,16 +357,16 @@ export default function MinistryDetailScreen() {
           <View className="flex-row gap-2 mb-3">
             {canManage ? (
               <QuickAction
-                icon={<CalendarDays size={18} color={w.fg} />}
-                bg={w.bg}
+                icon={<CalendarDays size={18} color="#FFFFFF" />}
+                solid={w.solid}
                 label={t('ministry.qa_jadwal')}
                 onPress={() => router.push(`/ministry/${id}/jadwal` as never)}
               />
             ) : null}
             {canManage ? (
               <QuickAction
-                icon={<UserPlus size={18} color={w.fg} />}
-                bg={w.bg}
+                icon={<UserPlus size={18} color="#FFFFFF" />}
+                solid={w.solid}
                 label={t('ministry.qa_permintaan')}
                 badge={joinRequests.length || undefined}
                 onPress={() => {
@@ -380,16 +380,16 @@ export default function MinistryDetailScreen() {
             ) : null}
             {canManage ? (
               <QuickAction
-                icon={<DoorOpen size={18} color={w.fg} />}
-                bg={w.bg}
+                icon={<DoorOpen size={18} color="#FFFFFF" />}
+                solid={w.solid}
                 label={t('ministry.qa_pendaftaran')}
                 onPress={() => setPendOpen(true)}
               />
             ) : null}
             {coordForView?.jemaat.noHp ? (
               <QuickAction
-                icon={<MessageCircle size={18} color="#16A34A" />}
-                bg={isDark() ? "rgba(34,197,94,0.2)" : "#DCFCE7"}
+                icon={<MessageCircle size={18} color="#FFFFFF" />}
+                solid="#22C55E"
                 label={t('ministry.qa_chat_koordinator')}
                 onPress={() => openWhatsApp(coordForView.jemaat.noHp!, ministry.nama, coordForView.jemaat.namaLengkap)}
               />
@@ -599,10 +599,10 @@ export default function MinistryDetailScreen() {
                                   e.stopPropagation();
                                   openWhatsApp(m.jemaat.noHp!, ministry.nama, m.jemaat.namaLengkap);
                                 }}
-                                className="w-9 h-9 rounded-full bg-green-50 items-center justify-center"
+                                                {...gx('w-9 h-9 rounded-full bg-green-500 items-center justify-center')}
                                 accessibilityLabel={t('ministry.member_whatsapp')}
                               >
-                                <MessageCircle size={14} color="#16A34A" />
+                                <MessageCircle size={14} color="#FFFFFF" />
                               </Pressable>
                             ) : null}
                           </Pressable>
@@ -666,13 +666,13 @@ export default function MinistryDetailScreen() {
               <ElsEmptyIcon size={48} />
               <Text className="text-sm text-neutral-500 text-center mt-2">{t('ministry.jadwal_tab_empty')}</Text>
               {ministry.myMembership ? (
-                <Pressable onPress={() => router.push('/profile/my-service' as never)} className="mt-3 px-3 py-1.5 rounded-full border border-brand-200 bg-brand-50">
-                  <Text className="text-xs font-semibold text-brand-700">{t('ministry.jadwal_tab_mine')}</Text>
+                <Pressable onPress={() => router.push('/profile/my-service' as never)} {...gx('mt-3 px-4 py-2 rounded-full bg-brand-500')}>
+                  <Text className="text-xs font-bold text-white">{t('ministry.jadwal_tab_mine')}</Text>
                 </Pressable>
               ) : null}
               {canManage ? (
-                <Pressable onPress={() => router.push(`/ministry/${id}/jadwal` as never)} className="mt-2 px-3 py-1.5 rounded-full border border-brand-200">
-                  <Text className="text-xs font-semibold text-brand-700">{t('ministry.jadwal_btn')}</Text>
+                <Pressable onPress={() => router.push(`/ministry/${id}/jadwal` as never)} className="mt-2 px-4 py-2 rounded-full border border-neutral-300 bg-card">
+                  <Text className="text-xs font-bold text-neutral-700">{t('ministry.jadwal_btn')}</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -716,9 +716,9 @@ export default function MinistryDetailScreen() {
                     {c.jemaat.noHp ? (
                       <Pressable
                         onPress={() => openWhatsApp(c.jemaat.noHp!, ministry.nama, c.jemaat.namaLengkap)}
-                        className="w-9 h-9 rounded-full bg-green-50 items-center justify-center"
+                        {...gx('w-9 h-9 rounded-full bg-green-500 items-center justify-center')}
                       >
-                        <MessageCircle size={14} color="#16A34A" />
+                        <MessageCircle size={14} color="#FFFFFF" />
                       </Pressable>
                     ) : null}
                   </Pressable>
@@ -1229,10 +1229,11 @@ function ReviewJoinRequestModal({
 }
 
 /** Tombol aksi cepat di bawah statistik. */
-function QuickAction({ icon, bg, label, badge, onPress }: { icon: React.ReactNode; bg: string; label: string; badge?: number; onPress: () => void }) {
+function QuickAction({ icon, solid, label, badge, onPress }: { icon: React.ReactNode; solid: string; label: string; badge?: number; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} className="flex-1 bg-card rounded-2xl border border-neutral-100 py-3 items-center">
-      <View style={{ backgroundColor: bg }} className="w-9 h-9 rounded-xl items-center justify-center">
+      {/* Tile bergradien warna pelayanan, ikon putih */}
+      <View style={[{ backgroundColor: solid }, hexGradient(solid)]} className="w-9 h-9 rounded-xl items-center justify-center">
         {icon}
       </View>
       <Text className="text-[11px] font-semibold text-neutral-800 mt-1.5 text-center" numberOfLines={1}>

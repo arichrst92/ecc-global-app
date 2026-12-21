@@ -112,20 +112,20 @@ export function ChatButton({
     }
   };
   const h = size === 'sm' ? 'h-8 px-3' : 'h-10 px-4';
-  const fg = onHero ? '#C2410C' : '#fff';
+  const fg = '#fff';
   const box = `${h} rounded-full flex-row items-center justify-center gap-1.5 ${full ? 'flex-1' : ''}`;
   const inner = (
     <>
       {busy ? <ActivityIndicator size="small" color={fg} /> : <MessageSquare size={size === 'sm' ? 13 : 15} color={fg} />}
       {/* flexShrink: label panjang dipotong "…" di dalam tombol, tidak keluar dari tombol */}
-      <Text className={`${size === 'sm' ? 'text-[11.5px]' : 'text-[13px]'} font-extrabold ${onHero ? 'text-brand-700' : 'text-white'}`} numberOfLines={1} style={{ flexShrink: 1 }}>
+      <Text className={`${size === 'sm' ? 'text-[11.5px]' : 'text-[13px]'} font-extrabold text-white`} numberOfLines={1} style={{ flexShrink: 1 }}>
         {label ?? t('chat.btn')}
       </Text>
     </>
   );
   if (onHero)
     return (
-      <Pressable onPress={() => void go()} disabled={busy} accessibilityRole="button" accessibilityLabel={label ?? t('chat.btn')} className={`${box} bg-white`} style={full ? undefined : { flexShrink: 0 }}>
+      <Pressable onPress={() => void go()} disabled={busy} accessibilityRole="button" accessibilityLabel={label ?? t('chat.btn')} className={`${box} bg-white/20 border border-white/40 active:opacity-80`} style={full ? undefined : { flexShrink: 0 }}>
         {inner}
       </Pressable>
     );

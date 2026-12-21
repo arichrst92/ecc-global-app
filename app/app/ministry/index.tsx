@@ -148,7 +148,7 @@ export default function MinistryListScreen() {
                   onPress={() => router.push(`/ministry/${m.id}` as never)}
                   className={`flex-row items-center gap-3 px-3 py-2.5 ${idx ? 'border-t border-neutral-100' : ''}`}
                 >
-                  <MinistryIcon ikon={m.ikon} warna={m.warna} size={36} />
+                  <MinistryIcon ikon={m.ikon} warna={m.warna} size={36} solid />
                   <View className="flex-1 min-w-0">
                     <Text className="text-sm font-bold text-neutral-900" numberOfLines={1}>
                       {m.nama}
@@ -239,7 +239,7 @@ function MinistryTile({ ministry: m, onPress }: { ministry: MinistryListItem; on
   return (
     <Pressable onPress={onPress} className="flex-1 bg-card rounded-2xl p-3 border border-neutral-100">
       <View className="flex-row items-start justify-between">
-        <MinistryIcon ikon={m.ikon} warna={m.warna} size={38} />
+        <MinistryIcon ikon={m.ikon} warna={m.warna} size={38} solid />
         {m.myPosisi ? (
           <View className="bg-neutral-100 px-1.5 py-0.5 rounded-full">
             <Text className="text-[9px] font-bold text-neutral-600">{t('ministry.badge_mine')}</Text>
