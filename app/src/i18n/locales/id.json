@@ -2671,15 +2671,18 @@
     "voice_error": "Tidak bisa mulai merekam. Coba lagi.",
     "voice_upload_failed": "Doa tersimpan, tetapi voice note gagal diunggah.",
     "wa_chat": "Chat WhatsApp {{name}}",
-    "voice_sending": "Mengirim voice note ke jemaat…",
-    "voice_retry": "Coba kirim lagi",
-    "voice_sent_replay": "Terkirim — jemaat bisa mendengarkannya. Ketuk putar untuk mendengarkan ulang, atau Rekam ulang untuk memperbarui doa (menggantikan yang lama).",
+    "voice_sent_replay": "Terkirim — jemaat bisa mendengarkannya. Ketuk putar untuk mendengarkan ulang, atau Rekam ulang lalu kirim untuk memperbarui doa (menggantikan yang lama).",
     "voice_local_label": "Rekaman Anda (belum terkirim)",
     "voice_sent_label": "Terkirim ke jemaat · {{when}}",
     "voice_sent_label_plain": "Terkirim ke jemaat",
     "voice_unsent_title": "Voice note belum terkirim",
     "voice_unsent_body": "Rekaman doa Anda belum terkirim ke jemaat. Keluar dan buang rekaman ini?",
-    "voice_unsent_leave": "Keluar"
+    "voice_unsent_leave": "Keluar",
+    "voice_preview_hint": "Putar dulu untuk mendengarkan rekaman Anda. Voice note baru terkirim ke jemaat setelah tombol di bawah ditekan.",
+    "voice_pending_title": "Voice note belum dikirim",
+    "voice_pending_body": "Rekaman doa Anda belum dikirim ke jemaat. Kirim sekarang bersama tanda sudah didoakan?",
+    "voice_pending_with": "Kirim voice note",
+    "voice_pending_without": "Tanpa voice note"
   },
   "resolusi": {
     "title": "Resolusi Tahunan",

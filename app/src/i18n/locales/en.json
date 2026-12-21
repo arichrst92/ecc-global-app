@@ -2677,15 +2677,18 @@
     "voice_error": "Could not start recording. Please try again.",
     "voice_upload_failed": "Prayer saved, but the voice note failed to upload.",
     "wa_chat": "WhatsApp {{name}}",
-    "voice_sending": "Sending the voice note…",
-    "voice_retry": "Try sending again",
-    "voice_sent_replay": "Sent — the member can listen to it. Tap play to listen again, or Re-record to update your prayer (replaces the old one).",
+    "voice_sent_replay": "Sent — the member can listen to it. Tap play to listen again, or Re-record and send to update your prayer (replaces the old one).",
     "voice_local_label": "Your recording (not sent yet)",
     "voice_sent_label": "Sent to member · {{when}}",
     "voice_sent_label_plain": "Sent to member",
     "voice_unsent_title": "Voice note not sent",
     "voice_unsent_body": "Your prayer recording has not been sent yet. Leave and discard it?",
-    "voice_unsent_leave": "Leave"
+    "voice_unsent_leave": "Leave",
+    "voice_preview_hint": "Play it first to listen to your recording. The voice note is only sent to the member after you tap the button below.",
+    "voice_pending_title": "Voice note not sent",
+    "voice_pending_body": "Your prayer recording has not been sent to the member. Send it now together with marking as prayed?",
+    "voice_pending_with": "Send voice note",
+    "voice_pending_without": "Without voice note"
   },
   "resolusi": {
     "title": "Yearly Resolutions",

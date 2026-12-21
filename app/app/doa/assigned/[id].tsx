@@ -1,5 +1,5 @@
 /** Petugas doa — detail prayer request yang ditugaskan + tandai sudah didoakan. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextInput } from '@/components/ui/ThemedTextInput';
 import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
@@ -40,13 +40,15 @@ export default function AssignedPrayerScreen() {
 
   const prayed = p?.status === 'SUDAH_DIDOAKAN';
   const mut = useMutation({
-    // Rekaman yang belum terkirim ikut dikirim dulu (jangan hilang saat menandai didoakan).
-    mutationFn: async () => {
-      if (voice) {
+    // withVoice: pendoa memilih "Kirim voice note & simpan" di konfirmasi (rekaman belum dikirim).
+    mutationFn: async (withVoice: boolean) => {
+      if (voice && withVoice) {
         const data = await uploadPendoaVoice(id, await voiceFileOf(voice));
         setVoice(null);
         qc.setQueryData(['prayer', 'assigned', 'detail', id], data);
       }
+      // Dipilih tanpa voice note → rekaman dibuang (tidak ditanya lagi saat kembali).
+      else if (voice && !prayed) setVoice(null);
       return markPrayed(id, catatan.trim() || null);
     },
     onSuccess: () => {
@@ -57,8 +59,6 @@ export default function AssignedPrayerScreen() {
     onError: (e) => showToast(e instanceof ApiError ? e.message : t('error.generic'), 'error'),
   });
 
-  /** Rekaman terakhir yang sudah dicoba dikirim otomatis (gagal → tombol Coba lagi, tanpa mengulang terus). */
-  const autoTried = useRef<string | null>(null);
   const sendVoice = useMutation({
     mutationFn: async (v: LocalVoice) => uploadPendoaVoice(id, await voiceFileOf(v)),
     onSuccess: (data, v) => {
@@ -69,15 +69,6 @@ export default function AssignedPrayerScreen() {
     },
     onError: (e) => showToast(e instanceof ApiError ? e.message : t('doa.voice_send_failed'), 'error'),
   });
-  // Selesai merekam → langsung dikirim ke jemaat (dulu harus menekan "Kirim" terpisah,
-  // rekaman sering hilang karena pendoa langsung menekan "Tandai sudah didoakan" / kembali).
-  useEffect(() => {
-    if (voice && autoTried.current !== voice.uri && !sendVoice.isPending) {
-      autoTried.current = voice.uri;
-      sendVoice.mutate(voice);
-    }
-  }, [voice]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // Keluar saat rekaman belum terkirim → konfirmasi.
   const navigation = useNavigation();
   useEffect(() => {
@@ -195,16 +186,12 @@ export default function AssignedPrayerScreen() {
                   ])
                 }
               />
-              {sendVoice.isPending ? (
-                <View className="flex-row items-center gap-2">
-                  <ActivityIndicator size="small" color="#F97316" />
-                  <Text className="text-xs text-neutral-600">{t('doa.voice_sending')}</Text>
-                </View>
-              ) : voice ? (
-                <View className="gap-2">
-                  <Text className="text-xs text-red-600">{t('doa.voice_send_failed')}</Text>
+              {voice ? (
+                <View className="gap-1.5">
+                  <Text className="text-[11px] text-neutral-500">{t('doa.voice_preview_hint')}</Text>
                   <Button
-                    label={t('doa.voice_retry')}
+                    label={p.voiceNote ? t('doa.voice_send_replace') : t('doa.voice_send')}
+                    loading={sendVoice.isPending}
                     onPress={() => sendVoice.mutate(voice)}
                     fullWidth
                   />
@@ -233,7 +220,16 @@ export default function AssignedPrayerScreen() {
               variant={prayed ? 'secondary' : 'primary'}
               loading={mut.isPending}
               disabled={sendVoice.isPending}
-              onPress={() => mut.mutate()}
+              onPress={() =>
+                voice
+                  ? // Rekaman belum dikirim → tanya dulu (voice note hanya terkirim bila dipilih).
+                    appAlert(t('doa.voice_pending_title'), t('doa.voice_pending_body'), [
+                      { text: t('common.cancel'), style: 'cancel' },
+                      { text: t('doa.voice_pending_without'), onPress: () => mut.mutate(false) },
+                      { text: t('doa.voice_pending_with'), onPress: () => mut.mutate(true) },
+                    ])
+                  : mut.mutate(false)
+              }
               fullWidth
               size="lg"
             />
