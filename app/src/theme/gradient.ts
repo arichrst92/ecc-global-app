@@ -27,7 +27,7 @@ export const BRAND_GRADIENT_DARK = 'linear-gradient(135deg, #EA580C 0%, #9A3412 
  */
 export const GRADIENT_ENABLED = true;
 
-const toStyle = (g: string): ViewStyle =>
+export const toStyle = (g: string): ViewStyle =>
   (!GRADIENT_ENABLED
     ? {}
     : Platform.OS === 'web'
@@ -117,3 +117,6 @@ export function gx(className: string | false | null | undefined, style?: any): {
   }
   return { className: cls, style: style ? [gs, style] : gs };
 }
+
+/** 2.5.2 — isi progress bar kuota (daftar ibadah): oranye muda → oranye tua, kiri ke kanan. */
+export const BAR_GRADIENT_STYLE = toStyle('linear-gradient(90deg, #FDBA74 0%, #F97316 55%, #C2410C 100%)');

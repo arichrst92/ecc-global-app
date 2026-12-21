@@ -12,8 +12,18 @@ import type { IbadahOkupansi } from '@/types/ibadah';
 import { nc } from '@/theme/ThemeRoot';
 import { QuotaBar } from '@/components/ui/QuotaBar';
 import { useNowTick } from '@/hooks/useNowTick';
+import { BAR_GRADIENT_STYLE } from '@/theme/gradient';
 
-export function OccupancyBar({ data, compact = false }: { data: IbadahOkupansi | null | undefined; compact?: boolean }) {
+export function OccupancyBar({
+  data,
+  compact = false,
+  gradient = false,
+}: {
+  data: IbadahOkupansi | null | undefined;
+  compact?: boolean;
+  /** 2.5.2 daftar ibadah: bar oranye bergradient + "Hampir penuh" (≥ 85%). */
+  gradient?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const now = useNowTick(30_000);
   if (!data || !data.seat || data.persen == null) return null;
@@ -32,17 +42,20 @@ export function OccupancyBar({ data, compact = false }: { data: IbadahOkupansi |
   if (compact) {
     // Ringkas: [kursi] ▓▓▓░░ 148/300 — angka sejajar bar.
     return (
-      <View className="mt-3">
+      <View className={gradient ? 'mt-2.5' : 'mt-3'}>
         <QuotaBar
           count={count}
           total={data.seat}
           attending={!reservedMode}
           label={label}
-          barColor={color}
+          barColor={gradient && !over ? '#F97316' : color}
+          barStyle={gradient && !over ? BAR_GRADIENT_STYLE : undefined}
           icon={<Armchair size={13} color={nc('#737373')} />}
         />
         {over ? (
           <Text className="text-[11px] text-red-600 mt-1">{t('ibadah.occupancy_over', { count: count - data.seat })}</Text>
+        ) : gradient && pct >= 85 ? (
+          <Text className="text-[11px] font-semibold text-brand-600 mt-1">{t('ibadah.almost_full')}</Text>
         ) : null}
       </View>
     );

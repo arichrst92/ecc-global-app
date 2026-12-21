@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useVenueCity, useVenueTz } from '@/hooks/useVenueTz';
-import { formatScheduleWithZone , isOccurrenceEnded } from '@/utils/time';
+import { isOccurrenceEnded, tzZoneLabel, venueInstantMs, wall } from '@/utils/time';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Calendar, ChevronRight, ChevronsUpDown, Clock, MapPin, RefreshCw, Ticket, Video } from 'lucide-react-native';
+import { Baby, Calendar, ChevronRight, ChevronsUpDown, MapPin, Play, Radio, RefreshCw, Ticket } from 'lucide-react-native';
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 
 import { BranchSwitcherSheet } from '@/components/branch/BranchSwitcherSheet';
@@ -157,123 +157,206 @@ function IbadahListAuthenticated() {
   );
 }
 
-function DateSection({
-  date,
-  items,
-  onTapItem,
-}: {
-  date: string;
-  items: { ibadahId: string; nama: string; jamMulai: string; jamSelesai: string; lokasi: string; kategoriIbadah?: { nama: string } | null; okupansi?: IbadahOkupansi | null; reservasiClosesAt?: string; isOnline?: boolean; linkOnline?: string | null; isKidsIbadah?: boolean }[];
-  onTapItem: (id: string) => void;
-}) {
+type IbadahItem = {
+  ibadahId: string;
+  nama: string;
+  jamMulai: string;
+  jamSelesai: string;
+  lokasi: string;
+  kategoriIbadah?: { nama: string } | null;
+  okupansi?: IbadahOkupansi | null;
+  reservasiClosesAt?: string;
+  isOnline?: boolean;
+  linkOnline?: string | null;
+  isKidsIbadah?: boolean;
+};
+
+/** Nama platform dari link online (YouTube, Zoom, …); null bila tidak dikenal. */
+function streamPlatform(url: string | null): string | null {
+  if (!url) return null;
+  const u = url.toLowerCase();
+  if (u.includes('youtu')) return 'YouTube';
+  if (u.includes('zoom.')) return 'Zoom';
+  if (u.includes('meet.google')) return 'Google Meet';
+  if (u.includes('facebook.') || u.includes('fb.')) return 'Facebook';
+  if (u.includes('instagram.')) return 'Instagram';
+  if (u.includes('teams.')) return 'Microsoft Teams';
+  return null;
+}
+
+/**
+ * 2.5.2 — daftar ibadah satu tanggal. Urutan = urutan server (Portal → Ibadah),
+ * ibadah yang sudah selesai di bawah. Ibadah berurutan dengan jam yang sama
+ * digabung di bawah satu jam besar; zona waktu ditulis sekali di judul tanggal.
+ */
+function DateSection({ date, items, onTapItem }: { date: string; items: IbadahItem[]; onTapItem: (id: string) => void }) {
   const { i18n, t } = useTranslation();
   const lang = i18n.language;
   const today = isToday(date);
-  // Zona waktu cabang yang dilihat — ditampilkan sebagai label (mis. Waktu Kuala Lumpur).
   const venueTz = useVenueTz();
   const venueCity = useVenueCity();
   const now = useNowTick();
 
+  const sorted = [...items].sort(
+    (a, b) =>
+      Number(isOccurrenceEnded(date, a.jamMulai, a.jamSelesai, venueTz, now)) -
+      Number(isOccurrenceEnded(date, b.jamMulai, b.jamSelesai, venueTz, now)),
+  );
+  // Gabungkan ibadah berurutan yang jam mulai & selesainya sama.
+  const groups: IbadahItem[][] = [];
+  for (const it of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && last[0]!.jamMulai === it.jamMulai && last[0]!.jamSelesai === it.jamSelesai) last.push(it);
+    else groups.push([it]);
+  }
+
+  const durText = (ms: number) => {
+    const totalMin = Math.max(1, Math.ceil(ms / 60_000));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return h > 0 ? t('ibadah.dur_hm', { h, m: String(m).padStart(2, '0') }) : t('ibadah.dur_m', { m });
+  };
+
   return (
-    <View className="mb-5">
-      {/* Judul tanggal: "Hari ini" = pil bergradien */}
-      <View className="flex-row items-center gap-2 mb-2.5">
+    <View className="mb-6">
+      {/* Judul tanggal + zona waktu (sekali) */}
+      <View className="flex-row items-center gap-2 mb-3">
         {today ? (
           <View {...gx('rounded-full bg-brand-500 px-2.5 py-1')}>
             <Text className="text-[10px] font-extrabold text-white tracking-wider">{t('ibadah.today_upper')}</Text>
           </View>
         ) : null}
-        <Text className={`text-xs font-bold uppercase tracking-wider ${today ? 'text-brand-600' : 'text-neutral-500'}`}>
+        <Text className={`text-xs font-bold uppercase tracking-wider ${today ? 'text-brand-600' : 'text-neutral-500'}`} numberOfLines={1}>
           {formatDateWithDay(date, lang)}
         </Text>
         <View className="flex-1 h-px bg-neutral-200" />
+        <Text className="text-[11px] text-neutral-400" numberOfLines={1}>
+          {tzZoneLabel(venueTz, lang, venueCity)}
+        </Text>
       </View>
-      <View className="gap-2.5">
-        {[...items]
-          // Yang sudah selesai (hari ini) di bawah.
-          .sort((a, b) => Number(isOccurrenceEnded(date, a.jamMulai, a.jamSelesai, venueTz, now)) - Number(isOccurrenceEnded(date, b.jamMulai, b.jamSelesai, venueTz, now)))
-          .map((item) => {
-          // Jam jadwal = jam dinding di zona cabang, ditampilkan dengan label zonanya.
-          const [hh, mm] = item.jamMulai.split(':');
-          const ended = isOccurrenceEnded(date, item.jamMulai, item.jamSelesai, venueTz, now);
-          const online = item.isOnline && !!getStreamLink(item);
-          // Warna tile jam: ibadah anak = biru langit, selesai = abu-abu, lainnya oranye.
-          const tile = ended ? 'bg-neutral-500' : item.isKidsIbadah ? 'bg-sky-500' : 'bg-brand-500';
-          return (
-          <Pressable
-            key={`${item.ibadahId}-${date}`}
-            onPress={() => onTapItem(item.ibadahId)}
-            className="bg-card rounded-3xl p-3 flex-row gap-3 border border-neutral-100 active:opacity-80"
-            style={[
-              { shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
-              ended ? { opacity: 0.55 } : null,
-            ]}
-          >
-            {/* Tile jam bergradien */}
-            <View {...gx(`w-14 rounded-2xl ${tile} items-center justify-center py-2.5`)} style={{ minHeight: 64 }}>
-              <Text className="text-lg font-extrabold text-white" style={{ lineHeight: 22 }}>{hh}</Text>
-              <View className="w-5 h-px bg-white/50 my-0.5" />
-              <Text className="text-xs font-bold text-white/90">{mm}</Text>
-            </View>
 
-            <View className="flex-1 min-w-0 py-0.5">
-              <Text className="text-[15px] font-extrabold text-neutral-900" numberOfLines={2}>
-                {item.nama}
-              </Text>
-              {/* Label */}
-              {item.kategoriIbadah?.nama || ended || online || item.isKidsIbadah ? (
-                <View className="flex-row flex-wrap items-center gap-1.5 mt-1">
-                  {item.kategoriIbadah?.nama ? (
-                    <View className="rounded-full bg-brand-50 border border-brand-100 px-2 py-0.5">
-                      <Text className="text-[10px] font-bold text-brand-700" numberOfLines={1}>{item.kategoriIbadah.nama}</Text>
-                    </View>
-                  ) : null}
-                  {item.isKidsIbadah ? (
-                    <View className="rounded-full bg-sky-50 border border-sky-100 px-2 py-0.5">
-                      <Text className="text-[10px] font-bold text-sky-700">CKids</Text>
-                    </View>
-                  ) : null}
-                  {online ? (
-                    <View className="flex-row items-center gap-1 rounded-full bg-emerald-50 border border-emerald-100 px-2 py-0.5">
-                      <Video size={10} color="#047857" />
-                      <Text className="text-[10px] font-bold text-emerald-700">{t('ibadah.online_badge')}</Text>
-                    </View>
-                  ) : null}
-                  {ended ? (
-                    <View className="rounded-full bg-neutral-200 px-2 py-0.5">
-                      <Text className="text-[10px] font-bold text-neutral-700">{t('ibadah.ended')}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              ) : null}
-              {/* Jam & lokasi */}
-              <View className="flex-row items-center gap-1.5 mt-1.5">
-                <Clock size={12} color={nc('#737373')} />
-                <Text className="text-xs text-neutral-600 flex-1" numberOfLines={1}>
-                  {formatScheduleWithZone({ ymd: date, start: item.jamMulai, end: item.jamSelesai, tz: venueTz, lang, withDate: false, city: venueCity })}
+      <View className="gap-4">
+        {groups.map((g) => {
+          const first = g[0]!;
+          const ended = isOccurrenceEnded(date, first.jamMulai, first.jamSelesai, venueTz, now);
+          const startMs = venueInstantMs(date, first.jamMulai, venueTz);
+          const ongoing = !ended && startMs != null && now >= startMs;
+          const startsIn = !ended && !ongoing && today && startMs != null ? startMs - now : null;
+          const status = ended
+            ? t('ibadah.ended')
+            : ongoing
+              ? t('ibadah.ongoing')
+              : startsIn != null
+                ? t('ibadah.starts_in', { time: durText(startsIn) })
+                : null;
+          const end = first.jamSelesai && first.jamSelesai !== first.jamMulai ? wall(first.jamSelesai, lang) : '';
+          return (
+            <View key={`${first.ibadahId}-g`} style={ended ? { opacity: 0.5 } : undefined}>
+              {/* Jam besar */}
+              <View className="flex-row items-baseline gap-1.5 mb-1.5 px-1">
+                <Text className="text-[26px] font-extrabold text-neutral-900" style={{ lineHeight: 30, fontVariant: ['tabular-nums'] }}>
+                  {wall(first.jamMulai, lang)}
                 </Text>
-              </View>
-              {item.lokasi ? (
-                <View className="flex-row items-start gap-1.5 mt-1">
-                  <MapPin size={12} color={nc('#737373')} style={{ marginTop: 2 }} />
-                  <Text className="text-xs text-neutral-500 flex-1" numberOfLines={2}>
-                    {item.lokasi}
+                {end ? <Text className="text-xs text-neutral-500">– {end}</Text> : null}
+                {status ? (
+                  <Text className={`text-xs flex-shrink ${ongoing ? 'font-bold text-brand-600' : 'text-neutral-500'}`} numberOfLines={1}>
+                    · {status}
                   </Text>
-                </View>
-              ) : null}
-              {/* Kuota seat pertemuan — sama dengan detail ibadah (hanya bila seat diisi) */}
-              <OccupancyBar data={item.okupansi} compact />
-              {/* Batas reservasi (DD:hh:mm) — pertemuan yang belum selesai */}
-              {!ended ? <DeadlineCountdown closesAt={item.reservasiClosesAt} kind={item.isKidsIbadah ? 'kids' : 'ibadah'} compact className="mt-1.5" /> : null}
+                ) : null}
+              </View>
+              <View className="gap-2">
+                {g.map((item) => (
+                  <IbadahBox key={`${item.ibadahId}-${date}`} item={item} ended={ended} ongoing={ongoing} onPress={() => onTapItem(item.ibadahId)} />
+                ))}
+              </View>
             </View>
-            <View className="self-center w-7 h-7 rounded-full bg-neutral-100 items-center justify-center">
-              <ChevronRight size={15} color={nc('#737373')} />
-            </View>
-          </Pressable>
           );
         })}
       </View>
     </View>
+  );
+}
+
+function IbadahBox({ item, ended, ongoing, onPress }: { item: IbadahItem; ended: boolean; ongoing: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  const link = item.isOnline ? getStreamLink(item) : null;
+  const online = !!link;
+  // Tanpa lokasi fisik = ibadah online saja (tanpa kursi); ada lokasi = juga disiarkan.
+  const onlineOnly = online && !item.lokasi?.trim();
+  const live = online && ongoing;
+  const platform = streamPlatform(link);
+  const kategori = item.kategoriIbadah?.nama?.trim() || null;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      className={`bg-card rounded-2xl px-3.5 py-3 border active:opacity-80 ${live ? 'border-brand-400' : 'border-neutral-100'}`}
+    >
+      <View className="flex-row items-start gap-2">
+        <View className="flex-1 min-w-0">
+          <View className="flex-row items-center gap-1.5">
+            <Text className="text-[15px] font-extrabold text-neutral-900 flex-shrink" numberOfLines={2}>
+              {item.nama}
+            </Text>
+            {item.isKidsIbadah ? <Baby size={15} color={nc('#EA580C')} /> : null}
+          </View>
+          {kategori ? (
+            <Text className="text-[11px] text-neutral-500 mt-0.5" numberOfLines={1}>
+              {kategori}
+            </Text>
+          ) : null}
+        </View>
+        {online ? (
+          live ? (
+            <View {...gx('flex-row items-center gap-1 rounded-full bg-brand-500 px-2 py-0.5')}>
+              <View className="w-1.5 h-1.5 rounded-full bg-white" />
+              <Text className="text-[10px] font-bold text-white">{t('ibadah.live_badge')}</Text>
+            </View>
+          ) : (
+            <View className="flex-row items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5">
+              <Radio size={11} color={nc('#C2410C')} />
+              <Text className="text-[10px] font-bold text-brand-700">{onlineOnly ? t('ibadah.online_badge') : t('ibadah.plus_online')}</Text>
+            </View>
+          )
+        ) : (
+          <ChevronRight size={16} color={nc('#A3A3A3')} />
+        )}
+      </View>
+
+      {/* Lokasi / platform online */}
+      {item.lokasi?.trim() || platform ? (
+        <View className="flex-row items-start gap-1.5 mt-1.5">
+          {onlineOnly ? (
+            <Radio size={12} color={nc('#737373')} style={{ marginTop: 2 }} />
+          ) : (
+            <MapPin size={12} color={nc('#737373')} style={{ marginTop: 2 }} />
+          )}
+          <Text className="text-xs text-neutral-500 flex-1" numberOfLines={2}>
+            {onlineOnly ? `${t('ibadah.online_badge')}${platform ? ` · ${platform}` : ''}` : item.lokasi}
+          </Text>
+        </View>
+      ) : null}
+
+      {/* Kuota kursi (bergradient) — ibadah online saja tidak punya kursi */}
+      {!onlineOnly ? <OccupancyBar data={item.okupansi} compact gradient /> : null}
+
+      {/* Sedang berlangsung + online → langsung tonton */}
+      {live && link ? (
+        <Pressable
+          onPress={() => Linking.openURL(link).catch(() => {})}
+          {...gx('mt-2.5 h-9 rounded-full bg-brand-500 flex-row items-center justify-center gap-1.5 active:opacity-80')}
+          accessibilityLabel={t('ibadah.watch_now')}
+        >
+          <Play size={14} color="#FFFFFF" fill="#FFFFFF" />
+          <Text className="text-xs font-bold text-white">{t('ibadah.watch_now')}</Text>
+        </Pressable>
+      ) : null}
+
+      {/* Batas reservasi — pertemuan yang belum selesai (pesan "ditutup" dari i18n tetap tampil) */}
+      {!ended ? (
+        <DeadlineCountdown closesAt={item.reservasiClosesAt} kind={item.isKidsIbadah ? 'kids' : 'ibadah'} compact className="mt-2" />
+      ) : null}
+    </Pressable>
   );
 }
 

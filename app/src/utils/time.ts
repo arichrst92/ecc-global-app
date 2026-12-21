@@ -235,7 +235,7 @@ const MONTHS_FULL_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
 const MONTHS_FULL_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** "HH:mm" → "10.00" (id) / "10:00" (en). */
-function wall(hhmm: string | null | undefined, lang?: string | null): string {
+export function wall(hhmm: string | null | undefined, lang?: string | null): string {
   if (!hhmm) return '';
   const m = /^(\d{1,2})[:.](\d{2})/.exec(hhmm.trim());
   if (!m) return hhmm;
