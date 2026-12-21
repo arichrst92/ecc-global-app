@@ -10,7 +10,6 @@ import { Calendar, ChevronRight, ChevronsUpDown, Clock, MapPin, RefreshCw, Ticke
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 
 import { BranchSwitcherSheet } from '@/components/branch/BranchSwitcherSheet';
-import { NotificationBell } from '@/components/NotificationBell';
 import { ViewingBanner } from '@/components/branch/ViewingBanner';
 import { GuestIbadahView } from '@/components/guest/GuestIbadahView';
 import { OccupancyBar } from '@/components/ibadah/OccupancyBar';
@@ -73,46 +72,51 @@ function IbadahListAuthenticated() {
   return (
     <View className="flex-1 bg-neutral-50">
       <SafeAreaView edges={['top']} className="bg-card border-b border-neutral-100">
-        <View className="px-5 py-3 flex-row items-center gap-3">
-          <Calendar size={20} color={nc('#171717')} />
-          <View className="flex-1">
-            <Text className="text-lg font-bold text-neutral-900">{t('ibadah.title')}</Text>
-            {branch ? (
-              <View className="flex-row items-center gap-1.5 mt-0.5">
-                <Text className="text-xs text-neutral-500" numberOfLines={1}>
-                  {branch.nama}
-                </Text>
-                {!isHome ? (
-                  <View className="bg-amber-100 px-1.5 py-0.5 rounded-full">
-                    <Text className="text-[9px] font-bold text-amber-700">VIEW</Text>
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
+        <View className="px-4 py-2.5 flex-row items-center gap-2.5">
+          <View {...gx('w-9 h-9 rounded-xl bg-brand-500 items-center justify-center')}>
+            <Calendar size={18} color="#FFFFFF" />
+          </View>
+          <View className="flex-1 min-w-0">
+            <Text className="text-base font-extrabold text-neutral-900" numberOfLines={1}>
+              {t('ibadah.title')}
+            </Text>
+            {/* Cabang yang dilihat — ketuk untuk ganti cabang */}
+            <Pressable
+              onPress={() => setSwitcherOpen(true)}
+              className="self-start flex-row items-center gap-1 mt-0.5 max-w-full active:opacity-70"
+              accessibilityLabel={branch?.nama}
+            >
+              <Text className="text-xs font-semibold text-brand-700 flex-shrink" numberOfLines={1}>
+                {branch?.nama ?? '—'}
+              </Text>
+              {branch && !isHome ? (
+                <View className="bg-amber-100 px-1.5 py-0.5 rounded-full">
+                  <Text className="text-[9px] font-bold text-amber-700">VIEW</Text>
+                </View>
+              ) : null}
+              <ChevronsUpDown size={12} color={nc('#C2410C')} />
+            </Pressable>
           </View>
           {Platform.OS === 'web' ? (
-            <Pressable onPress={refreshNow} className="w-10 h-10 items-center justify-center" accessibilityLabel={t('common.refresh')}>
+            <Pressable
+              onPress={refreshNow}
+              className="w-9 h-9 rounded-full bg-neutral-100 items-center justify-center"
+              accessibilityLabel={t('common.refresh')}
+            >
               {manualRefreshing || query.isFetching ? (
                 <ActivityIndicator size="small" color="#EA580C" />
               ) : (
-                <RefreshCw size={18} color="#EA580C" />
+                <RefreshCw size={16} color={nc('#525252')} />
               )}
             </Pressable>
           ) : null}
           <Pressable
             onPress={() => router.push('/my-reservasi' as never)}
-            className="w-10 h-10 items-center justify-center"
+            {...gx('w-9 h-9 rounded-full bg-brand-500 items-center justify-center')}
             accessibilityLabel={t('ibadah.my_reservations') ?? 'Reservasi Saya'}
           >
-            <Ticket size={18} color="#EA580C" />
+            <Ticket size={17} color="#FFFFFF" />
           </Pressable>
-          <Pressable
-            onPress={() => setSwitcherOpen(true)}
-            className="w-10 h-10 items-center justify-center"
-          >
-            <ChevronsUpDown size={18} color="#EA580C" />
-          </Pressable>
-          <NotificationBell variant="dark" badgeBorderColor="#FFFFFF" />
         </View>
       </SafeAreaView>
 
