@@ -326,7 +326,16 @@ export default function CKidsTabScreen() {
                 <View className="items-center rounded-2xl bg-white px-2.5 py-1.5" style={{ transform: [{ rotate: '-3deg' }] }}>
                   <View className="flex-row items-center gap-1">
                     <Coins size={13} color="#EA580C" />
-                    <Text className="text-lg font-extrabold text-brand-600" style={{ lineHeight: 22 }}>{pts}</Text>
+                    {/* Angka panjang (mis. 12.500) mengecil sendiri — tidak terpotong / mendorong nama */}
+                    <Text
+                      className="text-lg font-extrabold text-brand-600"
+                      style={{ lineHeight: 22, maxWidth: 64 }}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.55}
+                    >
+                      {pts.toLocaleString(lang === 'en' ? 'en-US' : 'id-ID')}
+                    </Text>
                   </View>
                   <Text className="text-[9px] font-extrabold text-brand-700 uppercase tracking-wider">{t('ckids.points_unit')}</Text>
                 </View>
@@ -456,7 +465,10 @@ export default function CKidsTabScreen() {
                 ) : null}
               </View>
             ) : (
-              <Text className="text-xs text-neutral-500 text-center py-4">{t('ckids.point_empty')}</Text>
+              <View className="items-center py-8">
+                <ElsEmptyIcon size={56} />
+                <Text className="text-xs text-neutral-500 mt-2 text-center">{t('ckids.point_empty')}</Text>
+              </View>
             )}
           </View>
         ) : null}
@@ -485,9 +497,10 @@ export default function CKidsTabScreen() {
               ))}
             </View>
           ) : (
-            <Text className="text-xs text-neutral-500 text-center py-4">
-              {t('ckids.history_empty')}
-            </Text>
+            <View className="items-center py-8">
+              <ElsEmptyIcon size={56} />
+              <Text className="text-xs text-neutral-500 mt-2 text-center">{t('ckids.history_empty')}</Text>
+            </View>
           )}
         </View>
         ) : null}
@@ -776,39 +789,23 @@ function HadiahDetailModal({
 
             {/* Point + stock badges */}
             <View className="flex-row items-center gap-2 mt-4">
-              <View className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-3 flex-1">
-                <Text className="text-xs text-brand-700 uppercase font-bold">
+              <View {...gx('bg-brand-500 rounded-2xl px-4 py-3 flex-1')}>
+                <Text className="text-xs text-white/85 uppercase font-bold">
                   {t('ckids.detail_cost_label')}
                 </Text>
                 <View className="flex-row items-baseline gap-1 mt-1">
-                  <Text className="text-2xl font-bold text-brand-600">
-                    {item.pointCost}
+                  <Text className="text-2xl font-extrabold text-white" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                    {item.pointCost.toLocaleString('id-ID')}
                   </Text>
-                  <Text className="text-sm text-brand-700">{t('ckids.points_unit')}</Text>
+                  <Text className="text-sm text-white/85">{t('ckids.points_unit')}</Text>
                 </View>
               </View>
               <View
-                className={`border rounded-xl px-4 py-3 flex-1 ${
-                  !inStock
-                    ? 'bg-red-50 border-red-200'
-                    : item.stock < 5
-                    ? 'bg-amber-50 border-amber-200'
-                    : 'bg-emerald-50 border-emerald-200'
-                }`}
+                {...gx(`rounded-2xl px-4 py-3 flex-1 ${!inStock ? 'bg-red-500' : item.stock < 5 ? 'bg-amber-500' : 'bg-emerald-500'}`)}
               >
-                <Text
-                  className={`text-xs uppercase font-bold ${
-                    !inStock ? 'text-red-700' : item.stock < 5 ? 'text-amber-700' : 'text-emerald-700'
-                  }`}
-                >
-                  {t('ckids.detail_stock_label')}
-                </Text>
-                <Text
-                  className={`text-2xl font-bold mt-1 ${
-                    !inStock ? 'text-red-600' : item.stock < 5 ? 'text-amber-600' : 'text-emerald-600'
-                  }`}
-                >
-                  {item.stock}
+                <Text className="text-xs uppercase font-bold text-white/85">{t('ckids.detail_stock_label')}</Text>
+                <Text className="text-2xl font-extrabold mt-1 text-white" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                  {item.stock.toLocaleString('id-ID')}
                 </Text>
               </View>
             </View>
@@ -826,18 +823,8 @@ function HadiahDetailModal({
             ) : null}
 
             {/* Status badge — bisa afford atau tidak */}
-            <View
-              className={`mt-5 p-3 rounded-xl border ${
-                canAfford && inStock
-                  ? 'bg-emerald-50 border-emerald-200'
-                  : 'bg-neutral-50 border-neutral-200'
-              }`}
-            >
-              <Text
-                className={`text-sm font-bold ${
-                  canAfford && inStock ? 'text-emerald-700' : 'text-neutral-700'
-                }`}
-              >
+            <View {...gx(`mt-5 p-3 rounded-2xl ${canAfford && inStock ? 'bg-emerald-500' : !inStock ? 'bg-neutral-500' : 'bg-amber-500'}`)}>
+              <Text className="text-sm font-bold text-white">
                 {!inStock
                   ? t('ckids.detail_status_out_of_stock')
                   : canAfford
@@ -856,9 +843,9 @@ function HadiahDetailModal({
 
             <Pressable
               onPress={onClose}
-              className="mt-5 mb-2 py-3 rounded-xl bg-neutral-100 items-center"
+              {...gx('mt-5 mb-2 py-3 rounded-2xl bg-brand-500 items-center')}
             >
-              <Text className="text-sm font-bold text-neutral-700">
+              <Text className="text-sm font-bold text-white">
                 {t('common.close')}
               </Text>
             </Pressable>
