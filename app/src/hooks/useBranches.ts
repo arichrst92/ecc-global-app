@@ -7,7 +7,9 @@ import type { Cabang } from '@/types/cabang';
 import { registerCabangKota } from '@/utils/time';
 
 const CACHE_KEY = 'ecc.branches.v3'; // v2: + timezone, v3: + kota
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam — cadangan di storage (boot cepat / offline)
+/** Dianggap segar 1 jam — cabang baru / ganti nama / kota / zona waktu terlihat tanpa menunggu sehari. */
+const STALE_MS = 60 * 60 * 1000;
 const QUERY_KEY = ['branches', 'active'] as const;
 
 type CachedPayload = {
@@ -56,7 +58,8 @@ export function useBranches() {
       if (cancelled) return;
       if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
         // Cache fresh — set as initial data
-        queryClient.setQueryData<Cabang[]>(QUERY_KEY, cached.data);
+        // updatedAt = waktu ambil asli → data tua tetap dianggap basi & diambil ulang di belakang layar.
+        queryClient.setQueryData<Cabang[]>(QUERY_KEY, cached.data, { updatedAt: cached.fetchedAt });
       }
     });
     return () => {
@@ -72,7 +75,7 @@ export function useBranches() {
       await writeCache(data);
       return data;
     },
-    staleTime: CACHE_TTL_MS,
+    staleTime: STALE_MS,
     retry: 2,
   });
 

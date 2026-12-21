@@ -2,6 +2,7 @@ import '../global.css';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { ThemeRoot, isDark } from '@/theme/ThemeRoot';
 import { QueryClient, focusManager } from '@tanstack/react-query';
+import { shouldRefetchOnResume } from '@/lib/autoRefresh';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import {
   ErrorBoundary as RouterErrorBoundary,
@@ -102,7 +103,10 @@ const queryClient = new QueryClient({
       gcTime: 25 * 60 * 60 * 1000,
       retry: shouldRetryQuery,
       retryDelay: retryBackoffDelay,
-      refetchOnWindowFocus: false,
+      // App kembali aktif setelah ≥ 90 dtk di latar belakang → data layar yang terbuka & sudah lewat
+      // masa segarnya dimuat ulang di belakang layar (src/lib/autoRefresh.ts). Dulu false → data lama
+      // tetap tampil sampai layar ditarik.
+      refetchOnWindowFocus: () => shouldRefetchOnResume(),
     },
     mutations: {
       retry: shouldRetryMutation,

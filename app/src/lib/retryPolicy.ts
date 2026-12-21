@@ -15,6 +15,7 @@
  */
 
 import { ApiError } from '@/types/api';
+import { isAutoRefreshFailure } from '@/lib/autoRefresh';
 
 /** Max retry attempts untuk query (read). Mutation usually 0 atau 1
  *  karena side-effect risk. */
@@ -62,6 +63,8 @@ function shouldRetryError(
 
 /** Retry function untuk useQuery. */
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  // Muat ulang otomatis (app aktif lagi / push) gagal karena sinyal → data lama tetap tampil, tidak diulang.
+  if (isAutoRefreshFailure(error)) return false;
   return shouldRetryError(failureCount, error, MAX_QUERY_RETRIES);
 }
 

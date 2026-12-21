@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import { shouldRefetchOnResume } from '@/lib/autoRefresh';
 
 export function useRefetchOnFocus(refetch: () => unknown, enabled = true) {
   const first = useRef(true);
@@ -28,7 +29,8 @@ export function useRefetchOnFocus(refetch: () => unknown, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') ref.current();
+      // Hanya setelah ≥ 90 dtk di latar belakang (hemat kuota; lihat lib/autoRefresh.ts).
+      if (s === 'active' && shouldRefetchOnResume()) ref.current();
     });
     return () => sub.remove();
   }, [enabled]);

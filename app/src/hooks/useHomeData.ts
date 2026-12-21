@@ -66,7 +66,7 @@ export function useLatestRenungan() {
   return useQuery({
     queryKey: ['renungan', 'today', today],
     queryFn: () => listRenungan({ limit: 10 }),
-    staleTime: 30 * 60_000,
+    staleTime: 5 * 60_000,
     retry: 1,
     select: (data) => data.find((r) => (r.tanggal ?? '').slice(0, 10) === today) ?? null,
   });
@@ -77,7 +77,7 @@ export function useLatestNews() {
   return useQuery({
     queryKey: ['news', 'latest', 3],
     queryFn: () => listNews({ limit: 3 }),
-    staleTime: 30 * 60_000,
+    staleTime: 5 * 60_000,
     retry: 1,
   });
 }

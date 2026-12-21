@@ -27,8 +27,8 @@ export function PersonalDataCard() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const lang = i18n.language;
-  const meQ = useQuery({ queryKey: ['me', 'profile-tab'], queryFn: getMyProfile, staleTime: 5 * 60_000 });
-  const privQ = useQuery({ queryKey: ['me', 'privacy'], queryFn: getMyPrivacy, staleTime: 5 * 60_000 });
+  const meQ = useQuery({ queryKey: ['me', 'profile-tab'], queryFn: getMyProfile, staleTime: 60_000 });
+  const privQ = useQuery({ queryKey: ['me', 'privacy'], queryFn: getMyPrivacy, staleTime: 60_000 });
   const me = meQ.data;
   const settings = privQ.data?.settings;
 

@@ -132,7 +132,7 @@ export function useMinistrySchedule(id: string | undefined) {
       return getMinistrySchedule(id!, from, to);
     },
     enabled: !!id && !isGuest,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 }
 
@@ -153,6 +153,6 @@ export function useMyMinistrySchedule() {
       return getMyServiceSchedule(from, to);
     },
     enabled: !isGuest,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 }

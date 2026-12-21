@@ -65,6 +65,7 @@ import { openShareCard } from '@/features/share/shareStore';
 import { usePreferencesStore } from '@/stores/preferences.store';
 import { useLogout } from '@/hooks/useLogout';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 import { useScannerEvents, useScannerIbadah } from '@/hooks/useScanner';
 import { getMyProfile, getMySertifikat, sertifikatFileUrl } from '@/api/me';
 import { useManagedAreas, useMyHomecellOverview } from '@/hooks/useHomecell';
@@ -111,6 +112,17 @@ function ProfileTabAuthenticated() {
       familyQuery.refetch(),
       scannerEventsQuery.refetch(),
       scannerIbadahQuery.refetch(),
+    ]),
+  );
+
+  // Tab tetap ter-mount → saat dibuka lagi, data profil yang sudah lewat masa segarnya dimuat ulang
+  // (perubahan dari Portal: data diri, pelayanan, homecell, keluarga, spiritual journey).
+  useRefetchOnFocus(() =>
+    Promise.all([
+      queryClient.refetchQueries({ queryKey: ['me'], type: 'active', stale: true }),
+      queryClient.refetchQueries({ queryKey: ['homecell', 'me'], type: 'active', stale: true }),
+      queryClient.refetchQueries({ queryKey: ['ministry'], type: 'active', stale: true }),
+      familyQuery.isStale ? familyQuery.refetch() : null,
     ]),
   );
 

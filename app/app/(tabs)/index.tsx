@@ -75,6 +75,14 @@ function HomeScreenAuthenticated() {
   // gracefully fallback ke [] (lihat useMinistry.ts / api/ministry.ts).
   // Widget silently hide kalau data kosong, tidak show error state.
   const myScheduleQuery = useMyMinistrySchedule();
+  // Renungan / News / Pelayanan Saya ikut diperbarui saat Beranda dibuka lagi (hanya bila sudah lewat masa segar).
+  useRefetchOnFocus(() =>
+    Promise.all([
+      renunganQuery.isStale ? renunganQuery.refetch() : null,
+      newsQuery.isStale ? newsQuery.refetch() : null,
+      myScheduleQuery.isStale ? myScheduleQuery.refetch() : null,
+    ]),
+  );
   const lang = i18n.language;
 
   const queryClient = useQueryClient();

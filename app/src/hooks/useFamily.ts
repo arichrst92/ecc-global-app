@@ -31,7 +31,7 @@ export function useMyFamily() {
     queryKey: FAMILY_QUERY_KEY,
     queryFn: listFamily,
     enabled: !isGuest,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 }
 

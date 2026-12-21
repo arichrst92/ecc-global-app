@@ -37,7 +37,7 @@ export function useManagedHomecells() {
   return useQuery({
     queryKey: HOMECELL_LIST_KEY,
     queryFn: listManagedHomecells,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 }
 
@@ -47,20 +47,20 @@ export function useMyZona() {
   return useQuery({
     queryKey: ['homecell', 'zona-saya'],
     queryFn: listMyZona,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 }
 
 /** Zona anggota keluarga (bukan tamu) — tab per anggota di halaman Zona (2.5.1). */
 export function useFamilyZona() {
-  return useQuery({ queryKey: ['homecell', 'zona-keluarga'], queryFn: listFamilyZona, staleTime: 5 * 60_000 });
+  return useQuery({ queryKey: ['homecell', 'zona-keluarga'], queryFn: listFamilyZona, staleTime: 60_000 });
 }
 
 export function useManagedAreas() {
   return useQuery({
     queryKey: AREA_LIST_KEY,
     queryFn: listManagedAreas,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   });
 }
 

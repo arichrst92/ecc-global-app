@@ -7,6 +7,7 @@
  *  - ajakan menyalakan notifikasi (sekali setelah login; "Nanti saja" → 14 hari)
  *  - angka di ikon app = notifikasi belum dibaca
  */
+import { invalidateForNotif } from '@/lib/pushInvalidate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Platform, Pressable, Text, View } from 'react-native';
 import { useRouter, useSegments } from 'expo-router';
@@ -182,6 +183,8 @@ function PushBanner({ onOpen }: { onOpen: (d: PushData) => void }) {
     void qc.invalidateQueries({ queryKey: ['notifications'] });
     // Point / check-in / tukar hadiah CKids → saldo & riwayat langsung dimuat ulang.
     if (CKIDS_NOTIF_TYPES.has(String(item.data?.type ?? ''))) void qc.invalidateQueries({ queryKey: CKIDS_KEYS.all });
+    // Data terkait push ini (tiket, jadwal pelayanan, kabar, dll.) ikut diperbarui di layar yang terbuka.
+    invalidateForNotif(qc, String(item.data?.type ?? ''));
     Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
     const t = setTimeout(() => hide(), 5000);
     return () => clearTimeout(t);

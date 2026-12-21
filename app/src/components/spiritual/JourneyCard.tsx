@@ -18,7 +18,7 @@ export const MY_JOURNEY_KEY = ['me', 'spiritual-journey'] as const;
 export function JourneyCard() {
   const { t } = useTranslation();
   const router = useRouter();
-  const q = useQuery({ queryKey: MY_JOURNEY_KEY, queryFn: getMyJourney, staleTime: 5 * 60_000 });
+  const q = useQuery({ queryKey: MY_JOURNEY_KEY, queryFn: getMyJourney, staleTime: 60_000 });
   const d = q.data;
   const hasSteps = !!d && d.total > 0;
   const next = hasSteps && d.nextIndex != null ? d.steps[d.nextIndex] : null;
