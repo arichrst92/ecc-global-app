@@ -73,7 +73,7 @@ export default function TujuanDetail() {
                 <Text className="text-[13px] font-extrabold text-white">{t('keu.deposit')}</Text>
               </Pressable>
               <Pressable onPress={() => setArah('AMBIL')} className="flex-1 h-12 rounded-2xl bg-card border border-brand-200 flex-row items-center justify-center gap-1.5">
-                <ArrowUpFromLine size={16} color="#C2410C" />
+                <ArrowUpFromLine size={16} color={nc('#C2410C')} />
                 <Text className="text-[13px] font-extrabold text-brand-700">{t('keu.withdraw')}</Text>
               </Pressable>
             </View>

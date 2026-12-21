@@ -547,7 +547,7 @@ function FileInput({ f, value, onChange, error: _error, ctx }: { f: FormField; v
               <AuthImage fileId={id} style={{ width: 38, height: 38, borderRadius: 8 }} resizeMode="cover" />
             ) : (
               <View className="w-[38px] h-[38px] rounded-lg bg-brand-50 items-center justify-center">
-                <FileText size={16} color="#C2410C" />
+                <FileText size={16} color={nc('#C2410C')} />
               </View>
             )}
             <View className="flex-1 min-w-0">

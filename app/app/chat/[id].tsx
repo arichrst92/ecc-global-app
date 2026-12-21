@@ -399,7 +399,7 @@ export default function ChatRoomScreen() {
           <View className="mx-3 mb-2 bg-brand-50 border border-brand-200 rounded-xl px-2.5 py-1.5 gap-1">
             {d.pinned.map((p) => (
               <View key={p.id} className="flex-row items-center gap-1.5">
-                <Pin size={12} color="#C2410C" />
+                <Pin size={12} color={nc('#C2410C')} />
                 <Text className="flex-1 text-[11.5px] text-neutral-800" numberOfLines={1}>
                   <Text className="font-bold">{p.sender?.nama}: </Text>
                   {p.isi ?? (p.jenis === 'GAMBAR' ? t('chat.image') : p.jenis === 'FILE' ? (p.file?.nama ?? t('chat.file')) : t('chat.voice_note'))}
@@ -488,7 +488,7 @@ export default function ChatRoomScreen() {
             ) : null}
             {editing ? (
               <View className="flex-row items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-2.5 py-1.5">
-                <Pencil size={13} color="#C2410C" />
+                <Pencil size={13} color={nc('#C2410C')} />
                 <Text className="flex-1 text-[11.5px] text-neutral-700" numberOfLines={1}>
                   <Text className="font-bold text-brand-800">{t('chat.editing')} </Text>
                   {editing.isi}

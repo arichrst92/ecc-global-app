@@ -85,7 +85,7 @@ export default function BerulangScreen() {
           </View>
         )}
         <Pressable onPress={() => setForm({ edit: null })} className="flex-row items-center justify-center gap-2 h-12 rounded-2xl bg-card border border-brand-200">
-          <Plus size={16} color="#C2410C" />
+          <Plus size={16} color={nc('#C2410C')} />
           <Text className="text-[13px] font-bold text-brand-700">{t('keu.recurring_add')}</Text>
         </Pressable>
         <PrivacyNote />

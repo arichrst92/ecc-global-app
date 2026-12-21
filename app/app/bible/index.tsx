@@ -190,7 +190,7 @@ export default function BibleHomeScreen() {
                 <View className="flex-row justify-between mt-1.5">
                   <Text className="text-[11px] text-brand-800">{t('b365.percent', { p: b365.percent })}</Text>
                   <View className="flex-row items-center gap-1">
-                    <Flame size={12} color="#C2410C" />
+                    <Flame size={12} color={nc('#C2410C')} />
                     <Text className="text-[11px] text-brand-800">{t('b365.streak_n', { n: b365.streak })}</Text>
                   </View>
                 </View>

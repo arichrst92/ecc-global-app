@@ -328,8 +328,8 @@ export default function CKidsTabScreen() {
                     <Coins size={13} color="#EA580C" />
                     {/* Angka panjang (mis. 12.500) mengecil sendiri — tidak terpotong / mendorong nama */}
                     <Text
-                      className="text-lg font-extrabold text-brand-600"
-                      style={{ lineHeight: 22, maxWidth: 64 }}
+                      className="text-lg font-extrabold"
+                      style={{ lineHeight: 22, maxWidth: 64, color: '#EA580C' }}
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.55}
@@ -337,7 +337,7 @@ export default function CKidsTabScreen() {
                       {pts.toLocaleString(lang === 'en' ? 'en-US' : 'id-ID')}
                     </Text>
                   </View>
-                  <Text className="text-[9px] font-extrabold text-brand-700 uppercase tracking-wider">{t('ckids.points_unit')}</Text>
+                  <Text className="text-[9px] font-extrabold uppercase tracking-wider" style={{ color: '#C2410C' }}>{t('ckids.points_unit')}</Text>
                 </View>
                 {/* QR anak */}
                 <Pressable
@@ -646,7 +646,7 @@ export default function CKidsTabScreen() {
               />
               <Text className="text-white/85 text-xs text-center mt-3 leading-4">{t('ckids.qr_instruction_body')}</Text>
               <Pressable onPress={() => setQrOpen(false)} className="mt-4 self-center rounded-full bg-white px-6 py-2.5 active:opacity-80">
-                <Text className="text-sm font-extrabold text-brand-700">{t('common.close')}</Text>
+                <Text className="text-sm font-extrabold" style={{ color: '#C2410C' }}>{t('common.close')}</Text>
               </Pressable>
             </View>
           ) : null}
@@ -689,7 +689,7 @@ function HadiahTile({
     ? { text: t('ckids.badge_out'), cls: 'bg-neutral-700', fg: 'text-white' }
     : canAfford
       ? { text: t('ckids.badge_enough'), cls: 'bg-emerald-600', fg: 'text-white' }
-      : { text: t('ckids.badge_short', { count: item.pointCost - currentBalance }), cls: 'bg-white', fg: 'text-neutral-700' };
+      : { text: t('ckids.badge_short', { count: item.pointCost - currentBalance }), cls: 'bg-amber-500', fg: 'text-white' };
 
   return (
     <Pressable onPress={onPress} style={{ flex: 1 }} className="bg-card rounded-xl overflow-hidden border border-neutral-200 active:opacity-80">

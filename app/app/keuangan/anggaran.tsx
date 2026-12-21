@@ -128,7 +128,7 @@ export default function AnggaranScreen() {
                           </Text>
                         ) : null}
                       </View>
-                      <Plus size={16} color="#C2410C" />
+                      <Plus size={16} color={nc('#C2410C')} />
                     </Pressable>
                   ))}
                 </View>

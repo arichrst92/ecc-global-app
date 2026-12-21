@@ -390,7 +390,7 @@ function ResolusiSheet({
                   <Text className="text-[11px] text-brand-700">{t('resolusi.ayat_change')}</Text>
                 </Pressable>
                 <Pressable onPress={() => setAyat(null)} hitSlop={10} accessibilityLabel={t('resolusi.ayat_remove')}>
-                  <X size={16} color="#C2410C" />
+                  <X size={16} color={nc('#C2410C')} />
                 </Pressable>
               </View>
             ) : null}
@@ -406,7 +406,7 @@ function ResolusiSheet({
                 hitSlop={8}
               >
                 <Text className="text-xs font-semibold text-brand-700 underline">{t('resolusi.ayat_open')}</Text>
-                <ChevronRight size={13} color="#C2410C" />
+                <ChevronRight size={13} color={nc('#C2410C')} />
               </Pressable>
             ) : (
               <Pressable

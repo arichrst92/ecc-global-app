@@ -18,6 +18,7 @@ import { getKoordinatorSlots, getMinistryJadwal, type KoordinatorItem, type Mini
 import { ApiError } from '@/types/api';
 import { formatDateWithDay } from '@/utils/date';
 import { gx } from '@/theme/gradient';
+import { nc } from '@/theme/ThemeRoot';
 
 type Target = { kind: 'ibadah'; ibadahId: string; tanggal?: string | null } | { kind: 'event'; eventId: string };
 
@@ -110,7 +111,7 @@ export function KoordinatorCard({ target, className = '' }: { target: Target; cl
                 ) : kosong ? (
                   <Plus size={13} color="#fff" />
                 ) : (
-                  <Pencil size={13} color="#C2410C" />
+                  <Pencil size={13} color={nc('#C2410C')} />
                 )}
                 <Text className={`text-xs font-extrabold ${kosong ? 'text-white' : 'text-brand-700'}`}>{t('koor.atur')}</Text>
               </Pressable>

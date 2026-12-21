@@ -20,6 +20,7 @@ import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 import { env } from '@/config/env';
 import { gx } from '@/theme/gradient';
 import { AnnouncementMarkdown } from './AnnouncementMarkdown';
+import { nc } from '@/theme/ThemeRoot';
 
 export const announcementImg = (u: string | null) => (!u ? null : /^https?:/i.test(u) ? u : `${env.apiBaseUrl}${u}`);
 
@@ -33,7 +34,7 @@ export function AnnouncementHead({ a, bannerMaxH }: { a: Pick<Announcement, 'jud
         <Image source={{ uri: img }} style={{ width: '100%', aspectRatio: 16 / 9, maxHeight: bannerMaxH }} resizeMode="cover" accessibilityIgnoresInvertColors />
         <View className="px-4 pt-3.5">
           <View className="flex-row items-center gap-1.5">
-            <Megaphone size={12} color="#C2410C" />
+            <Megaphone size={12} color={nc('#C2410C')} />
             <Text className="text-[11px] font-bold text-brand-700 uppercase tracking-wider">{t('announcement.label')}</Text>
           </View>
           <Text className="text-lg font-bold text-neutral-900 leading-6 mt-0.5">{a.judul}</Text>

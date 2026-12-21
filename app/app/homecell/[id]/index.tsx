@@ -237,10 +237,10 @@ export default function HomecellDetailScreen() {
               {isPicHomecell || isPicArea || homecell?.isHomecellAdmin ? (
                 <Pressable
                   onPress={() => setReportOpen(true)}
-                  className="bg-white px-2.5 py-1 rounded-full flex-row items-center gap-1"
+                  className="bg-white/20 border border-white/40 px-2.5 py-1 rounded-full flex-row items-center gap-1"
                 >
-                  <FileText size={11} color="#C2410C" />
-                  <Text className="text-[11px] font-bold text-brand-700">
+                  <FileText size={11} color="#FFFFFF" />
+                  <Text className="text-[11px] font-bold text-white">
                     {t('hcj.report_btn')}
                   </Text>
                 </Pressable>
@@ -248,10 +248,10 @@ export default function HomecellDetailScreen() {
               {isPicHomecell || isPicArea || homecell?.isHomecellAdmin ? (
                 <Pressable
                   onPress={() => router.push(`/homecell/${homecell.id}/edit` as never)}
-                  className="bg-white px-2.5 py-1 rounded-full flex-row items-center gap-1"
+                  className="bg-white/20 border border-white/40 px-2.5 py-1 rounded-full flex-row items-center gap-1"
                 >
-                  <Pencil size={11} color="#C2410C" />
-                  <Text className="text-[11px] font-bold text-brand-700">
+                  <Pencil size={11} color="#FFFFFF" />
+                  <Text className="text-[11px] font-bold text-white">
                     {t('hcj.segmen_edit')}
                   </Text>
                 </Pressable>
@@ -260,10 +260,10 @@ export default function HomecellDetailScreen() {
               {isPicHomecell || isPicArea || homecell?.isHomecellAdmin ? (
                 <Pressable
                   onPress={() => router.push(`/homecell/${homecell.id}/potensial` as never)}
-                  className="bg-white px-2.5 py-1 rounded-full flex-row items-center gap-1"
+                  className="bg-white/20 border border-white/40 px-2.5 py-1 rounded-full flex-row items-center gap-1"
                 >
-                  <UserSearch size={11} color="#C2410C" />
-                  <Text className="text-[11px] font-bold text-brand-700">
+                  <UserSearch size={11} color="#FFFFFF" />
+                  <Text className="text-[11px] font-bold text-white">
                     {t('homecell.potensial_btn')}
                   </Text>
                 </Pressable>

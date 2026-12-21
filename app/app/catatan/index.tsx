@@ -170,7 +170,7 @@ export default function CatatanListScreen() {
               ) : null}
               {item.n.ayat.length ? (
                 <View className="flex-row items-center gap-1 mt-2">
-                  <BookOpen size={11} color="#C2410C" />
+                  <BookOpen size={11} color={nc('#C2410C')} />
                   <Text className="text-xs font-semibold text-brand-700 flex-1" numberOfLines={1}>
                     {item.n.ayat.join(' · ')}
                   </Text>
@@ -181,7 +181,7 @@ export default function CatatanListScreen() {
             <Pressable onPress={() => router.push(`/bible365/note?day=${item.n.day}` as never)} className="bg-card rounded-2xl border border-neutral-100 p-4">
               <View className="flex-row items-center justify-between gap-2">
                 <View className="flex-row items-center gap-1.5 bg-brand-50 rounded-full px-2 py-0.5">
-                  <BookOpen size={10} color="#C2410C" />
+                  <BookOpen size={10} color={nc('#C2410C')} />
                   <Text className="text-[10px] font-bold text-brand-700">{t('catatan.badge_b365', { day: item.n.day })}</Text>
                 </View>
                 <Text className="text-[11px] text-neutral-400">{formatDateWithDay(item.n.date, i18n.language)}</Text>

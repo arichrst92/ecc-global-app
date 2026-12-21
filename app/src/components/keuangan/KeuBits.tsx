@@ -175,7 +175,7 @@ export function PrivacyNote({ className = '', compact = false }: { className?: s
   if (compact) {
     return (
       <View className={`flex-row items-center gap-1.5 ${className}`}>
-        <ShieldCheck size={13} color="#C2410C" />
+        <ShieldCheck size={13} color={nc('#C2410C')} />
         <Text className="flex-1 text-[11px] font-semibold text-brand-800" numberOfLines={1}>
           {t('keu.private_short')}
         </Text>

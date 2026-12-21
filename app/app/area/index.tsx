@@ -336,20 +336,20 @@ function AreaSection({
         </View>
         <Pressable
           onPress={() => setReportOpen(true)}
-          className="bg-white px-2.5 py-1 rounded-full flex-row items-center gap-1 mr-1.5"
+          className="bg-white/20 border border-white/40 px-2.5 py-1 rounded-full flex-row items-center gap-1 mr-1.5"
           accessibilityLabel={t('hcj.report_btn')}
         >
-          <FileText size={11} color="#C2410C" />
-          <Text className="text-[11px] font-bold text-brand-700">{t('hcj.report_btn')}</Text>
+          <FileText size={11} color="#FFFFFF" />
+          <Text className="text-[11px] font-bold text-white">{t('hcj.report_btn')}</Text>
         </Pressable>
         {area.myRole !== 'PASTOR' ? (
         <Pressable
           onPress={() => router.push(`/area/edit?id=${area.id}` as never)}
-          className="bg-white px-2.5 py-1 rounded-full flex-row items-center gap-1"
+          className="bg-white/20 border border-white/40 px-2.5 py-1 rounded-full flex-row items-center gap-1"
           accessibilityLabel={t('hcj.segmen_edit')}
         >
-          <Pencil size={11} color="#C2410C" />
-          <Text className="text-[11px] font-bold text-brand-700">{t('hcj.segmen_edit')}</Text>
+          <Pencil size={11} color="#FFFFFF" />
+          <Text className="text-[11px] font-bold text-white">{t('hcj.segmen_edit')}</Text>
         </Pressable>
         ) : null}
       </View>

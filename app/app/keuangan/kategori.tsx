@@ -105,7 +105,7 @@ export default function KelolaKategori() {
         )}
         <Text className="text-[11px] text-neutral-500 leading-4 px-1">{t('keu.categories_hint')}</Text>
         <Pressable onPress={() => setForm({ edit: null })} className="flex-row items-center justify-center gap-2 h-12 rounded-2xl bg-card border border-brand-200">
-          <Plus size={16} color="#C2410C" />
+          <Plus size={16} color={nc('#C2410C')} />
           <Text className="text-[13px] font-bold text-brand-700">{t('keu.add_category')}</Text>
         </Pressable>
       </ScrollView>

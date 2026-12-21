@@ -506,7 +506,7 @@ export default function CatatanEditScreen() {
           <View className="flex-row flex-wrap gap-1.5 mt-3">
             {ayat.map((r) => (
               <View key={r} className="flex-row items-center gap-1 bg-brand-50 border border-brand-200 rounded-full pl-2.5 pr-1.5 py-1">
-                <BookOpen size={12} color="#C2410C" />
+                <BookOpen size={12} color={nc('#C2410C')} />
                 <Text className="text-xs font-semibold text-brand-700">{r}</Text>
                 <Pressable
                   hitSlop={8}
@@ -516,7 +516,7 @@ export default function CatatanEditScreen() {
                   }}
                   accessibilityLabel={t('common.delete')}
                 >
-                  <X size={12} color="#C2410C" />
+                  <X size={12} color={nc('#C2410C')} />
                 </Pressable>
               </View>
             ))}

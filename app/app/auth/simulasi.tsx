@@ -57,7 +57,7 @@ export default function SimulasiScreen() {
   }, [params.kode, login, router]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-white px-8">
+    <View className="flex-1 items-center justify-center bg-card px-8">
       <MonitorSmartphone size={40} color="#0284C7" />
       <Text className="mt-3 text-base font-bold text-neutral-900">Simulasi di Els App</Text>
       {error ? (

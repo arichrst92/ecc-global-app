@@ -15,6 +15,7 @@ import { getKeuSummary, type DompetRingkas } from '@/api/keuangan';
 import { PrivacyNote, fmtMoney, monthLabel, ymOfDate } from '@/components/keuangan/KeuBits';
 import { InviteCard, LAST_DOMPET_KEY } from '@/components/keuangan/InviteCard';
 import { gx } from '@/theme/gradient';
+import { nc } from '@/theme/ThemeRoot';
 
 const SHOW_KEY = 'keu:showAmount';
 
@@ -119,7 +120,7 @@ function Card({
           </Text>
         </View>
         <Pressable onPress={onToggle} hitSlop={8} className="w-8 h-8 rounded-full bg-brand-50 items-center justify-center" accessibilityLabel={show ? t('keu.hide_amount') : t('keu.show_amount')}>
-          {show ? <Eye size={15} color="#C2410C" /> : <EyeOff size={15} color="#C2410C" />}
+          {show ? <Eye size={15} color={nc('#C2410C')} /> : <EyeOff size={15} color={nc('#C2410C')} />}
         </Pressable>
       </View>
       <View className="flex-row gap-1.5 mt-2.5">
@@ -144,7 +145,7 @@ function Card({
           <Text className="text-xs font-extrabold text-white">{t('keu.record')}</Text>
         </Pressable>
         <Pressable onPress={() => onOpen(`/keuangan/laporan?dompet=${d.id}`, d.id)} className="flex-1 h-10 rounded-xl bg-brand-50 border border-brand-200 flex-row items-center justify-center gap-1.5">
-          <ChartPie size={15} color="#C2410C" />
+          <ChartPie size={15} color={nc('#C2410C')} />
           <Text className="text-xs font-extrabold text-brand-700">{t('keu.report')}</Text>
         </Pressable>
       </View>

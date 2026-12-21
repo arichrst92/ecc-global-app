@@ -178,8 +178,8 @@ export function AttendanceBook({
           {/* Jumlah cap */}
           <View className="flex-row items-center gap-3 mt-5">
             <View className="rounded-2xl bg-white px-4 py-2.5 items-center" style={{ transform: [{ rotate: '-2deg' }] }}>
-              <Text className="text-3xl font-extrabold text-brand-600">{b.total}</Text>
-              <Text className="text-[10px] font-extrabold text-brand-700 uppercase tracking-wider">{t('ckids.book_stamps')}</Text>
+              <Text className="text-3xl font-extrabold" style={{ color: '#EA580C' }}>{b.total}</Text>
+              <Text className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: '#C2410C' }}>{t('ckids.book_stamps')}</Text>
             </View>
             <View className="flex-1 gap-1.5">
               <View className="self-start rounded-full bg-white/20 px-3 py-1">
@@ -197,7 +197,7 @@ export function AttendanceBook({
             className="mt-4 flex-row items-center justify-center gap-2 rounded-full bg-white py-3 active:opacity-80"
           >
             {busy ? <ActivityIndicator size="small" color="#C2410C" /> : <Download size={16} color="#C2410C" />}
-            <Text className="text-sm font-extrabold text-brand-700">{t('ckids.book_download')}</Text>
+            <Text className="text-sm font-extrabold" style={{ color: '#C2410C' }}>{t('ckids.book_download')}</Text>
           </Pressable>
         </View>
       </View>
@@ -256,10 +256,10 @@ export function AttendanceBook({
                         source={STAMP}
                         style={{ width: 62, height: 62, tintColor: ink, transform: [{ rotate: `${stampAngle(s.id)}deg` }] }}
                       />
-                      <Text className="text-[10px] font-extrabold text-neutral-800 mt-0.5 text-center" numberOfLines={1}>
+                      <Text className="text-[10px] font-extrabold mt-0.5 text-center" style={{ color: '#262626' }} numberOfLines={1}>
                         {dayLabel(s.tanggal)}
                       </Text>
-                      <Text className="text-[9.5px] text-neutral-500 text-center leading-[12px]" numberOfLines={2}>
+                      <Text className="text-[9.5px] text-center leading-[12px]" style={{ color: '#525252' }} numberOfLines={2}>
                         {s.jenis === 'EVENT' ? `${t('ckids.book_event')} · ` : ''}
                         {s.judul}
                       </Text>

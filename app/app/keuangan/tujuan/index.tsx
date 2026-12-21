@@ -13,6 +13,7 @@ import { GoalCard } from '@/components/keuangan/GoalCard';
 import { TujuanForm } from '@/components/keuangan/TujuanForm';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
+import { nc } from '@/theme/ThemeRoot';
 
 export default function TujuanScreen() {
   const { t } = useTranslation();
@@ -45,7 +46,7 @@ export default function TujuanScreen() {
           aktif.map((g) => <GoalCard key={g.id} g={g} cur={cur} onPress={() => router.push(`/keuangan/tujuan/${g.id}` as never)} />)
         )}
         <Pressable onPress={() => setAdding(true)} className="flex-row items-center justify-center gap-2 h-12 rounded-2xl bg-card border border-brand-200">
-          <Plus size={16} color="#C2410C" />
+          <Plus size={16} color={nc('#C2410C')} />
           <Text className="text-[13px] font-bold text-brand-700">{t('keu.goal_add')}</Text>
         </Pressable>
         {arsip.length ? (

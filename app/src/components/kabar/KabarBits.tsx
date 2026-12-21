@@ -184,7 +184,7 @@ export function HomecellKabarCard() {
                   { flexShrink: 0 },
                 )}
               >
-                {k.sayaMendoakan ? <Check size={14} color="#C2410C" /> : <Hand size={14} color="#fff" />}
+                {k.sayaMendoakan ? <Check size={14} color={nc('#C2410C')} /> : <Hand size={14} color="#fff" />}
                 <Text className={`text-xs font-extrabold ${k.sayaMendoakan ? 'text-brand-700' : 'text-white'}`}>
                   {k.sayaMendoakan ? t('kabar.prayed') : t('kabar.i_pray')}
                 </Text>

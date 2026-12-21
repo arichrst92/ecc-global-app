@@ -26,7 +26,7 @@ export function SimulasiBanner() {
 
   if (ended) {
     return (
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999 }} className="items-center justify-center bg-white px-8">
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999 }} className="items-center justify-center bg-card px-8">
         <Eye size={36} color="#0284C7" />
         <Text className="mt-3 text-base font-bold text-neutral-900">Simulasi selesai</Text>
         <Text className="mt-1 text-center text-sm text-neutral-500">Sesi simulasi sudah berakhir. Tutup tab ini, atau mulai lagi dari Portal.</Text>

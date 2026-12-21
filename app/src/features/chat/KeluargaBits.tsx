@@ -29,7 +29,7 @@ export function FamilyChatCard() {
         <Text className="flex-1 text-xs font-bold text-neutral-500 uppercase tracking-wider">{t('chat.fam_title')}</Text>
         {rooms.length ? (
           <Pressable onPress={() => router.push('/chat/keluarga-baru' as never)} hitSlop={8} className="flex-row items-center gap-1">
-            <Plus size={13} color="#C2410C" />
+            <Plus size={13} color={nc('#C2410C')} />
             <Text className="text-xs font-bold text-brand-700">{t('chat.fam_new_short')}</Text>
           </Pressable>
         ) : null}

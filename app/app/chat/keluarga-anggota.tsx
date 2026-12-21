@@ -115,7 +115,7 @@ export default function KeluargaAnggota() {
                       onPress={() => void run(() => renameKeluargaChat(roomId, nama.trim()), t('chat.fam_renamed'))}
                       className="h-11 px-3 rounded-xl bg-brand-50 border border-brand-200 flex-row items-center gap-1"
                     >
-                      <Pencil size={13} color="#C2410C" />
+                      <Pencil size={13} color={nc('#C2410C')} />
                       <Text className="text-xs font-bold text-brand-700">{t('common.save')}</Text>
                     </Pressable>
                   ) : null}
@@ -187,7 +187,7 @@ export default function KeluargaAnggota() {
                 </View>
               ) : (
                 <Pressable onPress={() => setAdding(true)} className="flex-row items-center justify-center gap-1.5 h-11 rounded-xl border border-brand-200 bg-brand-50">
-                  <UserPlus size={15} color="#C2410C" />
+                  <UserPlus size={15} color={nc('#C2410C')} />
                   <Text className="text-[13px] font-bold text-brand-700">{t('chat.fam_add')}</Text>
                 </Pressable>
               )

@@ -232,7 +232,7 @@ export function MyDutyCard({
           {t('detail.on_duty')} <Text className="font-extrabold">{what}</Text>
           {mine.length > 1 ? <Text className="font-bold">{`  +${mine.length - 1}`}</Text> : null}
         </Text>
-        <ChevronDown size={16} color="#C2410C" />
+        <ChevronDown size={16} color={nc('#C2410C')} />
       </Pressable>
     );
   }
@@ -241,7 +241,7 @@ export function MyDutyCard({
       <Pressable disabled={!compact} onPress={() => setOpen(false)} className="flex-row items-center gap-2 mb-2">
         <ClipboardList size={16} color="#EA580C" />
         <Text className="flex-1 text-sm font-bold text-brand-800">{t('ibadah.my_duty_title')}</Text>
-        {compact ? <ChevronUp size={16} color="#C2410C" /> : null}
+        {compact ? <ChevronUp size={16} color={nc('#C2410C')} /> : null}
       </Pressable>
       <View className="gap-2.5">
         {mine.map((p) => {

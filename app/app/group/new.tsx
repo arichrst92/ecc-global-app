@@ -299,7 +299,7 @@ export default function CreateGroupScreen() {
 
           {/* PIC hint */}
           <View className="mt-3 p-3 bg-brand-50 border border-brand-100 rounded-xl flex-row gap-2">
-            <Lightbulb size={14} color="#C2410C" style={{ marginTop: 1 }} />
+            <Lightbulb size={14} color={nc('#C2410C')} style={{ marginTop: 1 }} />
             <Text className="flex-1 text-xs text-brand-700 leading-relaxed">
               {t('group.pic_default_hint', { nama: user?.namaLengkap ?? '' })}
             </Text>

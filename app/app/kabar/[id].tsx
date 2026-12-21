@@ -154,7 +154,7 @@ export default function KabarDetailScreen() {
                   disabled={doa.isPending}
                   {...gx(`h-9 px-3 rounded-xl flex-row items-center gap-1.5 ${d.doa.saya ? 'bg-brand-50 border border-brand-200' : 'bg-brand-500'}`, { flexShrink: 0 })}
                 >
-                  {d.doa.saya ? <Check size={14} color="#C2410C" /> : <Hand size={14} color="#fff" />}
+                  {d.doa.saya ? <Check size={14} color={nc('#C2410C')} /> : <Hand size={14} color="#fff" />}
                   <Text className={`text-xs font-extrabold ${d.doa.saya ? 'text-brand-700' : 'text-white'}`}>{d.doa.saya ? t('kabar.prayed') : t('kabar.i_pray')}</Text>
                 </Pressable>
               ) : null}
@@ -166,7 +166,7 @@ export default function KabarDetailScreen() {
                 <Text className="text-xs font-bold text-neutral-500 uppercase tracking-wider">{t('kabar.followup')}</Text>
                 <View className="flex-row gap-2">
                   <Pressable disabled={busy} onPress={() => tindak.mutate('DIDOAKAN')} className="flex-1 h-11 rounded-xl bg-brand-50 border border-brand-200 flex-row items-center justify-center gap-1.5">
-                    <Hand size={15} color="#C2410C" />
+                    <Hand size={15} color={nc('#C2410C')} />
                     <Text className="text-xs font-extrabold text-brand-700" numberOfLines={1}>
                       {t('kabar.mark_prayed')}
                     </Text>

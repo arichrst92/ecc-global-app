@@ -133,7 +133,7 @@ export default function SemuaTransaksi() {
               <Text className="text-[11px] font-bold text-brand-700" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {c.label}
               </Text>
-              <X size={11} color="#C2410C" />
+              <X size={11} color={nc('#C2410C')} />
             </Pressable>
           ))}
         </ScrollView>

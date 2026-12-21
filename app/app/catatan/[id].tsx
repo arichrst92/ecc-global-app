@@ -109,7 +109,7 @@ export default function CatatanDetailScreen() {
             <View className="flex-row flex-wrap gap-1.5 mt-3">
               {n.ayat.map((r) => (
                 <Pressable key={r} onPress={() => openAyat(r)} className="flex-row items-center gap-1 bg-brand-50 border border-brand-200 rounded-full px-2.5 py-1">
-                  <BookOpen size={12} color="#C2410C" />
+                  <BookOpen size={12} color={nc('#C2410C')} />
                   <Text className="text-xs font-semibold text-brand-700">{r}</Text>
                 </Pressable>
               ))}
