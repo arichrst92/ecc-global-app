@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Calendar, ChevronRight, ChevronsUpDown, RefreshCw, Ticket, Video } from 'lucide-react-native';
+import { Calendar, ChevronRight, ChevronsUpDown, Clock, MapPin, RefreshCw, Ticket, Video } from 'lucide-react-native';
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 
 import { BranchSwitcherSheet } from '@/components/branch/BranchSwitcherSheet';
@@ -172,13 +172,19 @@ function DateSection({
 
   return (
     <View className="mb-5">
-      <View className="flex-row items-center gap-2 mb-2">
+      {/* Judul tanggal: "Hari ini" = pil bergradien */}
+      <View className="flex-row items-center gap-2 mb-2.5">
+        {today ? (
+          <View {...gx('rounded-full bg-brand-500 px-2.5 py-1')}>
+            <Text className="text-[10px] font-extrabold text-white tracking-wider">{t('ibadah.today_upper')}</Text>
+          </View>
+        ) : null}
         <Text className={`text-xs font-bold uppercase tracking-wider ${today ? 'text-brand-600' : 'text-neutral-500'}`}>
-          {today ? t('ibadah.today_upper') : ''} {formatDateWithDay(date, lang)}
+          {formatDateWithDay(date, lang)}
         </Text>
         <View className="flex-1 h-px bg-neutral-200" />
       </View>
-      <View className="gap-2">
+      <View className="gap-2.5">
         {[...items]
           // Yang sudah selesai (hari ini) di bawah.
           .sort((a, b) => Number(isOccurrenceEnded(date, a.jamMulai, a.jamSelesai, venueTz, now)) - Number(isOccurrenceEnded(date, b.jamMulai, b.jamSelesai, venueTz, now)))
@@ -186,48 +192,79 @@ function DateSection({
           // Jam jadwal = jam dinding di zona cabang, ditampilkan dengan label zonanya.
           const [hh, mm] = item.jamMulai.split(':');
           const ended = isOccurrenceEnded(date, item.jamMulai, item.jamSelesai, venueTz, now);
+          const online = item.isOnline && !!getStreamLink(item);
+          // Warna tile jam: ibadah anak = biru langit, selesai = abu-abu, lainnya oranye.
+          const tile = ended ? 'bg-neutral-500' : item.isKidsIbadah ? 'bg-sky-500' : 'bg-brand-500';
           return (
           <Pressable
             key={`${item.ibadahId}-${date}`}
             onPress={() => onTapItem(item.ibadahId)}
-            className="bg-card rounded-2xl p-4 flex-row items-center gap-3 border border-neutral-100"
-            style={ended ? { opacity: 0.5 } : undefined}
+            className="bg-card rounded-3xl p-3 flex-row gap-3 border border-neutral-100 active:opacity-80"
+            style={[
+              { shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+              ended ? { opacity: 0.55 } : null,
+            ]}
           >
-            <View className="w-12 h-12 rounded-xl bg-brand-50 items-center justify-center">
-              <Text className="text-xs text-brand-600 font-bold">{hh}</Text>
-              <Text className="text-[10px] text-brand-500">{mm}</Text>
+            {/* Tile jam bergradien */}
+            <View {...gx(`w-14 rounded-2xl ${tile} items-center justify-center py-2.5`)} style={{ minHeight: 64 }}>
+              <Text className="text-lg font-extrabold text-white" style={{ lineHeight: 22 }}>{hh}</Text>
+              <View className="w-5 h-px bg-white/50 my-0.5" />
+              <Text className="text-xs font-bold text-white/90">{mm}</Text>
             </View>
-            <View className="flex-1">
-              <View className="flex-row items-center gap-1.5">
-                <Text className="font-semibold text-neutral-900 flex-shrink" numberOfLines={1}>
-                  {item.nama}
+
+            <View className="flex-1 min-w-0 py-0.5">
+              <Text className="text-[15px] font-extrabold text-neutral-900" numberOfLines={2}>
+                {item.nama}
+              </Text>
+              {/* Label */}
+              {item.kategoriIbadah?.nama || ended || online || item.isKidsIbadah ? (
+                <View className="flex-row flex-wrap items-center gap-1.5 mt-1">
+                  {item.kategoriIbadah?.nama ? (
+                    <View className="rounded-full bg-brand-50 border border-brand-100 px-2 py-0.5">
+                      <Text className="text-[10px] font-bold text-brand-700" numberOfLines={1}>{item.kategoriIbadah.nama}</Text>
+                    </View>
+                  ) : null}
+                  {item.isKidsIbadah ? (
+                    <View className="rounded-full bg-sky-50 border border-sky-100 px-2 py-0.5">
+                      <Text className="text-[10px] font-bold text-sky-700">CKids</Text>
+                    </View>
+                  ) : null}
+                  {online ? (
+                    <View className="flex-row items-center gap-1 rounded-full bg-emerald-50 border border-emerald-100 px-2 py-0.5">
+                      <Video size={10} color="#047857" />
+                      <Text className="text-[10px] font-bold text-emerald-700">{t('ibadah.online_badge')}</Text>
+                    </View>
+                  ) : null}
+                  {ended ? (
+                    <View className="rounded-full bg-neutral-200 px-2 py-0.5">
+                      <Text className="text-[10px] font-bold text-neutral-700">{t('ibadah.ended')}</Text>
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
+              {/* Jam & lokasi */}
+              <View className="flex-row items-center gap-1.5 mt-1.5">
+                <Clock size={12} color={nc('#737373')} />
+                <Text className="text-xs text-neutral-600 flex-1" numberOfLines={1}>
+                  {formatScheduleWithZone({ ymd: date, start: item.jamMulai, end: item.jamSelesai, tz: venueTz, lang, withDate: false, city: venueCity })}
                 </Text>
-                {ended ? (
-                  <View className="bg-neutral-200 rounded-full px-2 py-0.5">
-                    <Text className="text-[10px] font-bold text-neutral-700">{t('ibadah.ended')}</Text>
-                  </View>
-                ) : null}
-                {/* Ibadah online (ada link) — sama syaratnya dengan tombol Akses Online. */}
-                {item.isOnline && getStreamLink(item) ? (
-                  <View className="flex-row items-center gap-1 bg-emerald-50 rounded-full px-2 py-0.5">
-                    <Video size={10} color="#047857" />
-                    <Text className="text-[10px] font-bold text-emerald-700">{t('ibadah.online_badge')}</Text>
-                  </View>
-                ) : null}
               </View>
-              <Text className="text-xs text-neutral-500 mt-0.5" numberOfLines={2}>
-                {item.kategoriIbadah?.nama ? `${item.kategoriIbadah.nama} · ` : ''}
-                {item.lokasi}
-              </Text>
-              <Text className="text-xs text-neutral-400 mt-1">
-                {formatScheduleWithZone({ ymd: date, start: item.jamMulai, end: item.jamSelesai, tz: venueTz, lang, withDate: false, city: venueCity })}
-              </Text>
+              {item.lokasi ? (
+                <View className="flex-row items-start gap-1.5 mt-1">
+                  <MapPin size={12} color={nc('#737373')} style={{ marginTop: 2 }} />
+                  <Text className="text-xs text-neutral-500 flex-1" numberOfLines={2}>
+                    {item.lokasi}
+                  </Text>
+                </View>
+              ) : null}
               {/* Kuota seat pertemuan — sama dengan detail ibadah (hanya bila seat diisi) */}
               <OccupancyBar data={item.okupansi} compact />
               {/* Batas reservasi (DD:hh:mm) — pertemuan yang belum selesai */}
               {!ended ? <DeadlineCountdown closesAt={item.reservasiClosesAt} kind={item.isKidsIbadah ? 'kids' : 'ibadah'} compact className="mt-1.5" /> : null}
             </View>
-            <ChevronRight size={16} color={nc('#A3A3A3')} />
+            <View className="self-center w-7 h-7 rounded-full bg-neutral-100 items-center justify-center">
+              <ChevronRight size={15} color={nc('#737373')} />
+            </View>
           </Pressable>
           );
         })}
