@@ -39,6 +39,19 @@ export function OccupancyBar({
   const over = count > data.seat;
   const color = over ? '#EF4444' : pct >= 80 ? '#F59E0B' : '#10B981';
 
+  if (compact && gradient && count === 0) {
+    // 2.5.2: belum ada reservasi / hadir → tanpa bar kosong, cukup jumlah kursi.
+    return (
+      <View className="mt-2.5 flex-row items-center gap-2" accessible accessibilityLabel={label}>
+        <View className="w-6 h-6 rounded-full bg-brand-50 items-center justify-center">
+          <Armchair size={13} color={nc('#EA580C')} />
+        </View>
+        <Text className="flex-1 text-xs text-neutral-600" numberOfLines={1}>
+          {t(reservedMode ? 'ibadah.occupancy_empty_reserved' : 'ibadah.occupancy_empty_hadir', { seat: nf(data.seat) })}
+        </Text>
+      </View>
+    );
+  }
   if (compact) {
     // Ringkas: [kursi] ▓▓▓░░ 148/300 — angka sejajar bar.
     return (
@@ -50,6 +63,7 @@ export function OccupancyBar({
           label={label}
           barColor={gradient && !over ? '#F97316' : color}
           barStyle={gradient && !over ? BAR_GRADIENT_STYLE : undefined}
+          trackClass={gradient ? 'bg-neutral-200' : undefined}
           icon={<Armchair size={13} color={nc('#737373')} />}
         />
         {over ? (

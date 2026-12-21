@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Baby, Calendar, ChevronRight, ChevronsUpDown, MapPin, Play, Radio, RefreshCw, Ticket } from 'lucide-react-native';
+import { Baby, Calendar, Church, ChevronRight, ChevronsUpDown, MapPin, Play, Radio, RefreshCw, Ticket } from 'lucide-react-native';
 import { useRefetchOnFocus } from '@/hooks/useRefetchOnFocus';
 
 import { BranchSwitcherSheet } from '@/components/branch/BranchSwitcherSheet';
@@ -18,14 +18,16 @@ import { getIbadahCalendar } from '@/api/ibadah';
 import { useAuthStore } from '@/stores/auth.store';
 import { useViewingBranch } from '@/hooks/useViewingBranch';
 import { todayIso, addDaysIso, formatDateWithDay, groupByDate, isToday } from '@/utils/date';
-import { gx } from '@/theme/gradient';
+import { gx, toStyle } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { useNowTick } from '@/hooks/useNowTick';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 import { getStreamLink } from '@/utils/ibadahOnline';
 
-const DEFAULT_RANGE_DAYS = 30; // Tampilkan 30 hari ke depan
+const DEFAULT_RANGE_DAYS = 30;
+/** Garis vertikal daftar ibadah: oranye → memudar ke bawah. */
+const LINE_GRADIENT = toStyle('linear-gradient(180deg, #FB923C 0%, #EA580C 55%, rgba(194,65,12,0.12) 100%)'); // Tampilkan 30 hari ke depan
 
 export default function IbadahListScreen() {
   // Guard di luar — rules-of-hooks safe. Guest pakai /public/ibadah/calendar
@@ -235,43 +237,61 @@ function DateSection({ date, items, onTapItem }: { date: string; items: IbadahIt
         </Text>
       </View>
 
-      <View className="gap-4">
-        {groups.map((g) => {
-          const first = g[0]!;
-          const ended = isOccurrenceEnded(date, first.jamMulai, first.jamSelesai, venueTz, now);
-          const startMs = venueInstantMs(date, first.jamMulai, venueTz);
-          const ongoing = !ended && startMs != null && now >= startMs;
-          const startsIn = !ended && !ongoing && today && startMs != null ? startMs - now : null;
-          const status = ended
-            ? t('ibadah.ended')
-            : ongoing
-              ? t('ibadah.ongoing')
-              : startsIn != null
-                ? t('ibadah.starts_in', { time: durText(startsIn) })
-                : null;
-          const end = first.jamSelesai && first.jamSelesai !== first.jamMulai ? wall(first.jamSelesai, lang) : '';
-          return (
-            <View key={`${first.ibadahId}-g`} style={ended ? { opacity: 0.5 } : undefined}>
-              {/* Jam besar */}
-              <View className="flex-row items-baseline gap-1.5 mb-1.5 px-1">
-                <Text className="text-[26px] font-extrabold text-neutral-900" style={{ lineHeight: 30, fontVariant: ['tabular-nums'] }}>
-                  {wall(first.jamMulai, lang)}
-                </Text>
-                {end ? <Text className="text-xs text-neutral-500">– {end}</Text> : null}
-                {status ? (
-                  <Text className={`text-xs flex-shrink ${ongoing ? 'font-bold text-brand-600' : 'text-neutral-500'}`} numberOfLines={1}>
-                    · {status}
-                  </Text>
+      {/* Garis vertikal bergradient + titik per jam (hiasan, urutan tetap dari Portal) */}
+      <View style={{ paddingLeft: 26 }}>
+        <View
+          pointerEvents="none"
+          style={[{ position: 'absolute', left: 8, top: 14, bottom: 8, width: 3, borderRadius: 2, backgroundColor: '#EA580C' }, LINE_GRADIENT]}
+        />
+        <View className="gap-5">
+          {groups.map((g) => {
+            const first = g[0]!;
+            const ended = isOccurrenceEnded(date, first.jamMulai, first.jamSelesai, venueTz, now);
+            const startMs = venueInstantMs(date, first.jamMulai, venueTz);
+            const ongoing = !ended && startMs != null && now >= startMs;
+            const startsIn = !ended && !ongoing && today && startMs != null ? startMs - now : null;
+            const status = ended
+              ? t('ibadah.ended')
+              : ongoing
+                ? t('ibadah.ongoing')
+                : startsIn != null
+                  ? t('ibadah.starts_in', { time: durText(startsIn) })
+                  : null;
+            const end = first.jamSelesai && first.jamSelesai !== first.jamMulai ? wall(first.jamSelesai, lang) : '';
+            return (
+              <View key={`${first.ibadahId}-g`}>
+                {/* Titik di garis */}
+                <View
+                  pointerEvents="none"
+                  {...gx(
+                    `absolute w-4 h-4 rounded-full border-[3px] border-neutral-50 ${ended ? 'bg-neutral-400' : 'bg-brand-500'}`,
+                    { left: -24, top: 9 },
+                  )}
+                />
+                {ongoing ? (
+                  <View pointerEvents="none" className="absolute rounded-full bg-brand-500/25" style={{ left: -28, top: 5, width: 24, height: 24 }} />
                 ) : null}
+                {/* Jam besar */}
+                <View className="flex-row items-baseline gap-1.5 mb-2" style={ended ? { opacity: 0.5 } : undefined}>
+                  <Text className="text-[26px] font-extrabold text-neutral-900" style={{ lineHeight: 30, fontVariant: ['tabular-nums'] }}>
+                    {wall(first.jamMulai, lang)}
+                  </Text>
+                  {end ? <Text className="text-xs text-neutral-500">– {end}</Text> : null}
+                  {status ? (
+                    <Text className={`text-xs flex-shrink ${ongoing || startsIn != null ? 'font-bold text-brand-600' : 'text-neutral-500'}`} numberOfLines={1}>
+                      · {status}
+                    </Text>
+                  ) : null}
+                </View>
+                <View className="gap-2.5" style={ended ? { opacity: 0.5 } : undefined}>
+                  {g.map((item) => (
+                    <IbadahBox key={`${item.ibadahId}-${date}`} item={item} ended={ended} ongoing={ongoing} onPress={() => onTapItem(item.ibadahId)} />
+                  ))}
+                </View>
               </View>
-              <View className="gap-2">
-                {g.map((item) => (
-                  <IbadahBox key={`${item.ibadahId}-${date}`} item={item} ended={ended} ongoing={ongoing} onPress={() => onTapItem(item.ibadahId)} />
-                ))}
-              </View>
-            </View>
-          );
-        })}
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -292,14 +312,21 @@ function IbadahBox({ item, ended, ongoing, onPress }: { item: IbadahItem; ended:
       onPress={onPress}
       className={`bg-card rounded-2xl px-3.5 py-3 border active:opacity-80 ${live ? 'border-brand-400' : 'border-neutral-100'}`}
     >
-      <View className="flex-row items-start gap-2">
+      <View className="flex-row items-start gap-3">
+        {/* Ikon bergradient: ibadah anak / online / umum */}
+        <View {...gx(`w-10 h-10 rounded-xl items-center justify-center ${ended ? 'bg-neutral-500' : 'bg-brand-500'}`)}>
+          {item.isKidsIbadah ? (
+            <Baby size={20} color="#FFFFFF" />
+          ) : onlineOnly ? (
+            <Radio size={20} color="#FFFFFF" />
+          ) : (
+            <Church size={20} color="#FFFFFF" />
+          )}
+        </View>
         <View className="flex-1 min-w-0">
-          <View className="flex-row items-center gap-1.5">
-            <Text className="text-[15px] font-extrabold text-neutral-900 flex-shrink" numberOfLines={2}>
-              {item.nama}
-            </Text>
-            {item.isKidsIbadah ? <Baby size={15} color={nc('#EA580C')} /> : null}
-          </View>
+          <Text className="text-[15px] font-extrabold text-neutral-900" numberOfLines={2}>
+            {item.nama}
+          </Text>
           {kategori ? (
             <Text className="text-[11px] text-neutral-500 mt-0.5" numberOfLines={1}>
               {kategori}

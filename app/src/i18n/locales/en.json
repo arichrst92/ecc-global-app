@@ -756,6 +756,8 @@
     "occupancy_reserved": "{{count}} reserved of {{seat}} seats",
     "occupancy_count": "{{hadir}} attending of {{seat}} seats",
     "occupancy_over": "+{{count}} over seat capacity",
+    "occupancy_empty_reserved": "{{seat}} seats · no bookings yet",
+    "occupancy_empty_hadir": "{{seat}} seats · no one checked in yet",
     "schedule": "Schedule",
     "location": "Location",
     "online_service": "Online service available",

@@ -18,6 +18,7 @@ export function QuotaBar({
   barClass,
   barColor,
   barStyle,
+  trackClass = 'bg-neutral-100',
   icon,
   size = 'sm',
   className = '',
@@ -33,6 +34,8 @@ export function QuotaBar({
   barColor?: string;
   /** Style gradient untuk isi bar (2.5.2, daftar ibadah). */
   barStyle?: object;
+  /** Kelas latar bar (bawaan bg-neutral-100). */
+  trackClass?: string;
   /** Ganti ikon bawaan (mis. kursi untuk okupansi ibadah). */
   icon?: ReactNode;
   size?: 'sm' | 'md';
@@ -45,7 +48,7 @@ export function QuotaBar({
   return (
     <View className={`flex-row items-center gap-2 ${className}`} accessible accessibilityLabel={label}>
       {icon !== undefined ? icon : attending ? <UserCheck size={13} color={iconColor} /> : <Users size={13} color={iconColor} />}
-      <View className={`flex-1 ${h} bg-neutral-100 rounded-full overflow-hidden`}>
+      <View className={`flex-1 ${h} ${trackClass} rounded-full overflow-hidden`}>
         <View
           className={`h-full rounded-full ${barColor ? '' : (barClass ?? 'bg-brand-500')}`}
           style={{ width: `${pct}%`, ...(barColor ? { backgroundColor: barColor } : null), ...(barStyle ?? null) }}

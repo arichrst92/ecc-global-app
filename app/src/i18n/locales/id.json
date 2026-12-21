@@ -756,6 +756,8 @@
     "occupancy_reserved": "{{count}} reservasi dari {{seat}} kursi",
     "occupancy_count": "{{hadir}} hadir dari {{seat}} kursi",
     "occupancy_over": "+{{count}} melebihi jumlah kursi",
+    "occupancy_empty_reserved": "{{seat}} kursi · belum ada reservasi",
+    "occupancy_empty_hadir": "{{seat}} kursi · belum ada yang hadir",
     "schedule": "Jadwal",
     "location": "Lokasi",
     "online_service": "Ibadah online tersedia",
