@@ -118,6 +118,7 @@ export default function RenunganDetailScreen() {
           visible={!!share}
           onClose={() => setShare(null)}
           caption={share?.caption ?? ''}
+          themes={item.heroImageUrl ? ['auto', 'orange'] : ['orange']}
           renderCard={(theme) => (
             <ArticleShareCard
               theme={theme}

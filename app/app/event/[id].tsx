@@ -337,6 +337,7 @@ export default function EventDetailScreen() {
           visible={shareCaption != null}
           onClose={() => setShareCaption(null)}
           caption={shareCaption ?? ''}
+          themes={event.heroImageUrl ? ['auto', 'orange'] : ['orange']}
           renderCard={(theme) => (
             <EventShareCard
               theme={theme}

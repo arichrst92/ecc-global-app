@@ -92,7 +92,7 @@ export default function NewsDetailScreen() {
               excerpt={item.ringkasan}
             />
           )}
-          themes={['dark', 'orange']}
+          themes={item.heroImageUrl ? ['auto', 'dark', 'orange'] : ['dark', 'orange']}
         />
       ) : null}
       <ScrollView onScroll={art.onScroll} scrollEventThrottle={16} className="flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>

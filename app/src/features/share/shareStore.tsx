@@ -37,7 +37,11 @@ export function ShareCardHost() {
   const payload = useShareCardStore((s) => s.payload);
   const close = useShareCardStore((s) => s.close);
   const themes: ShareTheme[] =
-    payload?.kind === 'verse' || payload?.kind === 'answered' || payload?.kind === 'achievement' ? ['orange', 'dark'] : ['orange'];
+    payload?.kind === 'verse' || payload?.kind === 'answered' || payload?.kind === 'achievement'
+      ? ['orange', 'dark']
+      : (payload?.kind === 'song' || payload?.kind === 'album') && payload.coverUrl
+        ? ['auto', 'worship']
+        : ['orange'];
 
   return (
     <ShareCardModal
@@ -54,11 +58,12 @@ export function ShareCardHost() {
             );
           case 'song':
             return (
-              <SongShareCard label="ECC Worship" coverUrl={payload.coverUrl} title={payload.title} subtitle={payload.subtitle} cta={t('sharecard.cta_listen')} />
+              <SongShareCard theme={theme} label="ECC Worship" coverUrl={payload.coverUrl} title={payload.title} subtitle={payload.subtitle} cta={t('sharecard.cta_listen')} />
             );
           case 'album':
             return (
               <SongShareCard
+                theme={theme}
                 label={t('sharecard.label_album')}
                 coverUrl={payload.coverUrl}
                 title={payload.title}
