@@ -169,7 +169,7 @@ export function AttendanceBook({
               </Text>
               {usia ? (
                 <View className="self-start mt-1.5 rounded-full bg-yellow-300 px-3 py-0.5">
-                  <Text className="text-xs font-extrabold text-yellow-900">{usia}</Text>
+                  <Text className="text-xs font-extrabold" style={{ color: '#713F12' }}>{usia}</Text>
                 </View>
               ) : null}
             </View>

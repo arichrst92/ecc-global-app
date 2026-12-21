@@ -58,7 +58,7 @@ export function BranchChip({ variant = 'header', onPress }: Props) {
           </Text>
           {!isHome ? (
             <View className="bg-amber-300 px-1.5 py-0.5 rounded-full">
-              <Text className="text-[9px] font-bold text-amber-900">VIEW</Text>
+              <Text className="text-[9px] font-bold" style={{ color: '#78350F' }}>VIEW</Text>
             </View>
           ) : null}
         </View>
