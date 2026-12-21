@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { env } from '@/config/env';
@@ -92,6 +93,8 @@ async function rawRequest<T>(path: string, opts: RequestOptions): Promise<T> {
   const reqHeaders: Record<string, string> = {
     'X-Client': 'mobile',
     'X-App-Version': APP_VERSION_HEADER,
+    // Bahasa app (2.5.2) → server menerjemahkan teks notifikasi bawaan ke English.
+    'X-App-Lang': (i18next.language ?? 'id').startsWith('en') ? 'en' : 'id',
     ...((headers as Record<string, string>) ?? {}),
   };
 

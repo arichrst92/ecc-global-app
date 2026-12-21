@@ -13,7 +13,7 @@ import { create } from 'zustand';
 import { api } from '@/api/client';
 import { env } from '@/config/env';
 import { useAuthStore } from '@/stores/auth.store';
-import i18n from '@/i18n';
+import i18n, { getCurrentLanguage } from '@/i18n';
 
 export const PUSH_GROUPS = ['REMINDER', 'IBADAH_EVENT', 'FAMILY', 'GROUP_HOMECELL', 'MINISTRY', 'ROHANI', 'KIDS', 'OTHER', 'CHAT'] as const;
 export type PushGroup = (typeof PUSH_GROUPS)[number];
@@ -88,6 +88,8 @@ export async function registerPushIfGranted(force = false): Promise<boolean> {
       token,
       platform: Platform.OS === 'ios' ? 'ios' : 'android',
       appVersion: Constants.expoConfig?.version ?? null,
+      // Bahasa push & notifikasi (server menerjemahkan teks bawaan ke English bila 'en').
+      lang: getCurrentLanguage(),
     });
     await AsyncStorage.setItem(TOKEN_KEY, token);
     registeredThisSession = true;

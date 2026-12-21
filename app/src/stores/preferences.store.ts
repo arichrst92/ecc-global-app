@@ -55,6 +55,8 @@ export const usePreferencesStore = create<PrefsStore>((set, get) => ({
     set({ language });
     await setLanguage(language);
     await storage.setItem(KEY, JSON.stringify({ ...get(), language }));
+    // Push ikut bahasa baru (server menyimpan bahasa per HP).
+    void import('@/features/push/push').then((m) => m.registerPushIfGranted(true)).catch(() => {});
   },
 
   toggleDark: async () => {
