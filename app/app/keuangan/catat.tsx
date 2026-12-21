@@ -1,6 +1,6 @@
 /** Catatan Keuangan — catat / ubah transaksi (?dompet=…&tx=… untuk ubah). */
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -158,7 +158,7 @@ export default function CatatTransaksi() {
               <View className="px-2.5 py-0.5 rounded-full bg-brand-50 border border-brand-200">
                 <Text className="text-[11px] font-bold text-brand-700">{cur}</Text>
               </View>
-              <View className="flex-row items-center justify-center mt-1.5 px-4 self-stretch" style={{ height: 60 }}>
+              <View className="flex-row items-center justify-center mt-1.5 px-4 self-stretch" style={{ minHeight: 60 }}>
                 {/* Pengukur lebar angka (tak terlihat): kolom input mengikuti panjang angka — tanpa ini
                     lebarnya tetap (min 80) sehingga di Android angka terpotong / bergeser setengah. */}
                 <Text
@@ -170,7 +170,8 @@ export default function CatatTransaksi() {
                 >
                   {amount || '0'}
                 </Text>
-                <Text className="font-extrabold text-neutral-400 mr-1.5" style={{ fontSize: amountFont * 0.75 }}>
+                {/* Simbol sama besar dengan angka (dulu 75%) — sejajar & tidak terpotong di iPhone. */}
+                <Text className="font-extrabold text-neutral-400 mr-1.5" style={{ fontSize: amountFont, lineHeight: Math.round(amountFont * 1.3), includeFontPadding: false }}>
                   {symbolOf(cur)}
                 </Text>
                 <TextInput
@@ -182,14 +183,13 @@ export default function CatatTransaksi() {
                   autoFocus={!editing}
                   maxLength={22}
                   className="font-extrabold text-neutral-900"
-                  // Tinggi tetap + tanpa padding: di iPhone kolom huruf besar tanpa tinggi
-                  // memotong bagian atas angka (tidak sejajar dengan simbol mata uang).
+                  // iPhone: tinggi kolom harus ≥ tinggi baris huruf besar, kalau tidak angka / placeholder "0"
+                  // terpotong setengah. Tinggi = 1,3 × ukuran huruf (sama dengan simbol mata uang), tanpa
+                  // lineHeight di TextInput (iOS menggeser teks bila lineHeight diisi).
                   style={{
                     fontSize: amountFont,
-                    height: 56,
-                    paddingVertical: 0,
-                    paddingTop: 0,
-                    paddingBottom: 0,
+                    height: Math.round(amountFont * 1.3) + (Platform.OS === 'ios' ? 6 : 0),
+                    paddingVertical: Platform.OS === 'ios' ? 3 : 0,
                     paddingHorizontal: 0,
                     textAlignVertical: 'center',
                     includeFontPadding: false,
