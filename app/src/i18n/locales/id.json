@@ -2141,6 +2141,7 @@
     "member_age_summary": "Usia anggota {{min}}–{{max}} th · rata-rata {{avg}} th ({{n}} orang)",
     "edit_title": "Ubah homecell",
     "edit_nama": "Nama homecell",
+    "edit_nama_locked": "Nama homecell hanya bisa diubah oleh admin di Portal.",
     "edit_deskripsi": "Deskripsi",
     "edit_alamat": "Alamat pertemuan",
     "edit_alamat_ph": "Mis. Rumah Pak Yohanes, Jl. Mawar 5",

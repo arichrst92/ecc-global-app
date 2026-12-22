@@ -9,7 +9,7 @@ import { KeyboardSafeView } from '@/components/ui/KeyboardSafeView';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Lock } from 'lucide-react-native';
 import { Field, Input } from '@/components/ui/FormField';
 
 import { useHomecellDetail, useUpdateHomecellInfo } from '@/hooks/useHomecell';
@@ -31,7 +31,7 @@ export default function EditHomecellScreen() {
   const mut = useUpdateHomecellInfo();
 
   const [loaded, setLoaded] = useState(false);
-  const [nama, setNama] = useState('');
+  const [nama, setNama] = useState('');  // tampil saja (tidak dikirim)
   const [deskripsi, setDeskripsi] = useState('');
   const [alamat, setAlamat] = useState('');
   const [mapsUrl, setMapsUrl] = useState('');
@@ -58,7 +58,6 @@ export default function EditHomecellScreen() {
   function save() {
     const a = num(usiaMin);
     const b = num(usiaMax);
-    if (nama.trim().length < 2) return setError(t('hcj.edit_err_nama'));
     if ((a != null && a > 120) || (b != null && b > 120)) return setError(t('hcj.segmen_err_range'));
     if (a != null && b != null && a > b) return setError(t('hcj.segmen_err_order'));
     setError(null);
@@ -66,7 +65,6 @@ export default function EditHomecellScreen() {
       {
         homecellId: id!,
         body: {
-          nama: nama.trim(),
           deskripsi: deskripsi.trim() || null,
           alamat: alamat.trim() || null,
           mapsUrl: mapsUrl.trim() || null,
@@ -111,8 +109,14 @@ export default function EditHomecellScreen() {
             contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
             keyboardShouldPersistTaps="handled"
           >
-            <Field label={t('hcj.edit_nama')}>
-              <Input value={nama} onChangeText={setNama} maxLength={150} placeholder="Homecell Kelapa Gading" />
+            {/* Nama hanya bisa diubah admin di Portal (server menolak perubahan nama dari app). */}
+            <Field label={t('hcj.edit_nama')} hint={t('hcj.edit_nama_locked')}>
+              <View className="flex-row items-center gap-2 bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-2.5">
+                <Text className="flex-1 text-base text-neutral-700" numberOfLines={2}>
+                  {nama || '—'}
+                </Text>
+                <Lock size={14} color={nc('#A3A3A3')} />
+              </View>
             </Field>
             <Field label={t('hcj.edit_deskripsi')}>
               <Input value={deskripsi} onChangeText={setDeskripsi} maxLength={1000} multiline />

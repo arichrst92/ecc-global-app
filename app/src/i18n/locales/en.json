@@ -2147,6 +2147,7 @@
     "member_age_summary": "Member ages {{min}}–{{max}} yrs · average {{avg}} ({{n}} people)",
     "edit_title": "Edit homecell",
     "edit_nama": "Homecell name",
+    "edit_nama_locked": "Only an admin can change the homecell name in the Portal.",
     "edit_deskripsi": "Description",
     "edit_alamat": "Gathering address",
     "edit_alamat_ph": "E.g. Mr. John's house, 5 Rose St",
