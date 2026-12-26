@@ -9,7 +9,7 @@
  * (centang memudar saja). Tidak memakai modul native baru (Reanimated).
  */
 import { useEffect, useMemo } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -29,6 +29,7 @@ import { gx } from '@/theme/gradient';
 
 type Kind = 'check' | 'sparkles' | 'star';
 type Payload = { title: string; subtitle?: string; icon?: Kind; durationMs?: number; confetti?: boolean };
+type Options = { /** Jeda sebelum tampil — pakai ±350 ms bila dipanggil sambil menutup Modal (iOS menolak dua presentasi bersamaan). */ delayMs?: number };
 
 const useStore = create<{ p: Payload | null; key: number; show: (p: Payload) => void; hide: () => void }>((set) => ({
   p: null,
@@ -38,8 +39,10 @@ const useStore = create<{ p: Payload | null; key: number; show: (p: Payload) => 
 }));
 
 /** Tampilkan perayaan. Aman dipanggil berulang (yang terbaru menggantikan). */
-export function celebrate(p: Payload) {
-  useStore.getState().show(p);
+export function celebrate(p: Payload, opts: Options = {}) {
+  const run = () => useStore.getState().show(p);
+  if (opts.delayMs && opts.delayMs > 0) setTimeout(run, opts.delayMs);
+  else run();
 }
 
 const ICONS: Record<Kind, LucideIcon> = { check: Check, sparkles: Sparkles, star: Star };
@@ -92,6 +95,7 @@ function Burst({ p, onDone }: { p: Payload; onDone: () => void }) {
 
   useEffect(() => {
     haptic.success();
+    AccessibilityInfo.announceForAccessibility([p.title, p.subtitle].filter(Boolean).join('. '));
     if (!reduce) {
       scale.value = withSpring(1, { damping: 9, stiffness: 180 });
       ring.value = withTiming(1.25, { duration: 700, easing: Easing.out(Easing.quad) });
@@ -131,5 +135,10 @@ export function CelebrationHost() {
   const key = useStore((s) => s.key);
   const hide = useStore((s) => s.hide);
   if (!p) return null;
-  return <Burst key={key} p={p} onDone={hide} />;
+  // Modal transparan → tampil juga di atas Modal lain yang sedang terbuka (mis. popup self check-in).
+  return (
+    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={hide}>
+      <Burst key={key} p={p} onDone={hide} />
+    </Modal>
+  );
 }

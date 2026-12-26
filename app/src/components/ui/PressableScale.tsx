@@ -23,7 +23,7 @@ type Props = PressableProps & {
 };
 
 export const PressableScale = forwardRef<View, Props>(function PressableScale(
-  { scaleTo = 0.96, haptics = false, containerStyle, onPressIn, onPressOut, disabled, ...rest },
+  { scaleTo = 0.96, haptics = false, containerStyle, onPressIn, onPressOut, onPress, disabled, ...rest },
   ref,
 ) {
   const reduce = useReducedMotion();
@@ -32,7 +32,6 @@ export const PressableScale = forwardRef<View, Props>(function PressableScale(
 
   const pressIn = (e: GestureResponderEvent) => {
     if (!reduce && !disabled) scale.value = withTiming(scaleTo, { duration: 90 });
-    if (haptics && !disabled) haptic[haptics]();
     onPressIn?.(e);
   };
   const pressOut = (e: GestureResponderEvent) => {
@@ -40,9 +39,16 @@ export const PressableScale = forwardRef<View, Props>(function PressableScale(
     onPressOut?.(e);
   };
 
+  // Getaran saat ketukan benar-benar jadi (onPress) — bukan saat jari menyentuh,
+  // supaya tidak bergetar ketika pengguna mulai menggulir di atas tile.
+  const press = (e: GestureResponderEvent) => {
+    if (haptics) haptic[haptics]();
+    onPress?.(e);
+  };
+
   return (
     <Animated.View style={[a, containerStyle]}>
-      <Pressable ref={ref} disabled={disabled} onPressIn={pressIn} onPressOut={pressOut} {...rest} />
+      <Pressable ref={ref} disabled={disabled} onPressIn={pressIn} onPressOut={pressOut} onPress={onPress || haptics ? press : undefined} {...rest} />
     </Animated.View>
   );
 });

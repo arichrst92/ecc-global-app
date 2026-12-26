@@ -9,6 +9,7 @@
  */
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { View, type DimensionValue, type ViewStyle } from 'react-native';
+import i18next from 'i18next';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -41,7 +42,7 @@ export function SkeletonGroup({ children, style }: { children: ReactNode; style?
   const pulse = usePulse();
   return (
     <PulseCtx.Provider value={pulse}>
-      <View style={style} accessible accessibilityLabel="Memuat" accessibilityRole="progressbar">
+      <View style={style} accessible accessibilityLabel={i18next.t('common.loading')} accessibilityRole="progressbar">
         {children}
       </View>
     </PulseCtx.Provider>
@@ -51,11 +52,12 @@ export function SkeletonGroup({ children, style }: { children: ReactNode; style?
 function Block({ w, h, r, style }: { w?: DimensionValue; h: number; r: number; style?: ViewStyle }) {
   const pulse = useContext(PulseCtx);
   const a = useAnimatedStyle(() => ({ opacity: pulse ? pulse.value : 1 }));
+  // NativeWind tidak memproses className pada Animated.View Reanimated →
+  // warna (bertema terang/gelap) di View biasa di dalamnya.
   return (
-    <Animated.View
-      className="bg-neutral-200"
-      style={[{ width: w ?? '100%', height: h, borderRadius: r }, a, style]}
-    />
+    <Animated.View style={[{ width: w ?? '100%', height: h, borderRadius: r, overflow: 'hidden' }, a, style]}>
+      <View className="flex-1 bg-neutral-200" />
+    </Animated.View>
   );
 }
 
