@@ -15,14 +15,17 @@ export function FadeIn({
   children,
   style,
   delayStep = 40,
+  maxAnimated = 10,
 }: {
   index?: number;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   delayStep?: number;
+  /** Baris ke-n ke atas tampil tanpa animasi (FlatList memasang baris baru saat digulir). */
+  maxAnimated?: number;
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <Animated.View style={style}>{children}</Animated.View>;
+  if (reduce || index >= maxAnimated) return <Animated.View style={style}>{children}</Animated.View>;
   return (
     <Animated.View style={style} entering={FadeInDown.delay(Math.min(index, 8) * delayStep).duration(280).withInitialValues({ transform: [{ translateY: 10 }] })}>
       {children}

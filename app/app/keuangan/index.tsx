@@ -38,6 +38,7 @@ import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
 import { InviteCard, LAST_DOMPET_KEY } from '@/components/keuangan/InviteCard';
 import { SkeletonCard, SkeletonGroup, SkeletonList, SkeletonRows } from '@/components/ui/Skeleton';
+import { CountUpText } from '@/components/ui/CountUpText';
 
 export default function KeuanganHome() {
   const { t, i18n } = useTranslation();
@@ -163,27 +164,27 @@ export default function KeuanganHome() {
                 </Pressable>
               </View>
               <Text className="text-[11px] text-white/85 mt-2">{t('keu.balance_month')}</Text>
-              <Text className="text-[26px] font-extrabold text-white" numberOfLines={1} adjustsFontSizeToFit>
-                {fmtMoney(cur.selisih, cur.mataUang, { sign: true })}
-              </Text>
+              <CountUpText
+                value={cur.selisih}
+                format={(v) => fmtMoney(v, cur.mataUang, { sign: true })}
+                className="text-[26px] font-extrabold text-white"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              />
               <View className="flex-row gap-2 mt-2.5">
                 <View className="flex-1 bg-white/20 rounded-xl px-2.5 py-2">
                   <View className="flex-row items-center gap-1">
                     <ArrowDownLeft size={12} color="#fff" />
                     <Text className="text-[10px] text-white/90">{t('keu.income')}</Text>
                   </View>
-                  <Text className="text-[13px] font-extrabold text-white" numberOfLines={1}>
-                    {fmtMoney(cur.masuk, cur.mataUang)}
-                  </Text>
+                  <CountUpText value={cur.masuk} format={(v) => fmtMoney(v, cur.mataUang)} className="text-[13px] font-extrabold text-white" numberOfLines={1} />
                 </View>
                 <View className="flex-1 bg-white/20 rounded-xl px-2.5 py-2">
                   <View className="flex-row items-center gap-1">
                     <ArrowUpRight size={12} color="#fff" />
                     <Text className="text-[10px] text-white/90">{t('keu.expense')}</Text>
                   </View>
-                  <Text className="text-[13px] font-extrabold text-white" numberOfLines={1}>
-                    {fmtMoney(cur.keluar, cur.mataUang)}
-                  </Text>
+                  <CountUpText value={cur.keluar} format={(v) => fmtMoney(v, cur.mataUang)} className="text-[13px] font-extrabold text-white" numberOfLines={1} />
                 </View>
               </View>
               <View className="flex-row items-center gap-1.5 bg-white/15 rounded-full px-2.5 py-1 mt-2.5 self-start" style={{ maxWidth: '100%' }}>

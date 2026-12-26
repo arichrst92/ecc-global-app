@@ -23,6 +23,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { FadeIn } from '@/components/ui/FadeIn';
 
 type Scope = 'semua' | 'ruang' | 'pribadi';
 
@@ -99,13 +100,15 @@ export default function ChatInbox() {
               <Text className="text-[11px] text-neutral-500 text-center mb-0.5">{t('chat.clear_hint')}</Text>
             ) : null
           }
-          renderItem={({ item }) => (
-            <Row
-              r={item}
-              lang={i18n.language}
-              onPress={() => router.push(`/chat/${item.id}` as never)}
-              onLongPress={item.bisaHapus ? () => askClear(item) : undefined}
-            />
+          renderItem={({ item, index }) => (
+            <FadeIn index={index}>
+              <Row
+                r={item}
+                lang={i18n.language}
+                onPress={() => router.push(`/chat/${item.id}` as never)}
+                onLongPress={item.bisaHapus ? () => askClear(item) : undefined}
+              />
+            </FadeIn>
           )}
         />
       )}

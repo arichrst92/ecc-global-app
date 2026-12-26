@@ -72,6 +72,7 @@ import { GuestTabPrompt } from '@/components/guest/GuestTabPrompt';
 import { useAuthStore } from '@/stores/auth.store';
 import { useViewingBranch } from '@/hooks/useViewingBranch';
 import { SkeletonBlock, SkeletonCard, SkeletonGroup, SkeletonList } from '@/components/ui/Skeleton';
+import { CountUpText } from '@/components/ui/CountUpText';
 
 export default function CKidsTabScreen() {
   const { t, i18n } = useTranslation();
@@ -337,15 +338,15 @@ export default function CKidsTabScreen() {
                   <View className="flex-row items-center gap-1">
                     <Coins size={13} color="#EA580C" />
                     {/* Angka panjang (mis. 12.500) mengecil sendiri — tidak terpotong / mendorong nama */}
-                    <Text
+                    <CountUpText
+                      value={pts}
+                      format={(v) => Math.round(v).toLocaleString(lang === 'en' ? 'en-US' : 'id-ID')}
                       className="text-lg font-extrabold"
                       style={{ lineHeight: 22, maxWidth: 64, color: '#EA580C' }}
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.55}
-                    >
-                      {pts.toLocaleString(lang === 'en' ? 'en-US' : 'id-ID')}
-                    </Text>
+                    />
                   </View>
                   <Text className="text-[9px] font-extrabold uppercase tracking-wider" style={{ color: '#C2410C' }}>{t('ckids.points_unit')}</Text>
                 </View>

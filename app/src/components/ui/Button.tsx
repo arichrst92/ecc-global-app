@@ -3,6 +3,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 
 import { brandGradient, colorGradient } from '@/theme/gradient';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { haptic } from '@/lib/haptics';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
@@ -51,19 +53,34 @@ export function Button({
   // menggabungkan className + style jadi array, dan style berbentuk fungsi di
   // dalam array diabaikan (gradient & efek tekan hilang). Efek tekan memakai state.
   const [pressed, setPressed] = useState(false);
-  const { onPressIn, onPressOut, style: _ignoredStyle, ...pressableRest } = rest;
+  const { onPressIn, onPressOut, onPress, style: _ignoredStyle, ...pressableRest } = rest;
+  // 2.5.3: sedikit mengecil saat ditekan & memantul saat dilepas (mati bila "Kurangi gerakan").
+  const reduce = useReducedMotion();
+  const scale = useSharedValue(1);
+  const aScale = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
+    <Animated.View style={[aScale, fullWidth ? { width: '100%' } : null]}>
     <Pressable
       {...pressableRest}
       disabled={isDisabled}
       onPressIn={(e) => {
         setPressed(true);
+        if (!reduce) scale.value = withTiming(0.97, { duration: 90 });
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
         setPressed(false);
+        if (!reduce) scale.value = withSpring(1, { damping: 12, stiffness: 320, mass: 0.6 });
         onPressOut?.(e);
       }}
+      onPress={
+        onPress
+          ? (e) => {
+              if (variant === 'primary' || variant === 'danger') haptic.tap();
+              onPress(e);
+            }
+          : undefined
+      }
       className={[
         v.bg,
         s.padding,
@@ -94,5 +111,6 @@ export function Button({
         </>
       )}
     </Pressable>
+    </Animated.View>
   );
 }

@@ -1,4 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { haptic } from '@/lib/haptics';
 import { gx } from '@/theme/gradient';
 
 type Option<T extends string> = {
@@ -25,10 +27,15 @@ export function SegmentedControl<T extends string>({ value, options, onChange, l
         {options.map((opt) => {
           const selected = value === opt.value;
           return (
-            <Pressable
+            <PressableScale
               key={opt.value}
-              onPress={() => onChange(opt.value)}
-              {...gx(`flex-1 py-2.5 rounded-lg border items-center ${
+              onPress={() => {
+                if (opt.value !== value) haptic.select();
+                onChange(opt.value);
+              }}
+              scaleTo={0.96}
+              containerStyle={{ flex: 1 }}
+              {...gx(`py-2.5 rounded-lg border items-center ${
                 selected
                   ? 'bg-brand-500 border-brand-500'
                   : 'bg-card border-neutral-200'
@@ -41,7 +48,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange, l
               >
                 {opt.label}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

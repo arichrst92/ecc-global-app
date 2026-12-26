@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,7 @@ import { getPrayerSummary } from '@/api/prayer';
 import { getKonselingHome } from '@/api/konseling';
 import { useWorshipSummary } from '@/hooks/useWorship';
 import { useVideoSummary } from '@/hooks/useVideos';
+import { PressableScale } from '@/components/ui/PressableScale';
 
 type QuickAccessTile = {
   key: string;
@@ -137,7 +138,7 @@ export function QuickAccess() {
 function Tile({ tile }: { tile: QuickAccessTile }) {
   const Icon = tile.icon;
   return (
-    <Pressable onPress={tile.onPress} className="items-center" accessibilityRole="button" accessibilityLabel={tile.label}>
+    <PressableScale onPress={tile.onPress} scaleTo={0.9} haptics="tap" className="items-center" accessibilityRole="button" accessibilityLabel={tile.label}>
       <View className="w-14 h-14 rounded-2xl bg-brand-50 items-center justify-center relative">
         {/* 2.4.7: ikon & label sedikit lebih besar; kotak 56 & jarak antar tile tetap. */}
         <Icon size={25} color={ICON_COLOR} />
@@ -156,6 +157,6 @@ function Tile({ tile }: { tile: QuickAccessTile }) {
       >
         {tile.label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

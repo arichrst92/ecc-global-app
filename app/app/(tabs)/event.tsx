@@ -31,6 +31,8 @@ import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 import { eventPriceLabel, eventPriceTone } from '@/utils/eventPrice';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { FadeIn } from '@/components/ui/FadeIn';
 
 type Filter = 'all' | 'GRATIS' | 'PAID';
 
@@ -162,15 +164,16 @@ function EventListAuthenticated() {
           <EmptyState filtered={filter !== 'all'} />
         ) : (
           <View className="gap-3">
-            {filtered.map((e) => (
+            {filtered.map((e, i) => (
+              <FadeIn key={e.id} index={i}>
               <EventCard
-                key={e.id}
                 event={e}
                 emoji={heroEmoji(e)}
                 priceText={priceLabel(e, t, lang)}
                 lang={lang}
                 onPress={() => router.push(`/event/${e.slug || e.id}`)}
               />
+              </FadeIn>
             ))}
           </View>
         )}
@@ -204,8 +207,9 @@ function EventCard({
   const isFull = event.quotaPeserta != null && event.pesertaCount >= event.quotaPeserta;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
+      scaleTo={0.97}
       className="bg-card rounded-2xl overflow-hidden border border-neutral-100"
     >
       {/* Hero block — fit-to-width, tinggi proporsional sesuai aspect rasio image */}
@@ -273,7 +277,7 @@ function EventCard({
           <DeadlineCountdown closesAt={event.registrationClosesAt} kind="event" compact className="mt-2" />
         )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 

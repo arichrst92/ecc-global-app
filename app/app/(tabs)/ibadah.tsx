@@ -25,6 +25,8 @@ import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 import { getStreamLink } from '@/utils/ibadahOnline';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { FadeIn } from '@/components/ui/FadeIn';
 
 const DEFAULT_RANGE_DAYS = 30;
 /** Garis vertikal daftar ibadah: oranye → memudar ke bawah. */
@@ -242,7 +244,7 @@ function DateSection({ date, items, onTapItem }: { date: string; items: IbadahIt
           style={[{ position: 'absolute', left: 8, top: 14, bottom: 8, width: 3, borderRadius: 2, backgroundColor: '#EA580C' }, LINE_GRADIENT]}
         />
         <View className="gap-5">
-          {groups.map((g) => {
+          {groups.map((g, gi) => {
             const first = g[0]!;
             const ended = isOccurrenceEnded(date, first.jamMulai, first.jamSelesai, venueTz, now);
             const startMs = venueInstantMs(date, first.jamMulai, venueTz);
@@ -257,7 +259,7 @@ function DateSection({ date, items, onTapItem }: { date: string; items: IbadahIt
                   : null;
             const end = first.jamSelesai && first.jamSelesai !== first.jamMulai ? wall(first.jamSelesai, lang) : '';
             return (
-              <View key={`${first.ibadahId}-g`}>
+              <FadeIn key={`${first.ibadahId}-g`} index={gi}>
                 {/* Titik di garis */}
                 <View
                   pointerEvents="none"
@@ -286,7 +288,7 @@ function DateSection({ date, items, onTapItem }: { date: string; items: IbadahIt
                     <IbadahBox key={`${item.ibadahId}-${date}`} item={item} ended={ended} ongoing={ongoing} onPress={() => onTapItem(item.ibadahId)} />
                   ))}
                 </View>
-              </View>
+              </FadeIn>
             );
           })}
         </View>
@@ -306,9 +308,10 @@ function IbadahBox({ item, ended, ongoing, onPress }: { item: IbadahItem; ended:
   const kategori = item.kategoriIbadah?.nama?.trim() || null;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
-      className={`bg-card rounded-2xl px-3.5 py-3 border active:opacity-80 ${live ? 'border-brand-400' : 'border-neutral-100'}`}
+      scaleTo={0.97}
+      className={`bg-card rounded-2xl px-3.5 py-3 border ${live ? 'border-brand-400' : 'border-neutral-100'}`}
     >
       <View className="flex-row items-start gap-3">
         {/* Ikon bergradient: ibadah anak / online / umum */}
@@ -381,7 +384,7 @@ function IbadahBox({ item, ended, ongoing, onPress }: { item: IbadahItem; ended:
       {!ended ? (
         <DeadlineCountdown closesAt={item.reservasiClosesAt} kind={item.isKidsIbadah ? 'kids' : 'ibadah'} compact className="mt-2" />
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

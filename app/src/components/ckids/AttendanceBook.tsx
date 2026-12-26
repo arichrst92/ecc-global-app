@@ -17,6 +17,7 @@ import { useToast } from '@/components/ui/Toast';
 import { Avatar } from '@/components/ui/Avatar';
 import { useScreenInterval } from '@/hooks/useScreenInterval';
 import { gx } from '@/theme/gradient';
+import { CountUpText } from '@/components/ui/CountUpText';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const STAMP = require('../../../assets/images/ckids-stamp.png');
@@ -178,7 +179,7 @@ export function AttendanceBook({
           {/* Jumlah cap */}
           <View className="flex-row items-center gap-3 mt-5">
             <View className="rounded-2xl bg-white px-4 py-2.5 items-center" style={{ transform: [{ rotate: '-2deg' }] }}>
-              <Text className="text-3xl font-extrabold" style={{ color: '#EA580C' }}>{b.total}</Text>
+              <CountUpText value={b.total} className="text-3xl font-extrabold" style={{ color: '#EA580C' }} />
               <Text className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: '#C2410C' }}>{t('ckids.book_stamps')}</Text>
             </View>
             <View className="flex-1 gap-1.5">

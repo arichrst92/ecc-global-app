@@ -58,6 +58,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { FadeIn } from '@/components/ui/FadeIn';
 
 /* ==============================================================
  * ICON RENDERER
@@ -268,7 +269,7 @@ export default function NotificationsScreen() {
               query.fetchNextPage();
             }
           }}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             if (item.kind === 'section') {
               return (
                 <Text className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mt-4 mb-2 px-1">
@@ -276,7 +277,11 @@ export default function NotificationsScreen() {
                 </Text>
               );
             }
-            return <NotifRow item={item.notif} onPress={() => handleTap(item.notif)} />;
+            return (
+              <FadeIn index={index}>
+                <NotifRow item={item.notif} onPress={() => handleTap(item.notif)} />
+              </FadeIn>
+            );
           }}
           ListFooterComponent={
             query.isFetchingNextPage ? (

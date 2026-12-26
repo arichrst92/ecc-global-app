@@ -14,6 +14,7 @@ import { cabangCity, formatScheduleWithZone, ymdInTz } from '@/utils/time';
 import { eventCount } from '@/utils/eventCount';
 import { eventPriceLabel, eventPriceTone } from '@/utils/eventPrice';
 import { nc } from '@/theme/ThemeRoot';
+import { PressableScale } from '@/components/ui/PressableScale';
 
 /** Event Beranda: jemaat (EventListItem) & tamu (/public/event, tanpa kuota & batas daftar). */
 export type HomeEventLike = {
@@ -94,9 +95,10 @@ export function HomeEventCard({ e, now, lang, onPress }: { e: HomeEventLike; now
   const lokasi = e.lokasi?.trim() && e.lokasi.trim() !== '-' ? e.lokasi.trim() : null;
   const shown = e.quotaPeserta && e.pesertaCount != null ? eventCount({ ...e, pesertaCount: e.pesertaCount }, now) : null;
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
-      className="w-60 bg-card rounded-2xl overflow-hidden border border-neutral-100 active:opacity-80"
+      containerStyle={{ alignSelf: 'stretch' }}
+      className="w-60 flex-1 bg-card rounded-2xl overflow-hidden border border-neutral-100"
       accessibilityRole="button"
       accessibilityLabel={e.judul}
     >
@@ -157,7 +159,7 @@ export function HomeEventCard({ e, now, lang, onPress }: { e: HomeEventLike; now
           <DeadlineCountdown closesAt={e.registrationClosesAt ?? null} kind="event" compact short className="mt-2" />
         )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
