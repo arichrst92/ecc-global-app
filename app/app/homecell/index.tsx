@@ -49,7 +49,7 @@ import { FamilyMemberTabs } from '@/components/family/FamilyMemberTabs';
 import { HomecellKabarCard } from '@/components/kabar/KabarBits';
 import { useAuthStore } from '@/stores/auth.store';
 import type { FamilyHomecell } from '@/api/homecell';
-import { SkeletonCard, SkeletonList } from '@/components/ui/Skeleton';
+import { SkeletonCard, SkeletonGroup, SkeletonList, SkeletonRows } from '@/components/ui/Skeleton';
 
 export default function HomecellHubScreen() {
   const insets = useSafeAreaInsets();
@@ -189,10 +189,10 @@ export default function HomecellHubScreen() {
           // key: state pencarian direset saat pindah anggota keluarga.
           <FamilyHomecellView key={famSel.jemaat.id} data={famSel} />
         ) : overview.isPending ? (
-          <View className="px-5 pt-4 gap-3">
+          <SkeletonGroup style={{ paddingHorizontal: 20, paddingTop: 16, gap: 12 }}>
             <SkeletonCard height={150} radius={24} />
-            <SkeletonList variant="row" count={4} />
-          </View>
+            <SkeletonRows count={4} />
+          </SkeletonGroup>
         ) : overview.isError ? (
           <View className="items-center py-16 px-8">
             <Text className="text-sm text-red-600 text-center mb-3">{t('error.generic')}</Text>

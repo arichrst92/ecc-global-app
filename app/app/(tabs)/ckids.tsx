@@ -262,18 +262,18 @@ export default function CKidsTabScreen() {
   if (childrenPending || balancesQuery.isPending) {
     return (
       <SafeAreaView className="flex-1 bg-neutral-50" edges={['top']}>
-        <View className="px-4 pt-4 gap-3">
+        <SkeletonGroup style={{ paddingHorizontal: 16, paddingTop: 16, gap: 12 }}>
           <SkeletonBlock h={32} w="60%" r={10} />
           <SkeletonCard height={72} radius={22} />
           <SkeletonBlock h={38} r={14} />
-          <SkeletonGroup style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {[0, 1, 2, 3].map((i) => (
               <View key={i} style={{ width: '47%' }}>
                 <SkeletonBlock h={150} r={14} />
               </View>
             ))}
-          </SkeletonGroup>
-        </View>
+          </View>
+        </SkeletonGroup>
       </SafeAreaView>
     );
   }

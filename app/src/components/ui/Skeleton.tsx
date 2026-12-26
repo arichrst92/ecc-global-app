@@ -147,6 +147,17 @@ export function SkeletonList({
   );
 }
 
+/** Baris-baris kerangka TANPA grup sendiri — untuk disusun di dalam <SkeletonGroup> lain (denyut serempak). */
+export function SkeletonRows({ count = 4, gap = 10, avatar = true }: { count?: number; gap?: number; avatar?: boolean }) {
+  return (
+    <View style={{ gap }}>
+      {Array.from({ length: count }, (_, i) => (
+        <RowItem key={i} avatar={avatar} />
+      ))}
+    </View>
+  );
+}
+
 /** Halaman detail: gambar besar + judul + paragraf. */
 export function SkeletonDetail({ hero = true }: { hero?: boolean }) {
   return (

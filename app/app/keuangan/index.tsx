@@ -37,7 +37,7 @@ import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
 import { InviteCard, LAST_DOMPET_KEY } from '@/components/keuangan/InviteCard';
-import { SkeletonCard, SkeletonList } from '@/components/ui/Skeleton';
+import { SkeletonCard, SkeletonGroup, SkeletonList, SkeletonRows } from '@/components/ui/Skeleton';
 
 export default function KeuanganHome() {
   const { t, i18n } = useTranslation();
@@ -205,10 +205,10 @@ export default function KeuanganHome() {
         refreshControl={<PullRefreshControl onRefresh={refresh} />}
       >
         {sum.isPending ? (
-          <View className="gap-3 mt-4">
+          <SkeletonGroup style={{ gap: 12, marginTop: 16 }}>
             <SkeletonCard height={150} radius={24} />
-            <SkeletonList variant="row" count={4} gap={8} />
-          </View>
+            <SkeletonRows count={4} gap={8} />
+          </SkeletonGroup>
         ) : sum.isError ? (
           <Text className="text-sm text-red-600 text-center mt-6">{sum.error instanceof ApiError ? sum.error.message : t('error.generic')}</Text>
         ) : null}
