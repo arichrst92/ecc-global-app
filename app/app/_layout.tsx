@@ -38,6 +38,7 @@ import { useBibleStore } from '@/stores/bible.store';
 import { ToastContainer } from '@/components/ui/Toast';
 import { DialogContainer } from '@/components/ui/AppDialog';
 import { ShareCardHost } from '@/features/share/shareStore';
+import { CelebrationHost } from '@/components/ui/Celebration';
 import { PushHost } from '@/features/push/PushHost';
 import { ChatHost } from '@/features/chat/ChatBits';
 import { initAnalytics, setAnalyticsMode, setAnalyticsServerRate, trackScreen } from '@/features/analytics/tracker';
@@ -207,6 +208,8 @@ export default function RootLayout() {
         {/* Crop gambar di dalam app (Android) — pengganti layar crop bawaan */}
         <ImageCropHost />
         <ToastContainer />
+        {/* Momen perayaan 2.5.3 (check-in berhasil, doa terjawab, cap CKids) */}
+        <CelebrationHost />
         {/* Popup pemberitahuan Els App (pengganti Alert sistem) */}
         <DialogContainer />
         {/* Splash beranimasi (sekali per buka app) — menutup sendiri ≤ 5,5 dtk, ketuk untuk lewati */}

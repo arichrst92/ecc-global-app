@@ -62,14 +62,8 @@ export function HomeSection({
   );
 }
 
-export function SkeletonCard({ height }: { height: number }) {
-  return (
-    <View
-      className="bg-neutral-100 rounded-2xl"
-      style={{ height }}
-    />
-  );
-}
+/** Kartu kerangka (2.5.3: berdenyut — `components/ui/Skeleton`). */
+export { SkeletonCard } from '@/components/ui/Skeleton';
 
 /**
  * Status saya di kartu event Beranda (server ≥ 2026-11 mengirim `myStatus`).
