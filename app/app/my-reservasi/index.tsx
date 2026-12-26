@@ -9,7 +9,7 @@
  * - Ketuk tiket → tampilan penuh (/tiket) dengan QR besar.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { AppState, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -28,6 +28,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { useIsFocused } from '@react-navigation/native';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { useSwipeLocked } from '@/components/tiket/swipeLock';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type Seg = 'ibadah' | 'event';
 type Tab = 'active' | 'history';
@@ -138,8 +139,8 @@ export function MyReservasiView({ inTab = false }: { inTab?: boolean }) {
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor="#F97316" />}
       >
         {q.isPending ? (
-          <View className="items-center py-16">
-            <ActivityIndicator color="#F97316" />
+          <View className="px-4 pt-2">
+            <SkeletonList variant="ticket" count={3} gap={12} />
           </View>
         ) : q.isError ? (
           <View className="items-center py-16 px-8">

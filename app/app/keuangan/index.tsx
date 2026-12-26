@@ -4,7 +4,7 @@
  * Data pribadi: tidak terlihat oleh gereja maupun orang lain.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -37,6 +37,7 @@ import { ApiError } from '@/types/api';
 import { goBack } from '@/utils/nav';
 import { gx } from '@/theme/gradient';
 import { InviteCard, LAST_DOMPET_KEY } from '@/components/keuangan/InviteCard';
+import { SkeletonCard, SkeletonList } from '@/components/ui/Skeleton';
 
 export default function KeuanganHome() {
   const { t, i18n } = useTranslation();
@@ -204,7 +205,10 @@ export default function KeuanganHome() {
         refreshControl={<PullRefreshControl onRefresh={refresh} />}
       >
         {sum.isPending ? (
-          <ActivityIndicator color="#F97316" style={{ marginTop: 24 }} />
+          <View className="gap-3 mt-4">
+            <SkeletonCard height={150} radius={24} />
+            <SkeletonList variant="row" count={4} gap={8} />
+          </View>
         ) : sum.isError ? (
           <Text className="text-sm text-red-600 text-center mt-6">{sum.error instanceof ApiError ? sum.error.message : t('error.generic')}</Text>
         ) : null}
@@ -296,7 +300,7 @@ export default function KeuanganHome() {
               </Pressable>
             </View>
             {tx.isPending ? (
-              <ActivityIndicator color="#F97316" style={{ marginVertical: 16 }} />
+              <SkeletonList variant="row" count={4} gap={8} />
             ) : groups.length === 0 ? (
               <Text className="text-xs text-neutral-500 text-center py-6">{t('keu.empty_month')}</Text>
             ) : (

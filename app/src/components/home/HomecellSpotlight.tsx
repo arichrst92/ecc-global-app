@@ -9,7 +9,7 @@
  * ajakan bergabung + "Cari homecell terdekat".
  */
 import { useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { LastAttendanceText } from '@/components/homecell/LastAttendanceText';
@@ -24,6 +24,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { jamRange } from '@/utils/jamRange';
 import { useKeepPage } from '@/hooks/useFoldSafe';
 import { HomecellMaterialRow } from '@/components/home/HomecellMaterialRow';
+import { SkeletonBlock, SkeletonGroup } from '@/components/ui/Skeleton';
 
 const SHADOW = { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 } as const;
 /** Lebar kartu berikutnya yang terlihat di tepi kanan (tanda bisa digeser). */
@@ -40,8 +41,17 @@ export function HomecellSpotlight() {
 
   if (q.isPending) {
     return (
-      <View className="mx-5 -mt-5 bg-card rounded-3xl p-6 items-center border border-neutral-100">
-        <ActivityIndicator color="#F97316" />
+      <View className="mx-5 -mt-5 bg-card rounded-3xl p-5 border border-neutral-100">
+        <SkeletonGroup style={{ gap: 12 }}>
+          <View className="flex-row items-center gap-3">
+            <SkeletonBlock h={44} w={44} r={16} />
+            <View className="flex-1 gap-2">
+              <SkeletonBlock h={10} w="35%" r={5} />
+              <SkeletonBlock h={16} w="55%" r={7} />
+            </View>
+          </View>
+          <SkeletonBlock h={56} r={16} />
+        </SkeletonGroup>
       </View>
     );
   }

@@ -24,6 +24,7 @@ import { useNowTick } from '@/hooks/useNowTick';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 import { getStreamLink } from '@/utils/ibadahOnline';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 const DEFAULT_RANGE_DAYS = 30;
 /** Garis vertikal daftar ibadah: oranye → memudar ke bawah. */
@@ -132,10 +133,7 @@ function IbadahListAuthenticated() {
         }
       >
         {query.isPending ? (
-          <View className="items-center py-16">
-            <ActivityIndicator color="#F97316" />
-            <Text className="text-sm text-neutral-500 mt-2">{t('common.loading')}</Text>
-          </View>
+          <SkeletonList variant="ticket" count={4} gap={14} />
         ) : query.isError ? (
           <ErrorState onRetry={() => query.refetch()} />
         ) : dates.length === 0 ? (

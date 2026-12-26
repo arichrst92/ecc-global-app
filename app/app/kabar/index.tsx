@@ -4,7 +4,7 @@
  * / diteruskan admin). Kabar homecell untuk anggota tampil di halaman Homecell.
  */
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -19,6 +19,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type Tab = 'mine' | 'untuk';
 
@@ -80,9 +81,7 @@ export default function KabarScreen() {
         refreshControl={<PullRefreshControl onRefresh={() => q.refetch()} tintColor="#F97316" />}
       >
         {q.isPending ? (
-          <View className="items-center py-16">
-            <ActivityIndicator color="#F97316" />
-          </View>
+          <SkeletonList variant="row" count={4} />
         ) : rows.length === 0 ? (
           <View className="items-center py-12 px-6">
             <ElsEmptyIcon />

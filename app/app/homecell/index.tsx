@@ -49,6 +49,7 @@ import { FamilyMemberTabs } from '@/components/family/FamilyMemberTabs';
 import { HomecellKabarCard } from '@/components/kabar/KabarBits';
 import { useAuthStore } from '@/stores/auth.store';
 import type { FamilyHomecell } from '@/api/homecell';
+import { SkeletonCard, SkeletonList } from '@/components/ui/Skeleton';
 
 export default function HomecellHubScreen() {
   const insets = useSafeAreaInsets();
@@ -188,8 +189,9 @@ export default function HomecellHubScreen() {
           // key: state pencarian direset saat pindah anggota keluarga.
           <FamilyHomecellView key={famSel.jemaat.id} data={famSel} />
         ) : overview.isPending ? (
-          <View className="items-center py-16">
-            <ActivityIndicator color="#F97316" />
+          <View className="px-5 pt-4 gap-3">
+            <SkeletonCard height={150} radius={24} />
+            <SkeletonList variant="row" count={4} />
           </View>
         ) : overview.isError ? (
           <View className="items-center py-16 px-8">
@@ -339,9 +341,7 @@ export default function HomecellHubScreen() {
                 </View>
 
                 {browse.isPending ? (
-                  <View className="items-center py-10">
-                    <ActivityIndicator color="#F97316" />
-                  </View>
+                  <SkeletonList variant="row" count={3} />
                 ) : (browse.data ?? []).length === 0 ? (
                   <View className="items-center py-10 px-6">
                     <ElsEmptyIcon size={48} />

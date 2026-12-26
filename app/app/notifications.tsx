@@ -57,6 +57,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 /* ==============================================================
  * ICON RENDERER
@@ -237,8 +238,8 @@ export default function NotificationsScreen() {
       </SafeAreaView>
 
       {query.isPending ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F97316" />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="row" count={8} gap={8} />
         </View>
       ) : query.isError ? (
         <View className="flex-1 items-center justify-center px-8">

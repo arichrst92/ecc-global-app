@@ -5,7 +5,7 @@
 import { gx } from '@/theme/gradient';
 import { appAlert } from '@/components/ui/AppDialog';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -31,6 +31,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type MainTab = 'mine' | 'assigned';
 
@@ -139,7 +140,9 @@ function MineList({ aktif, terjawab }: { aktif?: number; terjawab?: number }) {
         ]}
       />
       {q.isPending ? (
-        <ActivityIndicator color="#F97316" style={{ marginTop: 40 }} />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="row" count={4} avatar={false} />
+        </View>
       ) : rows.length === 0 ? (
         filter === 'aktif' ? (
           <View className="items-center py-14 px-6">
@@ -233,7 +236,9 @@ function AssignedList() {
         ]}
       />
       {q.isPending ? (
-        <ActivityIndicator color="#F97316" style={{ marginTop: 40 }} />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="row" count={4} avatar={false} />
+        </View>
       ) : rows.length === 0 ? (
         <Text className="text-sm text-neutral-400 text-center py-14">
           {filter === 'pending' ? t('doa.empty_assigned') : t('doa.empty_assigned_done')}

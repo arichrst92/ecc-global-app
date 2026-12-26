@@ -3,7 +3,6 @@ import { QuotaBar } from '@/components/ui/QuotaBar';
 import { eventCount } from '@/utils/eventCount';
 import { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -31,6 +30,7 @@ import { nc } from '@/theme/ThemeRoot';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { DeadlineCountdown } from '@/components/ui/DeadlineCountdown';
 import { eventPriceLabel, eventPriceTone } from '@/utils/eventPrice';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type Filter = 'all' | 'GRATIS' | 'PAID';
 
@@ -155,9 +155,7 @@ function EventListAuthenticated() {
         }
       >
         {query.isPending || branchLoading ? (
-          <View className="items-center py-16">
-            <ActivityIndicator color="#F97316" />
-          </View>
+          <SkeletonList variant="card" count={3} gap={14} />
         ) : query.isError ? (
           <ErrorState onRetry={() => query.refetch()} />
         ) : filtered.length === 0 ? (

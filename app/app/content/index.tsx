@@ -15,6 +15,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type Tab = 'news' | 'renungan';
 
@@ -88,8 +89,8 @@ export default function ContentListScreen() {
       </SafeAreaView>
 
       {activeQuery.isPending ? (
-        <View className="flex-1 items-center py-16">
-          <ActivityIndicator color="#F97316" />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="card" count={3} gap={14} />
         </View>
       ) : activeQuery.isError ? (
         <ErrorState onRetry={() => activeQuery.refetch()} />

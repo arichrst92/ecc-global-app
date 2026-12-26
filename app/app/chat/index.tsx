@@ -4,7 +4,7 @@
  * Waktu pesan memakai zona waktu HP.
  */
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,6 +22,7 @@ import { gx } from '@/theme/gradient';
 import { nc } from '@/theme/ThemeRoot';
 import { PullRefreshControl } from '@/components/ui/PullRefreshControl';
 import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type Scope = 'semua' | 'ruang' | 'pribadi';
 
@@ -75,7 +76,9 @@ export default function ChatInbox() {
         </View>
       </SafeAreaView>
       {q.isPending ? (
-        <ActivityIndicator color="#F97316" style={{ marginTop: 32 }} />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="row" count={7} gap={8} />
+        </View>
       ) : q.isError ? (
         <Text className="text-sm text-red-600 text-center mt-8 px-6">{q.error instanceof ApiError ? q.error.message : t('error.generic')}</Text>
       ) : (

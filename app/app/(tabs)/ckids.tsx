@@ -71,6 +71,7 @@ import { ElsEmptyIcon } from '@/components/ui/ElsEmptyIcon';
 import { GuestTabPrompt } from '@/components/guest/GuestTabPrompt';
 import { useAuthStore } from '@/stores/auth.store';
 import { useViewingBranch } from '@/hooks/useViewingBranch';
+import { SkeletonBlock, SkeletonCard, SkeletonGroup, SkeletonList } from '@/components/ui/Skeleton';
 
 export default function CKidsTabScreen() {
   const { t, i18n } = useTranslation();
@@ -260,8 +261,19 @@ export default function CKidsTabScreen() {
 
   if (childrenPending || balancesQuery.isPending) {
     return (
-      <SafeAreaView className="flex-1 bg-card items-center justify-center" edges={['top']}>
-        <ActivityIndicator color="#F97316" />
+      <SafeAreaView className="flex-1 bg-neutral-50" edges={['top']}>
+        <View className="px-4 pt-4 gap-3">
+          <SkeletonBlock h={32} w="60%" r={10} />
+          <SkeletonCard height={72} radius={22} />
+          <SkeletonBlock h={38} r={14} />
+          <SkeletonGroup style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {[0, 1, 2, 3].map((i) => (
+              <View key={i} style={{ width: '47%' }}>
+                <SkeletonBlock h={150} r={14} />
+              </View>
+            ))}
+          </SkeletonGroup>
+        </View>
       </SafeAreaView>
     );
   }
@@ -405,7 +417,13 @@ export default function CKidsTabScreen() {
             <Text className="text-[11px] text-amber-800 flex-1 leading-4">{t('ckids.stall_info')}</Text>
           </View>
           {katalogQuery.isPending && !!cabangId ? (
-            <ActivityIndicator color="#F97316" style={{ marginVertical: 24 }} />
+            <SkeletonGroup style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 }}>
+              {[0, 1, 2, 3].map((i) => (
+                <View key={i} style={{ width: '47%' }}>
+                  <SkeletonBlock h={150} r={14} />
+                </View>
+              ))}
+            </SkeletonGroup>
           ) : katalogQuery.isError ? (
             // Jangan tampil "katalog kosong" kalau sebenarnya gagal dimuat.
             <View className="items-center py-8">
@@ -450,7 +468,7 @@ export default function CKidsTabScreen() {
         {listTab === 'point' ? (
           <View className="bg-card mt-3 p-4">
             {pointQuery.isPending ? (
-              <ActivityIndicator color="#F97316" style={{ marginVertical: 16 }} />
+              <SkeletonList variant="row" count={4} gap={8} />
             ) : (pointQuery.data?.data.length ?? 0) > 0 ? (
               <View>
                 {pointQuery.data!.data.map((p, i) => (

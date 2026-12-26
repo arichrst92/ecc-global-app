@@ -3,7 +3,7 @@
  * menampilkan konselor untuk cabang ini) + "Ditugaskan ke Saya" (hanya untuk konselor).
  */
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,6 +22,7 @@ import { ApiError } from '@/types/api';
 import { KonselorList, KONSELOR_INFO_KEY } from '@/components/konseling/KonselorList';
 import { gx } from '@/theme/gradient';
 import { HeaderAddButton } from '@/components/ui/HeaderAddButton';
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 type MainTab = 'mine' | 'counselors' | 'assigned';
 
@@ -106,7 +107,9 @@ function MineList() {
         <Text className="flex-1 text-xs text-neutral-600">{t('konseling.privacy_note')}</Text>
       </View>
       {q.isPending ? (
-        <ActivityIndicator color="#F97316" style={{ marginTop: 40 }} />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="row" count={3} />
+        </View>
       ) : q.isError ? (
         <Text className="text-sm text-red-600 text-center py-10">{q.error instanceof ApiError ? q.error.message : t('error.generic')}</Text>
       ) : rows.length === 0 ? (
@@ -194,7 +197,9 @@ function AssignedList() {
         ]}
       />
       {q.isPending ? (
-        <ActivityIndicator color="#F97316" style={{ marginTop: 40 }} />
+        <View className="px-4 pt-3">
+          <SkeletonList variant="row" count={3} />
+        </View>
       ) : rows.length === 0 ? (
         <Text className="text-sm text-neutral-400 text-center py-14">{filter === 'aktif' ? t('konseling.empty_assigned') : t('konseling.empty_history')}</Text>
       ) : (
